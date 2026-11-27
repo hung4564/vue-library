@@ -1,7 +1,7 @@
 import { getDatasetDebugApi } from '@hungpvq/map-debug/dataset';
 import { registerDebugTab } from '@hungpvq/vue-shared-log';
 
-import DatasetMenuViewer from './ui/DatasetMenuViewer.vue';
+import PanelDatasetMenuViewer from './ui/PanelDatasetMenuViewer.vue';
 
 export function registerDatasetDebugTab(): () => void {
   return registerDebugTab({
@@ -9,6 +9,6 @@ export function registerDatasetDebugTab(): () => void {
     label: 'Dataset',
     order: 10,
     hidden: () => !getDatasetDebugApi(),
-    component: DatasetMenuViewer,
+    component: PanelDatasetMenuViewer,
   });
 }

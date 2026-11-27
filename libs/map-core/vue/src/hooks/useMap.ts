@@ -61,6 +61,9 @@ export const useMap = (
   const c_mapId = computed(() => {
     return (props.mapId || i_map_id) as string;
   });
+  const c_dragId = computed(() => {
+    return (props.dragId || i_drag_id || '') as string;
+  });
   const mapInstance = shallowRef<MapSimple | MapSimple[] | undefined>();
 
   const registerOrder = inject<(key: string) => number>(
@@ -118,7 +121,7 @@ export const useMap = (
   const moduleContainerProps = computed(() => ({
     // Resolved ids — empty defaults from withMapProps must not wipe inject.
     mapId: c_mapId.value,
-    dragId: props.dragId || i_drag_id || '',
+    dragId: c_dragId.value,
     btnWidth: props.btnWidth,
     position: props.position,
     controlVisible: props.controlVisible,
@@ -129,6 +132,7 @@ export const useMap = (
   return {
     callMap,
     mapId: c_mapId,
+    dragId: c_dragId,
     mapInstance,
     moduleContainerProps,
     order: c_order,

@@ -10,7 +10,8 @@ import {
   DraggableItemPopup,
   DraggableItemSideBar,
 } from './components/draggable';
-import './store';
+import { ensureDragStoreConfigured } from './store';
+ensureDragStoreConfigured();
 
 /**
  * Root barrel is an **explicit Stable allowlist** (+ experimental re-exports).

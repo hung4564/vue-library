@@ -7,4 +7,9 @@ import { reactive } from 'vue';
 const makeReactive: DragStoreMakeReactive = (value) =>
   reactive(value) as typeof value;
 
-configureDragStore({ makeReactive });
+export function ensureDragStoreConfigured() {
+  configureDragStore({ makeReactive });
+}
+
+ensureDragStoreConfigured();
+

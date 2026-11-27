@@ -132,6 +132,7 @@ export const useMap = (
   return {
     callMap,
     mapId,
+    dragId,
     mapInstance,
     moduleContainerProps,
     order,

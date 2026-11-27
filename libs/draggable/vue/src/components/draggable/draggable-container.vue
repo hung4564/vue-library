@@ -12,9 +12,11 @@ import {
 
 import { useDragContainer, useDragStore } from '@hungpvq/draggable';
 import { useLiveHookDebug } from '@hungpvq/vue-shared-log';
+import { ensureDragStoreConfigured } from '../../store';
 import BottomContainer from './bottom/bottom-container.vue';
 import SidebarContainer from './sidebar/sidebar-container.vue';
 
+ensureDragStoreConfigured();
 useLiveHookDebug('draggable-container');
 /** Local debounce (avoids lodash CJS default-export issues in Vite consumers). */
 function debounce<TArgs extends unknown[]>(

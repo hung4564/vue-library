@@ -1,7 +1,9 @@
 import '@hungpvq/draggable';
 import './style.css';
 /** Ensure Vue `configureDragStore` runs before shell/hook consumers. */
-import './store';
+import { ensureDragStoreConfigured } from './store';
+ensureDragStoreConfigured();
+
 
 /**
  * Root barrel is an **explicit Stable allowlist** (+ experimental re-exports).

@@ -35,6 +35,7 @@ import ContextMenuItem from '../../ContextMenuItem.vue';
 import DragButton from '../../parts/DragButton.vue';
 import DragSidebarToggle from '../../parts/DragSidebarToggle.vue';
 import { useSidebarBehavior } from './useSidebarBehavior';
+
 useLiveHookDebug('sidebar-container');
 const contextMenuRef = ref<
   | {

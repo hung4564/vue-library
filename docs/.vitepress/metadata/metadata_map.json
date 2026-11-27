@@ -394,6 +394,12 @@
       "order": 5.435
     },
     {
+      "name": "Data management",
+      "package": "Map - Dataset",
+      "docs": "/map/dataset/create-dataset/data-management",
+      "order": 5.436
+    },
+    {
       "name": "GeoJSON worker",
       "package": "Map - Dataset",
       "docs": "/map/dataset/worker",

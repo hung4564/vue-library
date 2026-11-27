@@ -23,6 +23,7 @@
               "@hungpvq/map-core",
               "@hungpvq/map-debug",
               "@hungpvq/vue-map-core",
+              "@hungpvq/vue-ui-core",
               "@hungpvq/map-dataset",
               "@hungpvq/shared-log",
               "@hungpvq/vue-shared-log"

@@ -31,4 +31,9 @@ function notifyStoreChange(path?: string | string[]) {
   }
 }
 
-configureDragStore({ notify: notifyStoreChange });
+export function ensureDragStoreConfigured() {
+  configureDragStore({ notify: notifyStoreChange });
+}
+
+ensureDragStoreConfigured();
+

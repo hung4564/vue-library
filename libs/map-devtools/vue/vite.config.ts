@@ -47,7 +47,6 @@ export default defineConfig({
         '@hungpvq/map-debug',
         '@hungpvq/map-debug/dataset',
         '@hungpvq/map-dataset',
-        /^@hungpvq\/map-dataset\//,
         '@hungpvq/vue-map-core',
         '@hungpvq/vue-draggable',
         '@hungpvq/shared-log',

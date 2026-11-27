@@ -23,11 +23,19 @@
   flex: 1 1 auto;
 }
 
-.draggable-popup-desktop-content:has(.devtools-popup-body) {
+.draggable-popup-desktop-content:has(.devtools-popup-body),
+.draggable-bottom-content:has(.devtools-popup-body) {
   display: flex;
   flex-direction: column;
   min-height: 0;
+  height: 100%;
   overflow: hidden;
+}
+
+.draggable-bottom-content > .devtools-popup-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
 }
 
 .devtools-header {
@@ -144,6 +152,15 @@
   height: 100%;
   overflow: hidden;
   box-sizing: border-box;
+}
+
+@media (max-width: 639.98px) {
+  .devtool-panel__split {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(140px, 1fr) minmax(140px, 1fr);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
 }
 
 .devtool-panel__card {

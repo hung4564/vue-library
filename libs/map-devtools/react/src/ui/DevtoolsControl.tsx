@@ -15,6 +15,7 @@ import { Icon } from '@mdi/react';
 
 import { useCallback } from 'react';
 
+import { mdiButtonState } from '@hungpvq/map-core/toolbar';
 import { DevtoolsShell } from '@hungpvq/react-shared-log';
 import { useDevtoolState } from '../store';
 
@@ -35,16 +36,30 @@ export function DevtoolsControl(props: DevtoolsControlProps) {
     setDebugOpen(value);
   };
 
+  const singleButton = {
+    kind: 'single' as const,
+    getState: () =>
+      mdiButtonState(mdiTools, {
+        visible: true,
+        active: isOpen,
+        title: 'Map Devtools',
+        order,
+      }),
+    onClick: () => toggleDebugOpen(),
+  };
   const { panelBind, moduleContainerProps } = useMapControl(mapId, {
     id: DEVTOOLS_CONTROL.id,
     panelKind: 'popup',
     title: 'Map Devtools',
     from: merged,
     order,
-    host: { buttonSlot: 'custom' },
     show: isOpen,
     setShow: setOpen,
     defaultPanelSize: { width: 600, height: 400 },
+    host: {
+      button: singleButton,
+    },
+    toolbar: singleButton,
     actions: [
       {
         type: DEVTOOLS_CONTROL.id,
@@ -77,24 +92,6 @@ export function DevtoolsControl(props: DevtoolsControlProps) {
   return (
     <ModuleContainer
       {...moduleContainerProps}
-      btn={
-        <MapControlButton
-          variant="icon"
-          size="medium"
-          active={isOpen}
-          title="Map Devtools"
-          aria-label="Map Devtools"
-          onClick={(event) => {
-            event.stopPropagation();
-            toggleDebugOpen();
-          }}
-        >
-          <Icon
-            path={mdiTools}
-            size="20px"
-          />
-        </MapControlButton>
-      }
       draggable={renderDraggable}
     />
   );

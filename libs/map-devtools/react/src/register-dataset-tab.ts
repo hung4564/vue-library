@@ -1,7 +1,7 @@
 import { getDatasetDebugApi } from '@hungpvq/map-debug/dataset';
 import { registerDebugTab } from '@hungpvq/react-shared-log';
 
-import { DatasetMenuViewer } from './ui/DatasetMenuViewer';
+import { PanelDatasetMenuViewer } from './ui/PanelDatasetMenuViewer';
 
 export function registerDatasetDebugTab(): () => void {
   return registerDebugTab({
@@ -9,6 +9,6 @@ export function registerDatasetDebugTab(): () => void {
     label: 'Dataset',
     order: 10,
     hidden: () => !getDatasetDebugApi(),
-    component: DatasetMenuViewer,
+    component: PanelDatasetMenuViewer,
   });
 }

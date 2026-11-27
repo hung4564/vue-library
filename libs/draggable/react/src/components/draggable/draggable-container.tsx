@@ -12,9 +12,12 @@ import {
 
 import { useDragContainer, useDragStore } from '@hungpvq/draggable';
 import { ContainerProvider } from '../../context/ContainerContext';
+import { ensureDragStoreConfigured } from '../../store';
 import { useContainerReactive } from '../../store/useStoreReactive';
 import { BottomContainer } from './bottom/bottom-container';
 import { SidebarContainer } from './sidebar/sidebar-container';
+
+ensureDragStoreConfigured();
 
 /** Local debounce (avoids lodash CJS default-export issues in Vite consumers). */
 function debounce<TArgs extends unknown[]>(

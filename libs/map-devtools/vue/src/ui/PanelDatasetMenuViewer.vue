@@ -82,6 +82,87 @@
         >
           {{ actionLabel('refresh', 'Refresh') }}
         </MapControlButton>
+        <div
+          v-if="pane === 'inspect'"
+          class="dataset-viewer__find dataset-viewer__panes-find"
+          aria-label="Find part by type"
+        >
+          <InputActionRow
+            flush
+            class="dataset-viewer__find-type"
+            :data-special="isSpecialFindType ? 'true' : undefined"
+          >
+            <div class="form-group">
+              <label>type</label>
+              <div class="input-container">
+                <select
+                  class="input-select"
+                  :class="{
+                    'dataset-viewer__find-select--special':
+                      isSpecialFindType,
+                  }"
+                  v-model="findType"
+                >
+                  <optgroup
+                    v-if="specialFindItems.length"
+                    label="Hierarchy · special"
+                  >
+                    <option
+                      v-for="item in specialFindItems"
+                      :key="item.value"
+                      :value="item.value"
+                      class="dataset-viewer__find-option--special"
+                    >
+                      {{ item.text }}
+                    </option>
+                  </optgroup>
+                  <optgroup
+                    v-if="partTypeItems.length"
+                    label="Part type"
+                  >
+                    <option
+                      v-for="item in partTypeItems"
+                      :key="item.value"
+                      :value="item.value"
+                    >
+                      {{ item.text }}
+                    </option>
+                  </optgroup>
+                </select>
+              </div>
+            </div>
+            <template #action>
+              <MapControlButton
+                variant="tonal"
+                :title="actionLabel('find', 'Find part by type')"
+                :disabled="
+                  (actionPhase === 'loading' && actionKey === 'find') ||
+                  !findType
+                "
+                @click="runFindPart"
+              >
+                {{ actionLabel('find', 'Find') }}
+              </MapControlButton>
+            </template>
+          </InputActionRow>
+          <p
+            v-if="findMiss"
+            class="dataset-viewer__find-miss"
+          >
+            Not found.
+          </p>
+        </div>
+        <div
+          v-if="pane === 'menus'"
+          class="dataset-viewer__field dataset-viewer__menus-target dataset-viewer__panes-target"
+        >
+          <InputSelect
+            label="target"
+            v-model="target"
+            :items="targetItems"
+            @update:model-value="onMenusFilterChange"
+          />
+        </div>
       </div>
 
       <div class="dataset-viewer__body">
@@ -153,76 +234,6 @@
         <template v-else-if="pane === 'inspect'">
           <div class="dataset-viewer__inspect">
             <div class="dataset-viewer__inspect-layout">
-              <div
-                class="dataset-viewer__find"
-                aria-label="Find part by type"
-              >
-                <InputActionRow
-                  flush
-                  class="dataset-viewer__find-type"
-                  :data-special="isSpecialFindType ? 'true' : undefined"
-                >
-                  <div class="form-group">
-                    <label>type</label>
-                    <div class="input-container">
-                      <select
-                        class="input-select"
-                        :class="{
-                          'dataset-viewer__find-select--special':
-                            isSpecialFindType,
-                        }"
-                        v-model="findType"
-                      >
-                        <optgroup
-                          v-if="specialFindItems.length"
-                          label="Hierarchy · special"
-                        >
-                          <option
-                            v-for="item in specialFindItems"
-                            :key="item.value"
-                            :value="item.value"
-                            class="dataset-viewer__find-option--special"
-                          >
-                            {{ item.text }}
-                          </option>
-                        </optgroup>
-                        <optgroup
-                          v-if="partTypeItems.length"
-                          label="Part type"
-                        >
-                          <option
-                            v-for="item in partTypeItems"
-                            :key="item.value"
-                            :value="item.value"
-                          >
-                            {{ item.text }}
-                          </option>
-                        </optgroup>
-                      </select>
-                    </div>
-                  </div>
-                  <template #action>
-                    <MapControlButton
-                      variant="tonal"
-                      :title="actionLabel('find', 'Find part by type')"
-                      :disabled="
-                        (actionPhase === 'loading' && actionKey === 'find') ||
-                        !findType
-                      "
-                      @click="runFindPart"
-                    >
-                      {{ actionLabel('find', 'Find') }}
-                    </MapControlButton>
-                  </template>
-                </InputActionRow>
-                <p
-                  v-if="findMiss"
-                  class="dataset-viewer__find-miss"
-                >
-                  Not found.
-                </p>
-              </div>
-
               <aside
                 class="dataset-viewer__aside"
                 aria-label="Root dataset tree"
@@ -513,14 +524,6 @@
             ref="menusPaneRef"
           >
             <div class="dataset-viewer__menus-toolbar">
-              <div class="dataset-viewer__field dataset-viewer__menus-target">
-                <InputSelect
-                  label="target"
-                  v-model="target"
-                  :items="targetItems"
-                  @update:model-value="onMenusFilterChange"
-                />
-              </div>
               <div class="dataset-viewer__field dataset-viewer__field--grow">
                 <InputSelect
                   label="control"
@@ -794,6 +797,9 @@
 </template>
 
 <script setup lang="ts">
+defineOptions({
+  name: 'PanelDatasetMenuViewer',
+});
 import {
   type ActionFeedbackPhase,
   createActionFeedback,

@@ -797,6 +797,8 @@
 
 .draggable-bottom-content {
   flex-grow: 1;
+  min-height: 0;
+  height: 100%;
   overflow: auto;
 }
 
@@ -1519,12 +1521,15 @@
   grid-template-rows: minmax(0, 1fr) minmax(160px, 40%);
   gap: 10px;
   padding: 0 6px 6px;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
 }
 @container drag-debug-viewer (min-width: 520px) {
   .drag-debug-viewer__split {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
+    overflow: hidden;
   }
 }
 

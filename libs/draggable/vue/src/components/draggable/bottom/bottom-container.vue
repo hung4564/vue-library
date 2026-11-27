@@ -54,7 +54,7 @@ if (!containerId || !containerId.value) {
 
 const { getShow, getItems } = useBottomContainer(containerId.value);
 const { show, close } = useShow({}, null);
-const { expand, toggle: onToggleExpand } = useExpand({}, null, false);
+const { expand, toggle: onToggleExpand } = useExpand({}, null, true);
 const storeBottom = useBottomItem(containerId.value);
 const { getItemAction } = useDragContainer(containerId.value);
 
@@ -144,7 +144,7 @@ function selectBottom(nextId: string) {
 }
 
 const shellStyle = computed(() => ({
-  height: expand.value ? '100%' : '45%',
+  height: expand.value ? '100%' : '50%',
 }));
 </script>
 

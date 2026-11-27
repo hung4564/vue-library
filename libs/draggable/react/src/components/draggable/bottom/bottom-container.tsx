@@ -116,7 +116,7 @@ export function BottomContainer() {
   const contentTo = `bottom-content-${containerId}`;
   const shellStyle = useMemo(
     () => ({
-      height: expand ? '100%' : '45%',
+      height: expand ? '100%' : '50%',
       // Always mount hosts (like sidebar); hide when no active bottom.
       display: visible ? undefined : 'none',
     }),

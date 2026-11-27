@@ -539,7 +539,7 @@ No circular package deps in intended graph (**VERIFIED** from package.json direc
 | Highlight       | menus / LayerMenuDefaultHandle      | highlight controller                                    | map-scoped                                        | MapLibre             |
 | Draggable panel | `DraggableItemSideBar`              | drag store, useInit*                                    | `drag:core`                                       | —                    |
 | Errors          | errorHandler                        | error-handler.service                                   | getOrCreateStore                                  | shared-log           |
-| Devtools        | Devtools.vue/tsx                    | StoreViewer, LogViewer, ErrorViewer, DatasetMenuViewer  | reads stores/logs; `window.__hungpvqDatasetDebug` | `@hungpvq/map-debug` |
+| Devtools        | Devtools.vue/tsx                    | StoreViewer, LogViewer, ErrorViewer, PanelDatasetMenuViewer | reads stores/logs; `window.__hungpvqDatasetDebug` | `@hungpvq/map-debug` |
 
 ---
 

@@ -3,19 +3,18 @@ export default { name: 'devtools-control' };
 </script>
 <script setup lang="ts">
 import type { WithMapPropType } from '@hungpvq/map-core';
+import { mdiButtonState } from '@hungpvq/map-core/toolbar';
 import { DEVTOOLS_CONTROL } from '@hungpvq/map-debug';
 import { setDebugOpen, toggleDebugOpen } from '@hungpvq/shared-log';
 import { DraggableItemPopup } from '@hungpvq/vue-draggable';
 import {
   defaultMapProps,
-  MapControlButton,
   ModuleContainer,
   useMap,
   useMapControl,
   useShow,
   type WithShowProps,
 } from '@hungpvq/vue-map-core';
-import SvgIcon from '@jamescoyle/vue-icon';
 import { mdiTools } from '@mdi/js';
 import { watch } from 'vue';
 
@@ -44,6 +43,17 @@ watch(show, (value) => {
   setDebugOpen(value);
 });
 
+const singleButton = {
+  kind: 'single' as const,
+  getState: () =>
+    mdiButtonState(mdiTools, {
+      visible: true,
+      active: isOpen.value,
+      title: 'Map Devtools',
+      order: order.value,
+    }),
+  onClick: () => toggleDebugOpen(),
+};
 const { panelBind, moduleContainerProps } = useMapControl(mapId, {
   id: DEVTOOLS_CONTROL.id,
   panelKind: 'popup',
@@ -51,8 +61,9 @@ const { panelBind, moduleContainerProps } = useMapControl(mapId, {
   from: props,
   order,
   host: {
-    buttonSlot: 'custom',
+    button: singleButton,
   },
+  toolbar: singleButton,
   show,
   defaultPanelSize: { width: 600, height: 400 },
   setShow: (value) => {
@@ -70,11 +81,6 @@ const { panelBind, moduleContainerProps } = useMapControl(mapId, {
   ],
 });
 
-function onToggle() {
-  toggleDebugOpen();
-  setShow(isOpen.value);
-}
-
 function onUpdateShow(value: boolean) {
   setShow(value);
   setDebugOpen(value);
@@ -88,20 +94,6 @@ function onClose() {
 
 <template>
   <ModuleContainer v-bind="moduleContainerProps">
-    <template #btn>
-      <MapControlButton
-        :active="isOpen"
-        title="Map Devtools"
-        aria-label="Map Devtools"
-        @click.stop="onToggle"
-      >
-        <SvgIcon
-          :size="20"
-          type="mdi"
-          :path="mdiTools"
-        />
-      </MapControlButton>
-    </template>
     <template #draggable="bind">
       <DraggableItemPopup
         v-bind="{ ...bind, ...panelBind }"

@@ -116,7 +116,7 @@ function DetailRow({
   );
 }
 
-export function DatasetMenuViewer() {
+export function PanelDatasetMenuViewer() {
   const [ready, setReady] = useState(false);
   const [api, setApi] = useState<DatasetDebugApi | null>(null);
   const [pane, setPane] = useState<PaneId>('roots');
@@ -765,6 +765,98 @@ export function DatasetMenuViewer() {
             {actionLabel(actionPhase, actionKey, 'refresh', 'Refresh')}
           </MapControlButton>
         ) : null}
+        {pane === 'inspect' ? (
+          <div
+            className="dataset-viewer__find dataset-viewer__panes-find"
+            aria-label="Find part by type"
+          >
+            <InputActionRow
+              flush
+              className="dataset-viewer__find-type"
+              data-special={isSpecialFindType ? 'true' : undefined}
+              action={
+                <MapControlButton
+                  variant="tonal"
+                  title={actionLabel(
+                    actionPhase,
+                    actionKey,
+                    'find',
+                    'Find part by type',
+                  )}
+                  disabled={
+                    (actionPhase === 'loading' && actionKey === 'find') ||
+                    !findType
+                  }
+                  onClick={runFindPart}
+                >
+                  {actionLabel(actionPhase, actionKey, 'find', 'Find')}
+                </MapControlButton>
+              }
+            >
+              <div className="form-group">
+                <label>type</label>
+                <div className="input-container">
+                  <select
+                    className={[
+                      'input-select',
+                      isSpecialFindType
+                        ? 'dataset-viewer__find-select--special'
+                        : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                    value={findType}
+                    onChange={(e) => setFindType(e.target.value)}
+                  >
+                    {specialFindItems.length > 0 ? (
+                      <optgroup label="Hierarchy · special">
+                        {specialFindItems.map((item) => (
+                          <option
+                            key={item.value}
+                            value={item.value}
+                            className="dataset-viewer__find-option--special"
+                          >
+                            {item.text}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ) : null}
+                    {partTypeItems.length > 0 ? (
+                      <optgroup label="Part type">
+                        {partTypeItems.map((item) => (
+                          <option
+                            key={item.value}
+                            value={item.value}
+                          >
+                            {item.text}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ) : null}
+                  </select>
+                </div>
+              </div>
+            </InputActionRow>
+            {findMiss ? (
+              <p className="dataset-viewer__find-miss">Not found.</p>
+            ) : null}
+          </div>
+        ) : null}
+        {pane === 'menus' ? (
+          <div className="dataset-viewer__field dataset-viewer__menus-target dataset-viewer__panes-target">
+            <InputSelect
+              label="target"
+              value={target}
+              items={TARGET_ITEMS}
+              onChange={(value) => {
+                const next = String(value) as 'layer' | 'item';
+                setTarget(next);
+                syncSession({ target: next });
+                scrollMenusToLatest();
+              }}
+            />
+          </div>
+        ) : null}
       </div>
 
       <div className="dataset-viewer__body">
@@ -837,82 +929,6 @@ export function DatasetMenuViewer() {
         {pane === 'inspect' ? (
           <div className="dataset-viewer__inspect">
             <div className="dataset-viewer__inspect-layout">
-              <div
-                className="dataset-viewer__find"
-                aria-label="Find part by type"
-              >
-                <InputActionRow
-                  flush
-                  className="dataset-viewer__find-type"
-                  data-special={isSpecialFindType ? 'true' : undefined}
-                  action={
-                    <MapControlButton
-                      variant="tonal"
-                      title={actionLabel(
-                        actionPhase,
-                        actionKey,
-                        'find',
-                        'Find part by type',
-                      )}
-                      disabled={
-                        (actionPhase === 'loading' && actionKey === 'find') ||
-                        !findType
-                      }
-                      onClick={runFindPart}
-                    >
-                      {actionLabel(actionPhase, actionKey, 'find', 'Find')}
-                    </MapControlButton>
-                  }
-                >
-                  <div className="form-group">
-                    <label>type</label>
-                    <div className="input-container">
-                      <select
-                        className={[
-                          'input-select',
-                          isSpecialFindType
-                            ? 'dataset-viewer__find-select--special'
-                            : '',
-                        ]
-                          .filter(Boolean)
-                          .join(' ')}
-                        value={findType}
-                        onChange={(e) => setFindType(e.target.value)}
-                      >
-                        {specialFindItems.length > 0 ? (
-                          <optgroup label="Hierarchy · special">
-                            {specialFindItems.map((item) => (
-                              <option
-                                key={item.value}
-                                value={item.value}
-                                className="dataset-viewer__find-option--special"
-                              >
-                                {item.text}
-                              </option>
-                            ))}
-                          </optgroup>
-                        ) : null}
-                        {partTypeItems.length > 0 ? (
-                          <optgroup label="Part type">
-                            {partTypeItems.map((item) => (
-                              <option
-                                key={item.value}
-                                value={item.value}
-                              >
-                                {item.text}
-                              </option>
-                            ))}
-                          </optgroup>
-                        ) : null}
-                      </select>
-                    </div>
-                  </div>
-                </InputActionRow>
-                {findMiss ? (
-                  <p className="dataset-viewer__find-miss">Not found.</p>
-                ) : null}
-              </div>
-
               <aside
                 className="dataset-viewer__aside"
                 aria-label="Root dataset tree"
@@ -1145,19 +1161,6 @@ export function DatasetMenuViewer() {
             ref={menusPaneRef}
           >
             <div className="dataset-viewer__menus-toolbar">
-              <div className="dataset-viewer__field dataset-viewer__menus-target">
-                <InputSelect
-                  label="target"
-                  value={target}
-                  items={TARGET_ITEMS}
-                  onChange={(value) => {
-                    const next = String(value) as 'layer' | 'item';
-                    setTarget(next);
-                    syncSession({ target: next });
-                    scrollMenusToLatest();
-                  }}
-                />
-              </div>
               <div className="dataset-viewer__field dataset-viewer__field--grow">
                 <InputSelect
                   label="control"
@@ -1396,5 +1399,5 @@ export function DatasetMenuViewer() {
     </>
   )}
 </DevtoolPanelContainer>
-);
+  );
 }

@@ -50,6 +50,7 @@ function FlyToButton() {
 | ---------------------- | ---------------------------------------------- | ------------------------------------------------- |
 | `callMap()`            | `(callback: (map: MapSimple) => void) => void` | Function that executes callback with map instance |
 | `mapId`                | `string` (React) / `Ref<string>` (Vue)         | Map ID                                            |
+| `dragId`               | `string` (React) / `Ref<string>` (Vue)         | Draggable container host ID                       |
 | `moduleContainerProps` | `object`                                       | Props for ModuleContainer positioning             |
 
 ## useShow
