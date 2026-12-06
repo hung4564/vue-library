@@ -1,19 +1,19 @@
 # Map store & `getMap`
 
-Each **`mapId`** holds **one** MapLibre instance at a time (one shell / one live map). Reusing an id after `removeMap` is allowed via a new `initMap`; calling `initMap` while another live instance already owns that id throws `MapInitializationError`.
+Mỗi **`mapId`** giữ **một** MapLibre instance tại một thời điểm (một shell / một bản đồ đang hoạt động). Có thể tái sử dụng lại id sau khi gọi `removeMap` thông qua một lần `initMap` mới; gọi `initMap` trong khi một instance khác đang sở hữu id đó sẽ ném lỗi `MapInitializationError`.
 
-## Who exports what
+## Gói nào export gì
 
-| Concern                                                                                                                                                                                                                                          | Package / entry                                     |
+| Nhiệm vụ                                                                                                                                                                                                                                         | Gói / entry                                         |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------- |
 | `getMap`, `subscribeMapReady`, `registerMapAccessor`, `registerMapReadySubscriber`, `registerMapStoreCleanup`, `MAP_PLATFORM_HOST`, `listMapPlatformHosts`, `MAP_PLATFORM_REGISTRY_METHOD`, `MapStoreManager`, `MAP_STORE_KEY`, `hasMapInstance` | `@hungpvq/map-core`                                 |
-| Domain features (basemap, crs, event, image, legend, measurement, menu, print, theme, toolbar)                                                                                                                                                   | `@hungpvq/map-core/<domain>`                        |
-| In-worker helpers                                                                                                                                                                                                                                | `@hungpvq/map-core/worker`                          |
+| Tính năng theo domain (basemap, crs, event, image, legend, measurement, menu, print, theme, toolbar)                                                                                                                                             | `@hungpvq/map-core/<domain>`                        |
+| Helper chạy trong worker                                                                                                                                                                                                                         | `@hungpvq/map-core/worker`                          |
 | `createMapScopedStore`, `destroyMapScopedStore`, `getStore`, `addStore`, `useMapContainer`                                                                                                                                                       | `@hungpvq/vue-map-core` / `@hungpvq/react-map-core` |
 
-Adapters **do not** re-export `getMap` or domain protocol. Apps import platform APIs from `@hungpvq/map-core` and feature APIs from the matching subpath (see [Stable API](./stable-api.md)).
+Các adapter **không** re-export `getMap` hay giao thức domain. Ứng dụng import các platform API từ `@hungpvq/map-core` và feature API từ subpath tương ứng (xem [Stable API](./stable-api.md)).
 
-## Access the map
+## Truy cập bản đồ
 
 ```ts
 import { getMap, subscribeMapReady } from '@hungpvq/map-core';
@@ -22,29 +22,29 @@ import type { MapSimple } from '@hungpvq/map-core';
 const map = getMap('map-1'); // MapSimple | undefined
 
 getMap('map-1', (map: MapSimple) => {
-  // Runs now if ready, or when MapStoreManager emits READY
+  // Chạy ngay nếu đã sẵn sàng, hoặc khi MapStoreManager phát sự kiện READY
 });
 
-// Prefer when you need to cancel the wait (unmount / destroy):
+// Ưu tiên dùng khi bạn cần hủy chờ (unmount / destroy):
 const unsubscribe = subscribeMapReady('map-1', (map) => {
   // …
 });
 unsubscribe();
 ```
 
-The Vue / React `Map` shell registers the accessor via `registerMapAccessor` / `registerMapReadySubscriber` and calls `initMap` / `removeMap` through `useMapContainer`.
+Shell `Map` của Vue / React đăng ký accessor qua `registerMapAccessor` / `registerMapReadySubscriber` và gọi `initMap` / `removeMap` thông qua `useMapContainer`.
 
-Platform accessors are stored as **UniversalRegistry global methods** under reserved keys (`MAP_PLATFORM_REGISTRY_METHOD.*`, e.g. `__platform.getMap`). They live in the shared `map:registry:global` bag — `clearMap` / `removeMap` does **not** remove them — so duplicate package copies still share one wiring.
+Các platform accessor được lưu dưới dạng **phương thức toàn cục của UniversalRegistry** dưới các khóa dành riêng (`MAP_PLATFORM_REGISTRY_METHOD.*`, ví dụ `__platform.getMap`). Chúng nằm trong túi `map:registry:global` dùng chung — `clearMap` / `removeMap` **không** xóa chúng — nên các bản sao gói bị trùng lặp vẫn dùng chung một kết nối.
 
-**`registerMapAccessor` / `registerMapReadySubscriber` / `registerMapStoreCleanupRegistrar`:** accept optional `{ hostId }` (e.g. `MAP_PLATFORM_HOST.VUE_MAP_CORE` / `REACT_MAP_CORE`). Same `hostId` replaces that host only (version bump); different hosts **coexist** — composite `getMap` / READY fan out until a map is found. Returns `{ hostId, version, unregister }`. Prefer one framework host per app; multi-host pages no longer silently last-writer-wins.
+**`registerMapAccessor` / `registerMapReadySubscriber` / `registerMapStoreCleanupRegistrar`:** nhận tùy chọn `{ hostId }` (ví dụ `MAP_PLATFORM_HOST.VUE_MAP_CORE` / `REACT_MAP_CORE`). Cùng `hostId` chỉ thay thế chính host đó (tăng version); các host khác nhau **cùng tồn tại** — `getMap` / READY tổng hợp sẽ duyệt qua các host cho đến khi tìm thấy bản đồ. Trả về `{ hostId, version, unregister }`. Nên dùng một framework host cho mỗi ứng dụng; các trang đa host sẽ không còn bị ghi đè ngầm theo kiểu last-writer-wins.
 
 ## Scoped stores
 
-**Source of truth:** per-`mapId` bags live under process key `map:core` (`getMapCoreRootStore`). Domain protocol state is created via **`registerMapDomainStoreFactory` + `ensureMap*Store`** (lazy on first use). Adapters must **not** `addStore` / invent a second factory for keys that already have a domain factory.
+**Nguồn chân lý duy nhất (Source of truth):** các túi theo từng `mapId` nằm dưới khóa tiến trình `map:core` (`getMapCoreRootStore`). Trạng thái giao thức domain được tạo qua **`registerMapDomainStoreFactory` + `ensureMap*Store`** (khởi tạo lazy ở lần dùng đầu tiên). Các adapter **không** được `addStore` / tự tạo factory thứ hai cho các khóa đã có domain factory.
 
-Use documented `MAP_STORE_KEY` values for **map-core** feature state:
+Sử dụng các giá trị `MAP_STORE_KEY` đã tài liệu hóa cho trạng thái tính năng của **map-core**:
 
-| Key                   | Value                 | Access                                                |
+| Khóa                  | Giá trị               | Truy cập                                              |
 | --------------------- | --------------------- | ----------------------------------------------------- |
 | `MITT`                | `mitt`                | `ensureMapMitt`                                       |
 | `EVENT`               | `event`               | `ensureMapEventStore`                                 |
@@ -54,20 +54,20 @@ Use documented `MAP_STORE_KEY` values for **map-core** feature state:
 | `CRS`                 | `crs`                 | `ensureMapCrsStore`                                   |
 | `PRINT`               | `print`               | `ensureMapPrintStore`                                 |
 | `BASEMAP`             | `basemap`             | `ensureMapBaseMapStore`                               |
-| `RESOLVER`            | `resolver`            | per-map overrides via `createMapCoreMetaRegistry`     |
+| `RESOLVER`            | `resolver`            | ghi đè theo từng bản đồ qua `createMapCoreMetaRegistry` |
 | `CONTROLS`            | `controls`            | `UniversalRegistry.registerControl` / `getControl`    |
 | `CONTROL_LAYOUT`      | `control-layout`      | `ensureControlLayout` / `setControlLayout` / …        |
 | `CONTROL_AUTO_BUTTON` | `control-auto-button` | `registerControlAutoButton` / `getControlAutoButton`  |
 | `REGISTRY_MAPS`       | `registry-maps`       | `UniversalRegistry.register*ForMap` / `getMethod` / … |
 
-Domain packages own additional keys on the **same** `map:core[mapId]` bag:
+Các gói domain sở hữu thêm các khóa khác trên **cùng** túi `map:core[mapId]`:
 
-| Key         | Owner                  | Constant / access                                 |
+| Khóa        | Chủ sở hữu             | Hằng số / truy cập                                |
 | ----------- | ---------------------- | ------------------------------------------------- |
 | `'dataset'` | `@hungpvq/map-dataset` | `MAP_DATASET_STORE_KEY` / `ensureMapDatasetStore` |
 | `'draw'`    | `@hungpvq/map-draw`    | `MAP_DRAW_STORE_KEY` / `ensureMapDrawStore`       |
 
-Dataset bag (`MapDatasetStore`) is a **plain** object (`datasets`, `datasetIds: { value }`, `allLayerShow`, `version`, `listeners`). Do **not** put Vue/React refs on it. After mutations call `notifyMapDatasetStore(store)`; Vue/React `useMapDataset` exposes `datasetVersion` for UI — see [useMapDataset](/map/dataset/helper/useMapDataset).
+Túi Dataset (`MapDatasetStore`) là một object **thuần** (`datasets`, `datasetIds: { value }`, `allLayerShow`, `version`, `listeners`). **Không** đặt Vue/React refs vào bên trong nó. Sau khi thay đổi dữ liệu, hãy gọi `notifyMapDatasetStore(store)`; `useMapDataset` của Vue/React cung cấp `datasetVersion` cho UI — xem [useMapDataset](/map/dataset/helper/useMapDataset).
 
 ```ts
 import { ensureMapCrsStore } from '@hungpvq/map-core/crs';
@@ -79,33 +79,33 @@ const datasets = ensureMapDatasetStore(mapId);
 const draw = ensureMapDrawStore(mapId);
 ```
 
-Vue/React adapters expose thin hooks (`useMapBaseMapStore`, `useMapDrawStore`, …) that call `ensure*`. Prefer those or the core `ensure*` APIs — not `createMapScopedStore` for protocol keys.
+Các adapter Vue/React cung cấp các hook mỏng (`useMapBaseMapStore`, `useMapDrawStore`, …) gọi tới `ensure*`. Hãy ưu tiên chúng hoặc các API `ensure*` của core — không dùng `createMapScopedStore` cho các khóa giao thức.
 
-`createMapScopedStore` (adapters) remains for **UI-only** bags (e.g. dataset component portal state) and as a bridge: if a domain factory is registered for the key, it delegates to `ensureMapDomainStore`.
+`createMapScopedStore` (trong các adapter) vẫn được giữ cho các túi **chỉ dành cho UI** (ví dụ trạng thái portal của component dataset) và làm cầu nối: nếu một domain factory đã được đăng ký cho khóa đó, nó sẽ ủy quyền cho `ensureMapDomainStore`.
 
-**Cleanup:** domain factories may supply `cleanup`; otherwise use `registerMapStoreCleanup(mapId, key, fn)`. Do **not** call `useMap*Store(mapId)` from inside cleanup (circular inference / re-entrancy). Resolve with `getStore` / an already-captured reference, or rely on factory cleanup.
+**Dọn dẹp (Cleanup):** domain factory có thể cung cấp `cleanup`; nếu không, hãy dùng `registerMapStoreCleanup(mapId, key, fn)`. **Không** gọi `useMap*Store(mapId)` bên trong hàm cleanup (gây suy luận vòng lặp / tái nhập). Hãy lấy bằng `getStore` / tham chiếu đã giữ sẵn, hoặc dựa vào `cleanup` của factory.
 
-Changing a documented store key **string value** is a SemVer **major**.
+Việc thay đổi **giá trị chuỗi** của một khóa store đã tài liệu hóa là một thay đổi SemVer **major**.
 
-## Declare a new per-map domain store
+## Khai báo một domain store mới theo từng bản đồ
 
-**Default for any new per-`mapId` protocol state:** put it on `map:core[mapId][key]` via the domain-store helpers. Do **not** invent a process-wide `getOrCreateStore('map:…').maps[mapId]` bag.
+**Mặc định cho mọi trạng thái giao thức mới theo `mapId`:** đặt nó vào `map:core[mapId][key]` thông qua các helper domain-store. **Không** tự tạo túi `getOrCreateStore('map:…').maps[mapId]` toàn tiến trình.
 
-### Checklist
+### Danh sách kiểm tra
 
-1. **Key** — add to `MAP_STORE_KEY` in `libs/map-core/core/src/types/constants.ts` (map-core domains) **or** export a package constant (e.g. `MAP_DATASET_STORE_KEY` / `MAP_DRAW_STORE_KEY`) for domain packages. String value is Stable; renaming is **major**.
-2. **Factory** — `registerMapDomainStoreFactory(key, { create, cleanup? })` in a `register-domain-store.ts` (or lazy inside `ensure*` if the module participates in an import cycle with `UniversalRegistry` / `map-platform-registry`).
-3. **Accessors** — export `ensureMap*Store(mapId)` (create) and, when reads must not allocate, `peek` via `peekMapDomainStore`. Clear with `deleteMapDomainStore` or factory `cleanup` / `registerMapStoreCleanup`.
-4. **Import side-effect** — ensure the factory module is imported from the package entry (or called lazily on first `ensure`) so the factory exists before first use.
-5. **Docs / lock** — update this page’s key table, `stable-api.md` if Stable, and `public-api.spec.ts` when exporting new helpers.
-6. **Adapters** — Vue/React may add a thin `useMap*Store` that calls `ensure*`. Do **not** use `createMapScopedStore` / `addStore` for keys that already have a domain factory.
+1. **Khóa** — thêm vào `MAP_STORE_KEY` trong `libs/map-core/core/src/types/constants.ts` (các domain của map-core) **hoặc** export một hằng số gói (ví dụ `MAP_DATASET_STORE_KEY` / `MAP_DRAW_STORE_KEY`) cho các gói domain. Giá trị chuỗi là Stable; đổi tên là **major**.
+2. **Factory** — `registerMapDomainStoreFactory(key, { create, cleanup? })` trong `register-domain-store.ts` (hoặc đăng ký lazy bên trong `ensure*` nếu module tham gia vào vòng lặp import với `UniversalRegistry` / `map-platform-registry`).
+3. **Accessors** — export `ensureMap*Store(mapId)` (tạo mới) và, khi việc đọc không được cấp phát bộ nhớ, `peek` qua `peekMapDomainStore`. Xóa bằng `deleteMapDomainStore` hoặc `cleanup` của factory / `registerMapStoreCleanup`.
+4. **Import side-effect** — đảm bảo module factory được import từ entry của gói (hoặc được gọi lazy ở lần `ensure` đầu tiên) để factory tồn tại trước khi sử dụng lần đầu.
+5. **Tài liệu / khóa API** — cập nhật bảng khóa của trang này, `stable-api.md` nếu là Stable, và `public-api.spec.ts` khi export các helper mới.
+6. **Adapters** — Vue/React có thể thêm một `useMap*Store` mỏng gọi tới `ensure*`. **Không** dùng `createMapScopedStore` / `addStore` cho các khóa đã có domain factory.
 
-### Minimal example
+### Ví dụ tối giản
 
 ```ts
 import { ensureMapDomainStore, peekMapDomainStore, registerMapDomainStoreFactory } from '@hungpvq/map-core';
 
-/** Prefer a `MAP_STORE_KEY.*` or package constant — string value is Stable. */
+/** Ưu tiên dùng `MAP_STORE_KEY.*` hoặc hằng số gói — giá trị chuỗi là Stable. */
 const MY_FEATURE_STORE_KEY = 'my-feature';
 
 registerMapDomainStoreFactory(MY_FEATURE_STORE_KEY, {
@@ -122,63 +122,63 @@ export function peekMapMyFeatureStore(mapId: string) {
 }
 ```
 
-Reference implementations: `libs/map-core/core/src/basemap/register-domain-store.ts`, `libs/map-core/core/src/registry/controls-store.ts`, `libs/map-dataset/core/src/register-domain-store.ts`.
+Các triển khai tham khảo: `libs/map-core/core/src/basemap/register-domain-store.ts`, `libs/map-core/core/src/registry/controls-store.ts`, `libs/map-dataset/core/src/register-domain-store.ts`.
 
-**Still process-wide (not per-map):** `map:registry:global`, theme `localStorage`, `map:core:meta`, GIS worker URL — use `@hungpvq/shared-store` `getOrCreateStore` only for true process singletons.
+**Vẫn mang tính toàn tiến trình (không theo từng bản đồ):** `map:registry:global`, theme `localStorage`, `map:core:meta`, GIS worker URL — chỉ sử dụng `getOrCreateStore` của `@hungpvq/shared-store` cho các singleton thực sự toàn tiến trình.
 
-## Process-wide singletons
+## Các singleton toàn tiến trình
 
-These keys live on `@hungpvq/shared-store` (`globalThis.$_hungpv_store`) unless noted. Duplicate package copies and Vue/React adapters must share them — do **not** invent parallel bags or class-static `Map`s.
+Các khóa này nằm trên `@hungpvq/shared-store` (`globalThis.$_hungpv_store`) trừ khi có ghi chú khác. Các bản sao gói trùng lặp và adapter Vue/React phải dùng chung chúng — **không** tự tạo các túi song song hay `Map` tĩnh trên class.
 
-| Key / export                                     | Kind                                                                      | Purpose                                                                                                                                                                                                                                     |
-| ------------------------------------------------ | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `__hungpvq_gis_worker__`                         | `getOrCreateStore`                                                        | GIS Web Worker URL override (`configureGisWorker`)                                                                                                                                                                                          |
-| `map:registry:global`                            | `getOrCreateStore`                                                        | UniversalRegistry **global** methods / components / menu handlers                                                                                                                                                                           |
-| `hungpvq.map-theme-mode` (+ optional `:<mapId>`) | `localStorage` (`MAP_THEME_STORAGE_KEY` / `getMapThemeStorageKey(mapId)`) | Theme preference. Default **process-global**; `ThemeControl scope="map"` uses per-map key.                                                                                                                                                  |
-| `map:core`                                       | `getMapCoreRootStore` / `getOrCreateStore`                                | Per-`mapId` map store entries (instance, scoped features, cleanups); resolver; registry-maps / controls / control-layout / control-auto-button under `[mapId].*`                                                                            |
-| `map:core:meta`                                  | `getOrCreateStore`                                                        | `removedMapIds` tombstones; `errorCapture` install slot; `errorHandler` singleton; `registries` process defaults (`createMapCoreMetaRegistry`); control-layout / auto-button listener sets                                                  |
-| `map:debug`                                      | `getMapDebugStore` / `getOrCreateStore`                                   | `@hungpvq/map-debug`: dataset pin + `installed` flag only. Console alias: `window.__hungpvqDatasetDebug`. Generic logs/errors live on `log:debug` (`getLogDebugStore` in `@hungpvq/shared-log`). Tab registry: `globalThis.__hungpvqDebug`. |
+| Khóa / export                                    | Loại                                                                      | Mục đích                                                                                                                                                                                                                                  |
+| ------------------------------------------------ | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `__hungpvq_gis_worker__`                         | `getOrCreateStore`                                                        | Ghi đè URL của GIS Web Worker (`configureGisWorker`)                                                                                                                                                                                      |
+| `map:registry:global`                            | `getOrCreateStore`                                                        | Các phương thức / component / trình xử lý menu **toàn cục** của UniversalRegistry                                                                                                                                                         |
+| `hungpvq.map-theme-mode` (+ tùy chọn `:<mapId>`) | `localStorage` (`MAP_THEME_STORAGE_KEY` / `getMapThemeStorageKey(mapId)`) | Tùy chọn theme. Mặc định **toàn tiến trình**; `ThemeControl scope="map"` dùng khóa theo từng bản đồ.                                                                                                                                        |
+| `map:core`                                       | `getMapCoreRootStore` / `getOrCreateStore`                                | Các mục store theo từng `mapId` (instance, tính năng có phạm vi, cleanups); resolver; registry-maps / controls / control-layout / control-auto-button dưới `[mapId].*`                                                                    |
+| `map:core:meta`                                  | `getOrCreateStore`                                                        | Bia mộ `removedMapIds`; khe cài đặt `errorCapture`; singleton `errorHandler`; mặc định tiến trình `registries` (`createMapCoreMetaRegistry`); tập listener của control-layout / auto-button                                                |
+| `map:debug`                                      | `getMapDebugStore` / `getOrCreateStore`                                   | `@hungpvq/map-debug`: chỉ chứa ghim dataset + cờ `installed`. Alias console: `window.__hungpvqDatasetDebug`. Logs/lỗi chung nằm trên `log:debug` (`getLogDebugStore` trong `@hungpvq/shared-log`). Tab registry: `globalThis.__hungpvqDebug`. |
 
-Related process pins outside this table: `LoggerFactory` on `@hungpvq/shared-log`’s own `globalThis` key.
+Các ghim toàn tiến trình liên quan ngoài bảng này: `LoggerFactory` trên khóa `globalThis` riêng của `@hungpvq/shared-log`.
 
-## Empty / deferred `mapId`
+## `mapId` rỗng / trì hoãn
 
-- **Never** create scoped stores under `mapId === ''` — `MapStoreManager` rejects empty ids and scrubs legacy `map:core[""]`.
-- Use Stable `isUsableMapId(mapId)` before `createMapScopedStore` / dataset mutations.
-- **`useMapDataset`:** apps may call the hook before the map exists, then `setMapId(map.id)` on `@mapLoaded` / `onMapLoaded`.
-  - Vue: does not allocate a dataset bag until `mapId` is usable.
-  - React: uses an inert in-memory stand-in until `setMapId` (never writes `map:core[""]`).
+- **Không bao giờ** tạo scoped store dưới `mapId === ''` — `MapStoreManager` từ chối id rỗng và dọn sạch `map:core[""]` cũ.
+- Sử dụng Stable `isUsableMapId(mapId)` trước `createMapScopedStore` / các thao tác thay đổi dataset.
+- **`useMapDataset`:** ứng dụng có thể gọi hook trước khi bản đồ tồn tại, sau đó gọi `setMapId(map.id)` tại `@mapLoaded` / `onMapLoaded`.
+  - Vue: không cấp phát túi dataset cho đến khi `mapId` hợp lệ.
+  - React: sử dụng bản tạm trong bộ nhớ cho đến khi gọi `setMapId` (không bao giờ ghi vào `map:core[""]`).
 
-## Shell `initOptions` defaults
+## Giá trị mặc định `initOptions` của Shell
 
-`MapInitializer.createDefaultOptions` is the single source for shell defaults (`attributionControl: false`, center/zoom, …). Vue/React `Map` should pass app overrides only — do not fork defaults in the adapters. MapLibre has no `zoomControl` option; use `ZoomControl` / `NavigationControl` for zoom chrome.
+`MapInitializer.createDefaultOptions` là nguồn duy nhất cho các giá trị mặc định của shell (`attributionControl: false`, center/zoom, …). `Map` của Vue/React chỉ nên truyền các phần ghi đè từ ứng dụng — không rẽ nhánh giá trị mặc định trong các adapter. MapLibre không có tùy chọn `zoomControl`; hãy dùng `ZoomControl` / `NavigationControl` cho giao diện zoom.
 
-## Multi-map DOM notes
+## Lưu ý DOM đa bản đồ
 
-| Surface                                           | Scope                                                      |
-| ------------------------------------------------- | ---------------------------------------------------------- |
-| Theme (`applyMapTheme` → `html` and/or map shell) | `document` (default) = process-global; `map` = per-`mapId` |
-| Layer search (`/` shortcut)                       | Per `mapId` via `[data-map-layer-search][data-map-id]`     |
-| Devtools drag host                                | `containerId` and/or `mapId` — no first-match in document  |
+| Bề mặt                                           | Phạm vi                                                       |
+| ------------------------------------------------- | ------------------------------------------------------------- |
+| Theme (`applyMapTheme` → `html` và/hoặc map shell) | `document` (mặc định) = toàn tiến trình; `map` = theo `mapId` |
+| Tìm kiếm layer (phím tắt `/`)                     | Theo `mapId` qua `[data-map-layer-search][data-map-id]`       |
+| Drag host của Devtools                            | `containerId` và/hoặc `mapId` — không lấy khớp đầu tiên       |
 
-### Multi-map caveats (apps with Map A + Map B)
+### Lưu ý đa bản đồ (ứng dụng có Map A + Map B) {#multi-map-caveats-apps-with-map-a--map-b}
 
-- **Per-map state is safe** when keyed by `mapId` (`MapStoreManager`, scoped stores, `map:core[mapId]` registry bags).
-- **Theme:** default `ThemeControl` / `bootstrapMapTheme` use `scope: 'document'` (one `html` chrome theme). For independent themes use `<ThemeControl scope="map" />` or `applyMapTheme(resolved, { scope: 'map', mapId })` / `bootstrapMapTheme(mode, { scope: 'map', mapId })`.
-- Platform accessors are **multi-host** (`hostId`); Vue/React register separately and composite `getMap` resolves across hosts.
-- Prefer `subscribeMapReady(mapId, cb)` over fire-and-forget `getMap(id, cb)` so each shell can unsubscribe on unmount without racing another map’s READY.
-- **Consumer rule:** call `bootstrapMapTheme` once for document chrome (or omit and let ThemeControl apply); use `scope="map"` when maps must differ.
+- **Trạng thái theo từng bản đồ là an toàn** khi được đánh khóa bằng `mapId` (`MapStoreManager`, scoped stores, túi registry `map:core[mapId]`).
+- **Theme:** `ThemeControl` / `bootstrapMapTheme` mặc định dùng `scope: 'document'` (một theme khung `html` duy nhất). Để có theme độc lập hãy dùng `<ThemeControl scope="map" />` hoặc `applyMapTheme(resolved, { scope: 'map', mapId })` / `bootstrapMapTheme(mode, { scope: 'map', mapId })`.
+- Các platform accessor hỗ trợ **đa host** (`hostId`); Vue/React đăng ký riêng và `getMap` tổng hợp sẽ phân giải qua các host.
+- Ưu tiên `subscribeMapReady(mapId, cb)` thay cho `getMap(id, cb)` kiểu gọi-rồi-quên để mỗi shell có thể hủy đăng ký khi unmount mà không tranh chấp READY với bản đồ khác.
+- **Quy tắc cho người dùng:** gọi `bootstrapMapTheme` một lần cho khung document (hoặc bỏ qua và để ThemeControl tự áp dụng); dùng `scope="map"` khi các bản đồ cần giao diện khác nhau.
 
-## Lifecycle (engine)
+## Vòng đời (engine)
 
-`MapStoreManager` (used by adapters):
+`MapStoreManager` (được sử dụng bởi các adapter):
 
-- `initMap(mapId, map)` — set the single instance and emit `MAP_CORE_EVENT.READY` (fails if a different live map already owns `mapId`); clears the process-wide tombstone for that id
-- `removeMap(mapId)` — run registered cleanups, clear registry scope, delete the store entry, and tombstone the id so `getMap(id, cb)` / `subscribeMapReady` do **not** wait for READY or recreate an entry
-- `getMap(mapId, cb?)` — `MapSimple | undefined`; with `cb`, waits for READY only when the id is not tombstoned (internally shares wait logic with `subscribeMapReady`)
-- `subscribeMapReady(mapId, cb)` — `() => void` unsubscribe; sync when live, waits when pending, no-op when tombstoned
-- `registerCleanup` / public `registerMapStoreCleanup(mapId, key, fn)` — map-scoped teardown on `removeMap`
+- `initMap(mapId, map)` — thiết lập instance duy nhất và phát `MAP_CORE_EVENT.READY` (thất bại nếu một bản đồ đang sống khác đã sở hữu `mapId`); xóa bia mộ toàn tiến trình của id đó
+- `removeMap(mapId)` — chạy các cleanup đã đăng ký, xóa phạm vi registry, xóa mục store, và đánh dấu bia mộ cho id để `getMap(id, cb)` / `subscribeMapReady` **không** chờ READY hoặc tạo lại mục
+- `getMap(mapId, cb?)` — `MapSimple | undefined`; khi có `cb`, chỉ chờ READY nếu id chưa bị đánh dấu bia mộ (bên trong dùng chung logic chờ với `subscribeMapReady`)
+- `subscribeMapReady(mapId, cb)` — trả về `() => void` để hủy đăng ký; đồng bộ nếu đang sống, chờ nếu đang pending, không làm gì nếu đã bị đánh dấu bia mộ
+- `registerCleanup` / hàm công khai `registerMapStoreCleanup(mapId, key, fn)` — dọn dẹp theo phạm vi bản đồ khi `removeMap`
 
-**Tombstones** live in a process-wide `@hungpvq/shared-store` bag (`map:core:meta.removedMapIds`), so separate Vue and React `MapStoreManager` instances (or duplicate package copies) share the same removed-id set.
+**Bia mộ (Tombstones)** nằm trong túi `@hungpvq/shared-store` toàn tiến trình (`map:core:meta.removedMapIds`), nên các instance `MapStoreManager` tách biệt của Vue và React (hoặc các bản sao gói bị trùng lặp) dùng chung một tập id đã xóa.
 
-See also [Stable API](./stable-api.md) · [Error handling](./error-handling.md) · [Minimal starter](./minimal-starter.md).
+Xem thêm [Stable API](./stable-api.md) · [Xử lý lỗi](./error-handling.md) · [Minimal starter](./minimal-starter.md).

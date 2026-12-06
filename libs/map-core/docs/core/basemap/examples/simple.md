@@ -1,4 +1,4 @@
-### Basic Basemap Control
+### Basemap Control cơ bản
 
 #### Vue
 
@@ -35,7 +35,7 @@ function onMapLoaded(map: any) {
 </Map>;
 ```
 
-### Basemap with Tags
+### Bản đồ nền với Tags
 
 #### Vue
 

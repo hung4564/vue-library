@@ -2,107 +2,107 @@
 outline: [2, 3]
 ---
 
-# Dataset Overview
+# Tổng quan về Dataset
 
-## Introduction
+## Giới thiệu
 
-The Dataset system is a core concept of this library, providing a flexible and extensible way to manage map data, layers, sources, UI controls, and related behaviors. A Dataset is a tree structure, starting from a root dataset, with various child nodes representing different functionalities.
+Hệ thống Dataset là một khái niệm cốt lõi của thư viện này, cung cấp cách tiếp cận linh hoạt và dễ mở rộng để quản lý dữ liệu bản đồ, layer, source, điều khiển UI và các hành vi liên quan. Một Dataset có cấu trúc dạng cây, bắt đầu từ một root dataset, với các node con đại diện cho các chức năng khác nhau.
 
-## Getting Started
+## Bắt đầu
 
-Begin by creating a root dataset:
+Bắt đầu bằng cách tạo một root dataset:
 
 ```typescript
 const dataset = createRootDataset('Root Dataset');
 ```
 
-This root serves as the entry point for your dataset tree. You can attach group or leaf datasets to this root.
+Root này đóng vai trò là điểm khởi đầu cho cây dataset của bạn. Bạn có thể gắn các group dataset hoặc leaf dataset vào root này.
 
-### Adding Groups and Leaves
+### Thêm Group và Leaf
 
-To add a group (for organizing child datasets):
+Để thêm một group (dùng để tổ chức các dataset con):
 
 ```typescript
 const datasetGroup = createGroupDataset('Group Dataset');
 dataset.add(datasetGroup);
 ```
 
-To add a leaf dataset:
+Để thêm một leaf dataset:
 
 ```typescript
 const datasetLeaf = createDataset('Leaf Dataset');
 dataset.add(datasetLeaf);
 ```
 
-## Defining Dataset Dependency with `dependsOn`
+## Định nghĩa phụ thuộc Dataset với `dependsOn`
 
-You can explicitly specify the dependency relationship between datasets using the `dependsOn` property. This property should be set to an array of dataset IDs that the current dataset depends on. This ensures correct ordering when adding to or removing from the map (e.g., sources are always added before related layers, and layers are removed before their sources).
+Bạn có thể chỉ định rõ ràng mối quan hệ phụ thuộc giữa các dataset bằng thuộc tính `dependsOn`. Thuộc tính này nên được gán là một mảng các dataset ID mà dataset hiện tại phụ thuộc vào. Điều này đảm bảo thứ tự chính xác khi thêm vào hoặc xóa khỏi bản đồ (ví dụ: các source luôn được thêm trước các layer liên quan, và các layer được xóa trước source của chúng).
 
-### Example: Layer depends on Source
+### Ví dụ: Layer phụ thuộc vào Source
 
 ```typescript
 const sourceDataset = createDatasetPartMapboxSourceComponent('MySource');
 const layerDataset = createDatasetPartMapboxLayerComponent('MyLayer', data);
 layerDataset.dependsOn = [sourceDataset.id];
 
-// When calling addDataset(layerDataset), the system will:
-// 1. Run addToMap for sourceDataset
-// 2. Then run addToMap for layerDataset
+// Khi gọi addDataset(layerDataset), hệ thống sẽ:
+// 1. Chạy addToMap cho sourceDataset
+// 2. Sau đó chạy addToMap cho layerDataset
 //
-// When calling removeDataset(layerDataset), the system will:
-// 1. Run removeFromMap for layerDataset
-// 2. Then run removeFromMap for sourceDataset
+// Khi gọi removeDataset(layerDataset), hệ thống sẽ:
+// 1. Chạy removeFromMap cho layerDataset
+// 2. Sau đó chạy removeFromMap cho sourceDataset
 ```
 
-**Tip:**
+**Mẹo:**
 
-- You may have multiple dependencies: simply use an array of IDs: `layer.dependsOn = [source1.id, source2.id]`.
-- You do not need to manually add or remove dependencies—the system handles the order automatically when using `addDataset` and `removeDataset`.
+- Bạn có thể có nhiều phụ thuộc: chỉ cần dùng một mảng ID: `layer.dependsOn = [source1.id, source2.id]`.
+- Bạn không cần tự thêm hoặc xóa các phụ thuộc một cách thủ công—hệ thống tự động xử lý thứ tự khi sử dụng `addDataset` và `removeDataset`.
 
-This mechanism prevents map errors due to layers referring to missing or already-removed sources, and helps maintain correct lifecycle relationships between compositional datasets.
+Cơ chế này ngăn chặn lỗi bản đồ do layer tham chiếu đến source bị thiếu hoặc đã bị xóa, đồng thời giúp duy trì đúng vòng đời giữa các dataset thành phần.
 
-### Managing Dependencies with addDependsOn & removeDependsOn
+### Quản lý phụ thuộc với addDependsOn & removeDependsOn
 
-Every dataset object supports the methods `addDependsOn(input: string | IDataset)` and `removeDependsOn(input: string | IDataset)` for safe, programmatic management of the `dependsOn` array:
+Mỗi đối tượng dataset đều hỗ trợ các phương thức `addDependsOn(input: string | IDataset)` và `removeDependsOn(input: string | IDataset)` để quản lý mảng `dependsOn` một cách an toàn qua code:
 
 ```typescript
 const sourceDataset = createDatasetPartMapboxSourceComponent('MySource');
 const layerDataset = createDatasetPartMapboxLayerComponent('MyLayer', data);
 
-// Add dependency (will not duplicate if already present)
-layerDataset.addDependsOn(sourceDataset); // or:
+// Thêm phụ thuộc (sẽ không trùng lặp nếu đã tồn tại)
+layerDataset.addDependsOn(sourceDataset); // hoặc:
 layerDataset.addDependsOn(sourceDataset.id);
 
-// Remove dependency (safe: only removes if present)
-layerDataset.removeDependsOn(sourceDataset); // or:
+// Xóa phụ thuộc (an toàn: chỉ xóa nếu đang tồn tại)
+layerDataset.removeDependsOn(sourceDataset); // hoặc:
 layerDataset.removeDependsOn(sourceDataset.id);
 ```
 
-**Editorial guidance:**
+**Hướng dẫn sử dụng:**
 
-- Use these methods if you need to dynamically update dependencies (for example, in UI builders, wizards, or editors) or want to avoid accidental duplication.
-- For static cases, direct assignment like `layer.dependsOn = [source.id]` is fine (especially at factory/init time).
-- Internally, these methods ensure the array is created if missing and prevent duplication/removal errors.
+- Sử dụng các phương thức này nếu bạn cần cập nhật phụ thuộc một cách linh động (ví dụ: trong các trình tạo UI, wizard, hoặc editor) hoặc muốn tránh trùng lặp ngoài ý muốn.
+- Đối với các trường hợp tĩnh, gán trực tiếp như `layer.dependsOn = [source.id]` là hoàn toàn ổn (đặc biệt là lúc khởi tạo/factory).
+- Bên trong, các phương thức này đảm bảo mảng được tạo nếu chưa có và ngăn lỗi trùng lặp/xóa nhầm.
 
-## Dataset Leaf Types
+## Các loại Dataset Leaf
 
-Leaf datasets represent specific functionalities. The main types are:
+Các leaf dataset đại diện cho những chức năng cụ thể. Các loại chính bao gồm:
 
-- **List UI**: Defines how the dataset appears in the layer control list and what user actions are available in the UI.
-- **Layer**: Represents a map layer (point, line, fill, etc.).
-- **Source**: Represents a data source (GeoJSON, raster, vector, etc.).
-- **Identify**: Handles feature identification when clicking on the map.
-- **Data Management**: Handles data fetching, detail display, and CRUD operations (see [data-management](./data-management)).
-- **Workflow**: Composable pipeline chain execution and validation for CRUD actions (see [workflow](./workflow)).
-- **History Manager**: Operational undo/redo stack, dirty tracking, and transaction management (see [history](./history)).
-- **Data Store**: Local in-memory, REST API, optimistic, or remote-first persistence (see [store](./store)).
-- **Draw Bridge**: Spatial bridge connecting `@hungpvq/map-draw` with data management (see [draw-bridge](./draw-bridge)).
-- **Highlight**: `createHighlightPart` from `@hungpvq/map-dataset/highlight` — paint via controller / `useMapHighlight` (see [highlight](./highlight)).
-- **Menu**: Shared default menus (`for: 'layer' | 'item'`) consumed by list, identify, and attribute table.
+- **List UI**: Định nghĩa cách dataset hiển thị trong danh sách điều khiển layer và các thao tác người dùng có sẵn trên UI.
+- **Layer**: Đại diện cho một layer bản đồ (point, line, fill, v.v.).
+- **Source**: Đại diện cho một nguồn dữ liệu (GeoJSON, raster, vector, v.v.).
+- **Identify**: Xử lý nhận diện feature khi nhấp chuột trên bản đồ.
+- **Data Management**: Xử lý lấy dữ liệu, hiển thị chi tiết và các thao tác CRUD (xem [data-management](./data-management)).
+- **Workflow**: Chuỗi pipeline có thể kết hợp và kiểm tra hợp lệ cho các thao tác CRUD (xem [workflow](./workflow)).
+- **History Manager**: Ngăn xếp undo/redo theo thao tác, theo dõi trạng thái thay đổi (dirty tracking) và quản lý transaction (xem [history](./history)).
+- **Data Store**: Lưu trữ cục bộ trong bộ nhớ, REST API, optimistic hoặc đồng bộ remote-first (xem [store](./store)).
+- **Draw Bridge**: Cầu nối không gian kết nối `@hungpvq/map-draw` với quản lý dữ liệu (xem [draw-bridge](./draw-bridge)).
+- **Highlight**: `createHighlightPart` từ `@hungpvq/map-dataset/highlight` — tô sáng thông qua controller / `useMapHighlight` (xem [highlight](./highlight)).
+- **Menu**: Các menu mặc định dùng chung (`for: 'layer' | 'item'`) được sử dụng bởi list, identify và attribute table.
 
-Each type has its own API and usage. See the corresponding documentation files in this folder for details and advanced usage.
+Mỗi loại đều có API và cách dùng riêng. Xem các tài liệu tương ứng trong thư mục này để biết chi tiết và cách dùng nâng cao.
 
-## Example: Adding a Source Leaf
+## Ví dụ: Thêm một Source Leaf
 
 ```typescript
 import { createDatasetPartGeojsonSourceComponent } from '@hungpvq/map-dataset/geojson';
@@ -122,7 +122,7 @@ const source = createDatasetPartGeojsonSourceComponent('my-source', {
 });
 ```
 
-## Example: Adding a Layer Leaf
+## Ví dụ: Thêm một Layer Leaf
 
 ```typescript
 import { createMultiMapboxLayerComponent } from '@hungpvq/map-dataset';
@@ -131,7 +131,7 @@ import { LayerSimpleMapboxBuild } from '@hungpvq/map-dataset/style';
 const singleLayer = createMultiMapboxLayerComponent('single-layer', [new LayerSimpleMapboxBuild().setStyleType('point').setColor('#ff6b6b').build()]);
 ```
 
-## Example: Adding a List UI Leaf
+## Ví dụ: Thêm một List UI Leaf
 
 ```typescript
 import { createDatasetPartListViewUiComponent } from '@hungpvq/map-dataset';
@@ -141,19 +141,19 @@ listView.color = '#ff6b6b';
 listView.opacity = 0.8;
 ```
 
-## More Information
+## Thông tin thêm
 
-For each node type:
+Cho từng loại node:
 
-- [list](./list) — List UI, groups, default Move / Add to group, events
-- [layer](./layer) — Map layers
+- [list](./list) — List UI, nhóm (groups), thao tác mặc định Move / Add to group, sự kiện
+- [layer](./layer) — Các layer bản đồ
 - [source](./source) — GeoJSON / raster / vector
-- [identify](./identify) — Click identify
-- [data-management](./data-management) — CRUD helpers
-- [highlight](./highlight) — Highlight
+- [identify](./identify) — Nhận diện khi click
+- [data-management](./data-management) — Các helper CRUD
+- [highlight](./highlight) — Tô sáng (Highlight)
 - [Export](./export) — GeoJSON / KML / CSV / Shapefile
-- [Attribute table](./attribute-table) — Feature properties table, click to zoom
-- [Menus](./with-helper-menu) — Locations, hidden/disabled, custom menu components
-- [Events](./with-helper-event) — `on` / `off` / `emit` on nodes
-- [Data helper](./with-helper-data) — `getData` / `setData`, bound, shared menu
+- [Attribute table](./attribute-table) — Bảng thuộc tính feature, click để zoom
+- [Menus](./with-helper-menu) — Vị trí, ẩn/vô hiệu hóa, component menu tùy chỉnh
+- [Events](./with-helper-event) — `on` / `off` / `emit` trên các node
+- [Data helper](./with-helper-data) — `getData` / `setData`, bound, menu dùng chung
 - [Custom leaf](./custom-leaf)

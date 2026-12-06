@@ -1,10 +1,10 @@
-# Legend helpers
+# Các helper cho Legend
 
-Attach a legend block to a list UI node. Components are registered by `installMapApp` (or `createDatasetRegistryPlugin`).
+Gắn một khối legend vào một node list UI. Các component được đăng ký bởi `installMapApp` (hoặc `createDatasetRegistryPlugin`).
 
-Built-in legend UI lives in adapter **leaf** modules (`Legend/parts/*`, `Legend/MultiLegend`) — plugins import those paths directly (no `modules/Legend/index` barrel).
+UI legend tích hợp sẵn nằm trong các module **lá (leaf)** của adapter (`Legend/parts/*`, `Legend/MultiLegend`) — các plugin import trực tiếp các đường dẫn đó (không có barrel `modules/Legend/index`).
 
-**Events:** none (pure data + UI).
+**Events:** không có (dữ liệu thuần túy + UI).
 
 ## `createLegend(type, value)`
 
@@ -28,11 +28,11 @@ createLegend('linear', {
 });
 ```
 
-Returns `{ componentKey: 'legend-color' | 'legend-text' | 'legend-linear', attr: { value } }`.
+Trả về `{ componentKey: 'legend-color' | 'legend-text' | 'legend-linear', attr: { value } }`.
 
 ## `createMultiLegend(items)`
 
-Several legends stacked.
+Nhiều legend xếp chồng lên nhau.
 
 ```ts
 import { createMultiLegend } from '@hungpvq/map-dataset/menu';
@@ -59,4 +59,4 @@ const list = createDatasetPartListViewUiComponentBuilder('Layer')
   .build();
 ```
 
-`createLegend('color', …)` types `{ text, color }`. The color swatch reads `color`; an optional `value` string is shown next to it. Demos often pass `{ text, value: '#hex' }` in `createMultiLegend`.
+`createLegend('color', …)` có kiểu `{ text, color }`. Ô màu đọc `color`; một chuỗi `value` tùy chọn sẽ được hiển thị bên cạnh nó. Các bản demo thường truyền `{ text, value: '#hex' }` trong `createMultiLegend`.

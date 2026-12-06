@@ -1,37 +1,37 @@
 # Map Devtools
 
-Generic debug tabs (**Store**, **Live**, **Logs**, **Errors**) live in `@hungpvq/shared-log` + `@hungpvq/vue-shared-log` / `@hungpvq/react-shared-log`. `useLiveHookDebug` / `LiveHookScope` are on those UI packages — `@hungpvq/shared-log` is vanilla JS only. Map packages host the popup, add the **Dataset** tab, and (when `*-draggable` is present) the **Draggable** tab declared in that package.
+Các tab debug dùng chung (**Store**, **Live**, **Logs**, **Errors**) nằm trong `@hungpvq/shared-log` + `@hungpvq/vue-shared-log` / `@hungpvq/react-shared-log`. `useLiveHookDebug` / `LiveHookScope` nằm trên các gói UI đó — `@hungpvq/shared-log` chỉ là JS thuần. Các gói bản đồ chứa popup, thêm tab **Dataset**, và (khi có `*-draggable`) tab **Draggable** được khai báo trong gói đó.
 
-Logs and Live share one envelope: `{ id, header, data }`. Case-specific log fields sit in `data.extra`; Live payload is `data` (`event`, `instanceId`, `component`, …). `uninstallDebug` / HMR does not wipe persisted IndexedDB logs — only Clear does.
+Logs và Live dùng chung một cấu trúc envelope: `{ id, header, data }`. Các trường log đặc thù theo từng trường hợp nằm trong `data.extra`; payload của Live là `data` (`event`, `instanceId`, `component`, …). `uninstallDebug` / HMR không xóa log đã lưu trong IndexedDB — chỉ Clear mới xóa.
 
-| Package                       | Bootstrap           | Panel                                   |
-| ----------------------------- | ------------------- | --------------------------------------- |
-| `@hungpvq/vue-map-devtools`   | `installDevtools()` | Mount `<Devtools />` **inside** `<Map>` |
-| `@hungpvq/react-map-devtools` | `installDevtools()` | Mount `<Devtools />` **inside** `<Map>` |
+| Gói                           | Khởi tạo            | Panel                                    |
+| ----------------------------- | ------------------- | ---------------------------------------- |
+| `@hungpvq/vue-map-devtools`   | `installDevtools()` | Mount `<Devtools />` **bên trong** `<Map>` |
+| `@hungpvq/react-map-devtools` | `installDevtools()` | Mount `<Devtools />` **bên trong** `<Map>` |
 
-`installDevtools()` calls `installDebug()` from `@hungpvq/shared-log` (default IndexedDB on `log:debug`), registers built-in tabs, wires `errorHandler.onError` → `reportDebugError`, pin-registers the Dataset tab when `map-dataset` is present, and the **Draggable** tab when `*-draggable` is present (`registerDragDebugTab` is declared in that package). F12: `window.__hungpvqDebug` (tabs) and `window.__hungpvqDatasetDebug` (dataset inspect).
+`installDevtools()` gọi `installDebug()` từ `@hungpvq/shared-log` (mặc định dùng IndexedDB trên `log:debug`), đăng ký các tab tích hợp sẵn, nối `errorHandler.onError` → `reportDebugError`, đăng ký tab Dataset khi có `map-dataset`, và tab **Draggable** khi có `*-draggable` (`registerDragDebugTab` được khai báo trong gói đó). F12: `window.__hungpvqDebug` (các tab) và `window.__hungpvqDatasetDebug` (kiểm tra dataset).
 
-Standalone (no map): mount `DevtoolsShell` from `*-shared-log` and register extra tabs on `globalThis.__hungpvqDebug` — see [`@hungpvq/shared-log` README](../../../shared-log/core/README.md). Demo: `#/shared-log`.
+Chạy độc lập (không có bản đồ): mount `DevtoolsShell` từ `*-shared-log` và đăng ký thêm tab trên `globalThis.__hungpvqDebug` — xem [`@hungpvq/shared-log` README](../../../shared-log/core/README.md). Demo: `#/shared-log`.
 
-## Dataset tab
+## Tab Dataset
 
-| Pane    | Role                                      |
-| ------- | ----------------------------------------- |
-| Roots   | Pick / pin a dataset from the store tree  |
-| Inspect | Node hierarchy, fields, find-by-type      |
-| Menus   | Resolved menus by placement + detail JSON |
+| Khung   | Vai trò                                         |
+| ------- | ----------------------------------------------- |
+| Roots   | Chọn / ghim một dataset từ cây store            |
+| Inspect | Phân cấp node, các trường, tìm theo type        |
+| Menus   | Các menu đã phân giải theo vị trí + JSON chi tiết |
 
-Menus without `id` show generated debug keys (`anon:…:<index>`, `idGenerated`). Shared dataset CSS is owned by `@hungpvq/map-debug` (`.dataset-viewer*`); generic chrome is `@hungpvq/shared-log/style.css`.
+Các menu không có `id` hiển thị khóa debug tự sinh (`anon:…:<index>`, `idGenerated`). CSS dùng chung cho dataset thuộc về `@hungpvq/map-debug` (`.dataset-viewer*`); giao diện khung chung là `@hungpvq/shared-log/style.css`.
 
-See [`@hungpvq/map-debug` README](../../../map-devtools/core/README.md) for the console API and the Debug-dataset menu item.
+Xem [`@hungpvq/map-debug` README](../../../map-devtools/core/README.md) để biết API console và mục menu Debug-dataset.
 
-## Draggable tab
+## Tab Draggable
 
-Declared in `@hungpvq/vue-draggable` / `@hungpvq/react-draggable` (`registerDragDebugTab`). Lists declared items, toggles show, moves sidebar/drawer location, and shows whether each item was created from a component or a function. Protocol: `listDragDebugItems` / `applyDragDebugAction` on `@hungpvq/draggable`.
+Được khai báo trong `@hungpvq/vue-draggable` / `@hungpvq/react-draggable` (`registerDragDebugTab`). Liệt kê các item đã khai báo, bật/tắt hiển thị, di chuyển vị trí sidebar/drawer, và hiển thị xem mỗi item được tạo từ component hay hàm. Giao thức: `listDragDebugItems` / `applyDragDebugAction` trên `@hungpvq/draggable`.
 
-## Mount (Map control only)
+## Mount (Chỉ dùng làm Map control)
 
-`<Devtools />` is a map control (`DEVTOOLS_CONTROL.id` = `mapDevtools`) that opens a **`DraggableItemPopup`**. Mount it **inside** `<Map>` — not in the app shell.
+`<Devtools />` là một map control (`DEVTOOLS_CONTROL.id` = `mapDevtools`) mở ra **`DraggableItemPopup`**. Hãy mount nó **bên trong** `<Map>` — không đặt ở app shell bên ngoài.
 
 ```vue
 <Map>
@@ -45,23 +45,23 @@ Declared in `@hungpvq/vue-draggable` / `@hungpvq/react-draggable` (`registerDrag
 </Map>
 ```
 
-`DevtoolsControl` is also exported (same UI path).
+`DevtoolsControl` cũng được export (cùng luồng UI).
 
-Request Flow (Logs tab → Flow) is a self-contained overlay in `*-shared-log` (no Map modal).
+Request Flow (tab Logs → Flow) là một lớp phủ độc lập trong `*-shared-log` (không cần modal của Map).
 
-## Bootstrap (Vue + React)
+## Khởi tạo (Vue + React)
 
 ```ts
 import { Devtools, installDevtools, uninstallDevtools } from '@hungpvq/vue-map-devtools';
 import '@hungpvq/vue-map-devtools/style.css';
 
 installDevtools();
-// or: installDevtools({ logStore: 'memory' })
-// or: installDevtools({ logStore: { kind: 'memory', limit: 5_000 } })
-// or: installDevtools({ logStore: myCustomLogDataStore })
+// hoặc: installDevtools({ logStore: 'memory' })
+// hoặc: installDevtools({ logStore: { kind: 'memory', limit: 5_000 } })
+// hoặc: installDevtools({ logStore: myCustomLogDataStore })
 ```
 
-Log store config lives on **`getLogDebugStore()`** (`LOG_DEBUG_STORE_KEY = 'log:debug'`) via `configureDebugLogStore` from `@hungpvq/shared-log` — not on `map:debug`.
+Cấu hình log store nằm trên **`getLogDebugStore()`** (`LOG_DEBUG_STORE_KEY = 'log:debug'`) thông qua `configureDebugLogStore` từ `@hungpvq/shared-log` — không nằm trên `map:debug`.
 
 ```ts
 import { configureDebugLogStore } from '@hungpvq/shared-log';
@@ -70,28 +70,28 @@ configureDebugLogStore({ kind: 'memory', limit: 2_000 });
 installDevtools();
 ```
 
-`map:debug` keeps only the dataset pin + `installed` flag (`getMapDebugStore()`).
+`map:debug` chỉ giữ ghim dataset + cờ `installed` (`getMapDebugStore()`).
 
-## Tab Management & Registration
+## Quản lý & Đăng ký Tab
 
-Devtools supports modular tab registration, enabling/disabling tabs by ID,
-and an interactive **Tabs** manager panel.
+Devtools hỗ trợ đăng ký tab theo module, bật/tắt tab theo ID,
+và một panel quản lý **Tabs** trực quan.
 
-### Built-in Tabs
+### Các Tab tích hợp sẵn
 
-| Tab ID | Registrar | Source Package | Notes |
+| Tab ID | Hàm đăng ký | Gói nguồn | Ghi chú |
 | --- | --- | --- | --- |
-| `store` | `registerStoreDebugTab` | `*-shared-log` | Store inspection viewer |
-| `live` | `registerLiveDebugTab` | `*-shared-log` | Live event & hook trace viewer |
-| `logs` | `registerLogsDebugTab` | `*-shared-log` | Log records & flow viewer |
-| `errors` | `registerErrorsDebugTab` | `*-shared-log` | Captured errors viewer |
-| `tabs` | `registerTabsDebugTab` | `*-shared-log` | Visual tab manager panel |
-| `draggable` | `registerDragDebugTab` | `*-draggable` | Draggable items & positions |
+| `store` | `registerStoreDebugTab` | `*-shared-log` | Trình kiểm tra store |
+| `live` | `registerLiveDebugTab` | `*-shared-log` | Trình theo dõi event & hook trực tiếp |
+| `logs` | `registerLogsDebugTab` | `*-shared-log` | Bản ghi log & trình xem flow |
+| `errors` | `registerErrorsDebugTab` | `*-shared-log` | Trình xem lỗi đã bắt |
+| `tabs` | `registerTabsDebugTab` | `*-shared-log` | Panel quản lý tab trực quan |
+| `draggable` | `registerDragDebugTab` | `*-draggable` | Các item kéo thả & vị trí |
 | `dataset` | `registerDatasetDebugTab` | `*-map-devtools` | Dataset roots, inspect & menus |
 
-### Configuring Tabs at Bootstrap
+### Cấu hình Tab khi Khởi tạo
 
-`installDevtools` provides flexible tab configuration:
+`installDevtools` cung cấp cấu hình tab linh hoạt:
 
 ```ts
 import { installDevtools } from '@hungpvq/vue-map-devtools';
@@ -101,17 +101,17 @@ import {
 } from '@hungpvq/vue-shared-log';
 import { registerDragDebugTab } from '@hungpvq/vue-draggable';
 
-// Option 1: Pass specific registrar functions
+// Cách 1: Truyền các hàm đăng ký cụ thể
 installDevtools({
   tabs: [registerStoreDebugTab, registerLogsDebugTab, registerDragDebugTab],
 });
 
-// Option 2: Pass tab IDs as string array
+// Cách 2: Truyền mảng chuỗi ID của tab
 installDevtools({
   tabs: ['store', 'logs', 'draggable'],
 });
 
-// Option 3: Enable/disable specific tabs with a boolean map
+// Cách 3: Bật/tắt các tab cụ thể bằng boolean map
 installDevtools({
   tabs: {
     live: false,
@@ -120,16 +120,16 @@ installDevtools({
   },
 });
 
-// Option 4: Use disabledTabs or enabledTabs filters
+// Cách 4: Dùng bộ lọc disabledTabs hoặc enabledTabs
 installDevtools({
   disabledTabs: ['live', 'errors'],
 });
 ```
 
-### Multi-location Registration
+### Đăng ký đa vị trí
 
-Tabs can be registered from anywhere in your codebase using `registerDebugTab`
-(or the global pin `window.__hungpvqDebug.registerTab`):
+Có thể đăng ký tab từ bất kỳ đâu trong codebase bằng `registerDebugTab`
+(hoặc global pin `window.__hungpvqDebug.registerTab`):
 
 ```ts
 import { registerDebugTab } from '@hungpvq/vue-shared-log';
@@ -143,12 +143,12 @@ registerDebugTab({
 });
 ```
 
-Every registered tab (built-in, map-specific, or custom) can be toggled on/off
-dynamically by its ID.
+Mọi tab đã đăng ký (tích hợp sẵn, đặc thù bản đồ hoặc tùy chỉnh) đều có thể bật/tắt
+linh hoạt theo ID của nó.
 
-### Runtime Tab Toggling API
+### API Bật/Tắt Tab tại Runtime
 
-Tabs can be enabled, disabled, or queried at runtime:
+Các tab có thể được bật, tắt hoặc truy vấn tại runtime:
 
 ```ts
 import {
@@ -158,41 +158,41 @@ import {
   toggleDebugTab,
 } from '@hungpvq/shared-log';
 
-// Check if a tab is currently enabled
+// Kiểm tra xem tab hiện có đang bật không
 const isStoreEnabled = isDebugTabEnabled('store');
 
-// Disable a tab
+// Tắt một tab
 setDebugTabEnabled('store', false);
 
-// Toggle a tab on/off
+// Đảo trạng thái bật/tắt của một tab
 toggleDebugTab('draggable');
 
-// List all registered tabs (both active and disabled)
+// Liệt kê tất cả các tab đã đăng ký (cả đang bật và đang tắt)
 const allTabs = listAllDebugTabs();
 ```
 
-### Visual Tab Manager Panel
+### Panel Quản lý Tab trực quan
 
-By default, the `tabs` tab is registered (`registerTabsDebugTab`). It renders
-a visual UI panel (`PanelTabManager`) allowing developers to:
-- See all registered tabs across all libraries.
-- Toggle visibility for any tab in real time.
-- Quickly "Enable All" or "Disable All" tabs.
+Mặc định, tab `tabs` được đăng ký (`registerTabsDebugTab`). Nó render
+một panel giao diện trực quan (`PanelTabManager`) cho phép lập trình viên:
+- Xem tất cả các tab đã đăng ký trên mọi thư viện.
+- Bật/tắt hiển thị cho bất kỳ tab nào theo thời gian thực.
+- Nhanh chóng "Enable All" hoặc "Disable All" tất cả các tab.
 
 ## Stable API
 
-| Export                                  | Notes                                                     |
-| --------------------------------------- | --------------------------------------------------------- |
-| `Devtools`                              | Map control + `DraggableItemPopup` (mount inside `<Map>`) |
-| `DevtoolsControl`                       | Explicit map-control popup (same as `Devtools`)           |
-| `DEVTOOLS_CONTROL`                      | `{ id: 'mapDevtools' }` (from `@hungpvq/map-debug`)       |
-| `installDevtools` / `uninstallDevtools` | Bootstrap (`installDevtools({ logStore })` optional)      |
+| Export                                  | Ghi chú                                                    |
+| --------------------------------------- | ---------------------------------------------------------- |
+| `Devtools`                              | Map control + `DraggableItemPopup` (mount bên trong `<Map>`) |
+| `DevtoolsControl`                       | Popup map-control tường minh (giống `Devtools`)            |
+| `DEVTOOLS_CONTROL`                      | `{ id: 'mapDevtools' }` (từ `@hungpvq/map-debug`)          |
+| `installDevtools` / `uninstallDevtools` | Khởi tạo (`installDevtools({ logStore })` là tùy chọn)     |
 
-Generic helpers (`configureDebugLogStore`, `reportDebugError`, `openDebugTab`, `setDebugOpen`, …) come from `@hungpvq/shared-log`. Runtime lock: `public-api.spec.ts` in each adapter package.
+Các helper dùng chung (`configureDebugLogStore`, `reportDebugError`, `openDebugTab`, `setDebugOpen`, …) đến từ `@hungpvq/shared-log`. Khóa API runtime: `public-api.spec.ts` trong từng gói adapter.
 
-## Demos
+## Demo
 
-- Viewport map: `installDevtools()` + `<DevtoolsControl />` in `apps/vue/demo-map` and `apps/react/demo-map`
-- Standalone log: `#/shared-log` mounts `DevtoolsShell` and pin-registers `app:demo` (vendor `ensure-debug-host`, no `registerDebugTab` import)
+- Bản đồ toàn màn hình: `installDevtools()` + `<DevtoolsControl />` trong `apps/vue/demo-map` và `apps/react/demo-map`
+- Log độc lập: `#/shared-log` mount `DevtoolsShell` và pin-register `app:demo` (vendor `ensure-debug-host`, không import `registerDebugTab`)
 
-See also [Stable API](./stable-api.md) · [Map store keys](./map-store.md) · [Error handling](./error-handling.md) · [`@hungpvq/shared-log` README](../../../shared-log/core/README.md).
+Xem thêm [Stable API](./stable-api.md) · [Các khóa Map store](./map-store.md) · [Xử lý lỗi](./error-handling.md) · [`@hungpvq/shared-log` README](../../../shared-log/core/README.md).

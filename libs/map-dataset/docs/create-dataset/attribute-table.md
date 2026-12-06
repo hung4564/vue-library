@@ -1,39 +1,39 @@
-# Attribute table
+# Bảng thuộc tính (Attribute table)
 
-Import the full API from `@hungpvq/map-dataset/attribute-table`.
+Import toàn bộ API từ `@hungpvq/map-dataset/attribute-table`.
 
-Tabular view of GeoJSON feature properties. The **Attribute table** item is **not** auto-added by the list UI builder. Attach it with `list.addMenu(createMenuItemAttributeTable())`, or use [`createGeoJsonDataset`](../helper/QuickDatasetCreation.md). It hides when the layer has no GeoJSON source / data-management sibling.
+Chế độ xem dạng bảng cho các thuộc tính của feature GeoJSON. Mục **Attribute table** **không** được tự động thêm bởi trình tạo list UI. Hãy gắn nó bằng `list.addMenu(createMenuItemAttributeTable())`, hoặc sử dụng [`createGeoJsonDataset`](../helper/QuickDatasetCreation.md). Mục này sẽ tự ẩn khi layer không có GeoJSON source / data-management sibling.
 
-**Architecture:** Vue/React shells only call `createAttributeTableController`. Data + selection resolve both go through **`AttributeTableStore.list`** with an explicit `intent`:
+**Kiến trúc:** Các shell Vue/React chỉ gọi `createAttributeTableController`. Việc lấy dữ liệu và phân giải vùng chọn đều đi qua **`AttributeTableStore.list`** với tham số `intent` rõ ràng:
 
-| Intent     | When                                        | Cache hint                              |
-| ---------- | ------------------------------------------- | --------------------------------------- |
-| `'page'`   | Browse / page / search / sort               | page + search + sort                    |
-| `'select'` | Highlight selection missing on current page | sorted `ids` (separate from page cache) |
+| Intent     | Khi nào                                              | Gợi ý cache                                |
+| ---------- | ---------------------------------------------------- | ------------------------------------------ |
+| `'page'`   | Duyệt / phân trang / tìm kiếm / sắp xếp              | page + search + sort                       |
+| `'select'` | Vùng chọn highlight bị thiếu trên trang hiện tại     | các `ids` đã sắp xếp (tách biệt page cache) |
 
-Default store: DM sibling → wrap `part.list`; else local GeoJSON; or inject `store`.
+Store mặc định: DM sibling → bọc `part.list`; ngược lại dùng GeoJSON cục bộ; hoặc truyền `store` tùy chỉnh.
 
-Select rows to highlight. Use **Zoom to selection** to fit the map to the selected row(s).
+Chọn các dòng để tô sáng (highlight). Dùng **Zoom to selection** để thu phóng bản đồ vừa khít với (các) dòng đang chọn.
 
-Closing the table (X / Escape) **removes** it from ComponentManagement (same as LayerDetail). Re-open from the layer menu or Identify. Each open table registers as `mapAttributeTable:<layerId>` so `queueAttributeTableSelectRows(mapId, ids, layerId)` targets the correct instance.
+Đóng bảng (X / Escape) sẽ **xóa** bảng khỏi ComponentManagement (tương tự LayerDetail). Mở lại từ menu của layer hoặc Identify. Mỗi bảng đang mở được đăng ký dưới dạng `mapAttributeTable:<layerId>` để `queueAttributeTableSelectRows(mapId, ids, layerId)` nhắm đúng instance.
 
-**Export** lives in [`@hungpvq/map-dataset/geo-export`](./export.md). The Attribute Table toolbar **Export** button (`ui.export`, default `true`) opens the same controller / `onExport` / scopes. While the table is open, filtered/selected export reuses the AT store via the geo-export active-source bridge.
+**Export** nằm trong [`@hungpvq/map-dataset/geo-export`](./export.md). Nút **Export** trên thanh công cụ Attribute Table (`ui.export`, mặc định `true`) mở cùng controller / `onExport` / các phạm vi (scopes). Khi bảng đang mở, việc xuất dữ liệu đã lọc/đang chọn sẽ tái sử dụng AT store thông qua cầu nối active-source của geo-export.
 
-Needs `installMapApp` (or `createDatasetRegistryPlugin`) and `ComponentManagementControl`. Row selection paints via the highlight controller (`source: 'attribute-table'`). Close (X / Escape) emits mitt `ATTRIBUTE_TABLE_CLOSE` via `emitHighlightAttributeTableClose` — do not call `hideIfSource('attribute-table')` from hosts. Import parts / controller from `@hungpvq/map-dataset/highlight` — no `LayerHighlight` mount.
+Cần `installMapApp` (hoặc `createDatasetRegistryPlugin`) và `ComponentManagementControl`. Việc chọn dòng sẽ tô sáng thông qua highlight controller (`source: 'attribute-table'`). Đóng bảng (X / Escape) sẽ phát sự kiện mitt `ATTRIBUTE_TABLE_CLOSE` qua `emitHighlightAttributeTableClose` — không gọi `hideIfSource('attribute-table')` từ phía host. Import các part / controller từ `@hungpvq/map-dataset/highlight` — không cần mount `LayerHighlight`.
 
-## Identify → row select keys
+## Identify → khóa chọn dòng
 
-Identify box / click opens the table with `queueAttributeTableSelectRows` using **`attributeTableIdentifyRowSelectKey`**. Keys are stable ids only:
+Hộp Identify / thao tác click sẽ mở bảng với `queueAttributeTableSelectRows` sử dụng **`attributeTableIdentifyRowSelectKey`**. Các khóa chỉ sử dụng ID ổn định:
 
-| Priority | Source                                              |
-| -------- | --------------------------------------------------- |
-| 1        | `properties._id` (`GEOJSON_FEATURE_ID_KEY`)         |
-| 2        | `properties.id` (non-numeric business id)           |
-| 3        | string `feature.id` (e.g. after `promoteId: '_id'`) |
+| Độ ưu tiên | Nguồn                                                    |
+| ---------- | -------------------------------------------------------- |
+| 1          | `properties._id` (`GEOJSON_FEATURE_ID_KEY`)              |
+| 2          | `properties.id` (ID nghiệp vụ không phải dạng số)        |
+| 3          | `feature.id` dạng chuỗi (vd: sau khi `promoteId: '_id'`) |
 
-Never geometry hashes or MapLibre numeric rendered ids (they drift with zoom). `createGeoJsonDataset` stamps `_id` + sets source `promoteId: '_id'` automatically — recreate layers built before that change. Auto-inferred table columns **omit** `_`-prefixed properties (`_id` stays selectable, not shown). See [Source](./source.md) and [Highlight](./highlight.md#host-lifecycle-via-map-mitt).
+Không bao giờ dùng hash hình học (geometry hash) hoặc ID số được render của MapLibre (chúng thay đổi theo mức zoom). `createGeoJsonDataset` tự động gắn `_id` + thiết lập `promoteId: '_id'` cho source — hãy tạo lại các layer được dựng trước khi có thay đổi này. Các cột được suy luận tự động **bỏ qua** các thuộc tính bắt đầu bằng `_` (`_id` vẫn có thể chọn được nhưng không hiển thị). Xem [Source](./source.md) và [Highlight](./highlight.md#host-lifecycle-via-map-mitt).
 
-## Built-in menu
+## Menu tích hợp sẵn
 
 ```ts
 import { createMenuItemAttributeTable } from '@hungpvq/map-dataset/attribute-table';
@@ -41,22 +41,22 @@ import { createMenuItemAttributeTable } from '@hungpvq/map-dataset/attribute-tab
 createDatasetPartListViewUiComponentBuilder('Cities').setColor('#ff6b6b').addMenu(createMenuItemAttributeTable()).build();
 ```
 
-Hide at render time: `menuContext: { disabledAttributeTable: true }`. With `createGeoJsonDataset`, skip the menu via `attributeTable: false`. Or omit `addMenu` / call `removeMenu(LIST_VIEW_MENU_ID.layer.attributeTable)`.
+Ẩn tại thời điểm render: `menuContext: { disabledAttributeTable: true }`. Với `createGeoJsonDataset`, bỏ qua menu bằng `attributeTable: false`. Hoặc không gọi `addMenu` / gọi `removeMenu(LIST_VIEW_MENU_ID.layer.attributeTable)`.
 
-## Columns + `ui` + custom store
+## Cột + `ui` + store tùy chỉnh
 
-Column / UI defs resolve in this order (later wins):
+Định nghĩa cột / UI được phân giải theo thứ tự sau (cái sau ghi đè cái trước):
 
-1. **Auto** — property keys from the FeatureCollection (columns only; keys starting with `_` such as `_id` are omitted from the grid but still drive Identify→row select)
-2. **`createMenuItemAttributeTable({ columns, ui })`** / shell props
-3. **Dataset part** — `createDatasetPartAttributeTable({ columns, ui })` (highest)
+1. **Tự động (Auto)** — các khóa thuộc tính từ FeatureCollection (chỉ dành cho cột; các khóa bắt đầu bằng `_` như `_id` được bỏ qua khỏi bảng nhưng vẫn điều khiển Identify→chọn dòng)
+2. **`createMenuItemAttributeTable({ columns, ui })`** / props của shell
+3. **Dataset part** — `createDatasetPartAttributeTable({ columns, ui })` (ưu tiên cao nhất)
 
-Explicit `columns` may still include a `_…` key if you want it visible.
+Các `columns` khai báo tường minh vẫn có thể bao gồm khóa `_…` nếu bạn muốn hiển thị nó.
 
 ```ts
 import { createDatasetPartAttributeTable, createMenuItemAttributeTable, createLocalAttributeTableStore } from '@hungpvq/map-dataset/attribute-table';
 
-// Highest priority: attach next to list / source / data-management
+// Ưu tiên cao nhất: gắn cạnh list / source / data-management
 dataset.add(
   createDatasetPartAttributeTable('table', {
     columns: [{ key: 'name', label: 'Name' }, { key: 'id', label: 'ID', sortable: false }, '__geometry'],
@@ -76,7 +76,7 @@ list.addMenu(
       {
         key: 'status',
         label: 'Status',
-        // string = Registry componentKey; or pass a Vue/React component
+        // string = componentKey trong Registry; hoặc truyền vào một component Vue/React
         cellComponent: 'my-status-cell',
         headerComponent: 'my-status-header',
       },
@@ -86,60 +86,60 @@ list.addMenu(
       search: true,
       pager: true,
       checkbox: true,
-      sort: true, // false → disable all column sorting
+      sort: true, // false → vô hiệu hóa sắp xếp tất cả các cột
     },
-    // optional: store: createLocalAttributeTableStore(fc),
+    // tùy chọn: store: createLocalAttributeTableStore(fc),
   }),
 );
 ```
 
-**Custom `store`:** when you inject `store` on the menu / shell / controller, dataset-part **columns are not applied** — the store owns its column layout. Part `ui` still wins over menu/shell via `resolveAttributeTableUiOption`.
+**`store` tùy chỉnh:** khi bạn truyền `store` vào menu / shell / controller, **các cột của dataset-part sẽ không được áp dụng** — store tự quản lý bố cục cột của nó. `ui` của part vẫn thắng menu/shell thông qua `resolveAttributeTableUiOption`.
 
-Column options:
+Các tùy chọn cột:
 
-| Field             | Role                                                                    |
-| ----------------- | ----------------------------------------------------------------------- |
-| `format`          | `(value, ctx) => string` — builds `row.cells[key]` (framework-agnostic) |
-| `sortable`        | Default `true`; `false` disables header sort for that column            |
-| `cellComponent`   | Registry `componentKey` (`string`) **or** Vue/React component           |
-| `headerComponent` | Registry `componentKey` (`string`) **or** Vue/React component           |
+| Trường            | Vai trò                                                                        |
+| ----------------- | ------------------------------------------------------------------------------ |
+| `format`          | `(value, ctx) => string` — tạo `row.cells[key]` (không phụ thuộc framework)    |
+| `sortable`        | Mặc định `true`; `false` vô hiệu hóa sắp xếp ở tiêu đề cho cột đó              |
+| `cellComponent`   | `componentKey` của Registry (`string`) **hoặc** component Vue/React            |
+| `headerComponent` | `componentKey` của Registry (`string`) **hoặc** component Vue/React            |
 
-Custom cell props: `{ value, raw, row, column }` (`AttributeTableCellProps`).  
-Custom header props: `{ label, column, sortable, sortDir?, sortOrder?, sortCount?, onSort? }` (`AttributeTableHeaderProps`).  
-When `sortable`, call `onSort(append?)` from the header UI (Shift → multi-sort). Default (non-custom) headers still sort via `<th>` click.  
-Sort cycle per column: **none → asc → desc → none**.
+Props của cell tùy chỉnh: `{ value, raw, row, column }` (`AttributeTableCellProps`).  
+Props của header tùy chỉnh: `{ label, column, sortable, sortDir?, sortOrder?, sortCount?, onSort? }` (`AttributeTableHeaderProps`).  
+Khi `sortable` bật, gọi `onSort(append?)` từ UI của header (Shift → sắp xếp nhiều cột). Header mặc định (không tùy chỉnh) vẫn sắp xếp khi click vào `<th>`.  
+Chu kỳ sắp xếp cho mỗi cột: **none → asc → desc → none**.
 
-`ui` flags only show/hide built-ins (`sort` toggles sorting). **Do not** pass a top-level `components` prop — override chrome via Registry (below). Per-column cells/headers use `cellComponent` / `headerComponent` (string key → `UniversalRegistry.registerComponentForMap`).
+Các cờ `ui` chỉ ẩn/hiện các thành phần tích hợp sẵn (`sort` bật/tắt sắp xếp). **Không** truyền prop `components` ở cấp cao nhất — hãy ghi đè giao diện khung (chrome) thông qua Registry (bên dưới). Cell/header của từng cột sử dụng `cellComponent` / `headerComponent` (khóa chuỗi → `UniversalRegistry.registerComponentForMap`).
 
 ## Store API
 
 ```ts
 import { createAttributeTableStoreFromDataset, createLocalAttributeTableStore, type AttributeTableStore } from '@hungpvq/map-dataset/attribute-table';
 
-// Default: DM → part.list; else local GeoJSON
+// Mặc định: DM → part.list; ngược lại dùng GeoJSON cục bộ
 const store = createAttributeTableStoreFromDataset(list);
 
 await store.list({ intent: 'page', page: 1, pageSize: 50, search: 'ha' });
 await store.list({ intent: 'select', ids: ['1', '2'], pageSize: 'all' });
 ```
 
-Custom store — always branch on `intent` (do not infer from `ids` alone):
+Store tùy chỉnh — luôn rẽ nhánh theo `intent` (không suy luận chỉ từ `ids`):
 
 ```ts
 const store: AttributeTableStore = {
   async list(query) {
     if (query.intent === 'select') {
-      // fetch / filter by query.ids — cache separately
+      // lấy / lọc theo query.ids — cache riêng biệt
     }
-    // page browse
+    // duyệt theo trang
   },
-  // optional: invalidate() { /* drop your caches */ },
+  // tùy chọn: invalidate() { /* xóa cache của bạn */ },
 };
 ```
 
-**Freshness:** DM-backed stores call `part.list` every time (no row cache). Local stores from an `IDataset` re-read GeoJSON on each non-quiet `controller.load` / `list`. A static `FeatureCollection` seed is cached until `store.invalidate()` (also called by the controller on reload / page-change / initial load).
+**Độ tươi mới dữ liệu (Freshness):** Các store dùng DM gọi `part.list` mỗi lần (không cache dòng). Store cục bộ từ một `IDataset` đọc lại GeoJSON ở mỗi lần `controller.load` / `list` không ở chế độ quiet. Dữ liệu khởi tạo từ `FeatureCollection` tĩnh được cache cho đến khi gọi `store.invalidate()` (cũng được controller gọi khi tải lại / đổi trang / tải ban đầu).
 
-DM select convention: wrapper maps `ids` → `PageQuery.filter.ids` (LocalStore honors it).
+Quy ước chọn của DM: wrapper ánh xạ `ids` → `PageQuery.filter.ids` (LocalStore tuân thủ điều này).
 
 ## Controller (headless)
 
@@ -152,23 +152,23 @@ const controller = createAttributeTableController(list, {
 });
 await controller.load('initial');
 controller.subscribe(() => {
-  /* re-render from controller.getState() */
+  /* render lại từ controller.getState() */
 });
-await controller.resolveFeaturesForSelection(['1']); // intent: 'select' if needed
+await controller.resolveFeaturesForSelection(['1']); // intent: 'select' nếu cần
 controller.dispose();
 ```
 
-## Override parts via UniversalRegistry
+## Ghi đè các phần qua UniversalRegistry
 
-Prefer Registry for component swaps. Props are for data / toggles (`columns`, `store`, `ui`).
+Ưu tiên dùng Registry để hoán đổi component. Props dành cho dữ liệu / công tắc bật tắt (`columns`, `store`, `ui`).
 
-| Key                                   | Props type                            |
-| ------------------------------------- | ------------------------------------- |
-| `attribute-table` / `root`            | `AttributeTableProps`                 |
-| `attribute-table-view` / `view`       | `AttributeTableViewProps` — full body |
-| `attribute-table-toolbar` / `toolbar` | `AttributeTableToolbarProps`          |
-| `attribute-table-grid` / `grid`       | `AttributeTableGridProps`             |
-| `attribute-table-pager` / `pager`     | `AttributeTablePagerProps`            |
+| Khóa                                  | Kiểu Props                                 |
+| ------------------------------------- | ------------------------------------------ |
+| `attribute-table` / `root`            | `AttributeTableProps`                      |
+| `attribute-table-view` / `view`       | `AttributeTableViewProps` — toàn bộ phần thân |
+| `attribute-table-toolbar` / `toolbar` | `AttributeTableToolbarProps`               |
+| `attribute-table-grid` / `grid`       | `AttributeTableGridProps`                  |
+| `attribute-table-pager` / `pager`     | `AttributeTablePagerProps`                 |
 
 ```ts
 import { ATTRIBUTE_TABLE_COMPONENT_KEY } from '@hungpvq/map-dataset/attribute-table';
@@ -183,38 +183,38 @@ function CustomTable(props: AttributeTableViewProps) {
 UniversalRegistry.registerComponentForMap(mapId, ATTRIBUTE_TABLE_COMPONENT_KEY.view, CustomTable);
 ```
 
-Demo `/#/dataset-attribute-table`: registry overrides, `addComponent` (+ columns / ui / cell+header components), custom store via `store.list`, `queueAttributeTableSelectRows`, `runMapControlAction`.
+Demo `/#/dataset-attribute-table`: ghi đè qua registry, `addComponent` (+ columns / ui / cell+header components), store tùy chỉnh qua `store.list`, `queueAttributeTableSelectRows`, `runMapControlAction`.
 
-## Accessibility
+## Khả năng tiếp cận (Accessibility)
 
-Panel chrome (dialog role, Escape, focus trap/restore, titled close) is owned by the **popup shell**. AttributeTable only owns the **content** contract below.
+Phần khung panel (dialog role, Escape, giữ/khôi phục focus, nút đóng có tiêu đề) thuộc quyền quản lý của **popup shell**. AttributeTable chỉ quản lý hợp đồng **nội dung** dưới đây.
 
-### Roles and live regions
+### Vai trò (Roles) và vùng động (Live regions)
 
-| Surface             | Contract                                                                                                      |
-| ------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Selection / total   | Polite `role="status"` live region (`selectionStatus` locale template with `{selected}` / `{total}`)          |
-| Grid body           | `role="region"` + `aria-label` (`gridRegion`); loading uses `aria-busy`                                       |
-| Loading / empty     | `role="status"` + `aria-live="polite"`                                                                        |
-| Table               | Native `<table>` + `aria-label` (layer name or `table` locale)                                                |
-| Column headers      | `scope="col"`; sortable headers expose `aria-sort`                                                            |
-| Sort control        | `<button type="button">` inside `<th>` (keyboard + screen reader); Shift+click / Shift+Enter keeps multi-sort |
-| Rows                | `aria-selected`; named row / select-all checkboxes                                                            |
-| Pager page text     | `role="status"` + `aria-live="polite"`                                                                        |
-| Search / row filter | Explicit `aria-label` (not placeholder-only)                                                                  |
+| Bề mặt              | Hợp đồng                                                                                                                   |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Vùng chọn / tổng số | Live region `role="status"` lịch sự (mẫu locale `selectionStatus` với `{selected}` / `{total}`)                            |
+| Thân bảng (Grid)    | `role="region"` + `aria-label` (`gridRegion`); trạng thái đang tải dùng `aria-busy`                                        |
+| Đang tải / trống    | `role="status"` + `aria-live="polite"`                                                                                     |
+| Bảng (Table)        | Thẻ `<table>` nguyên bản + `aria-label` (tên layer hoặc locale `table`)                                                    |
+| Tiêu đề cột         | `scope="col"`; các tiêu đề có thể sắp xếp hiển thị `aria-sort`                                                             |
+| Điều khiển sắp xếp  | `<button type="button">` bên trong `<th>` (bàn phím + trình đọc màn hình); Shift+click / Shift+Enter giữ sắp xếp nhiều cột |
+| Các dòng            | `aria-selected`; checkbox cho dòng / chọn tất cả được đặt tên rõ ràng                                                      |
+| Văn bản phân trang  | `role="status"` + `aria-live="polite"`                                                                                     |
+| Tìm kiếm / lọc dòng | `aria-label` rõ ràng (không chỉ dùng placeholder)                                                                          |
 
-Do **not** use `role="grid"` unless you intentionally adopt ARIA grid keyboard semantics. Custom header/cell registry slots should remain keyboard-activatable; the default path is accessible without overrides.
+**Không** sử dụng `role="grid"` trừ khi bạn chủ đích áp dụng ngữ nghĩa bàn phím của ARIA grid. Các slot header/cell tùy chỉnh trong registry vẫn nên kích hoạt được bằng bàn phím; luồng mặc định đã đạt chuẩn tiếp cận mà không cần ghi đè.
 
-### Keyboard (content)
+### Bàn phím (nội dung)
 
-| Key                 | When focus is in the table region / focused row                                                                           |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| ArrowUp / ArrowDown | Move roving focus among **visible** (virtualized) rows                                                                    |
-| Home / End          | First / last visible row                                                                                                  |
-| Space / Enter       | Toggle selection on the focused row (ignored when target is a button, checkbox, link, or input)                           |
-| Tab                 | Moves through dialog chrome and focusable controls (sort buttons, checkboxes, pager); does not replace the shell Tab trap |
-| Escape              | Closes the panel via the draggable shell when focus is inside it                                                          |
+| Phím                | Khi focus nằm trong vùng bảng / dòng đang focus                                                                             |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| ArrowUp / ArrowDown | Di chuyển focus luân phiên (roving focus) giữa các dòng **đang hiển thị** (virtualized)                                     |
+| Home / End          | Dòng hiển thị đầu tiên / cuối cùng                                                                                          |
+| Space / Enter       | Bật/tắt chọn dòng đang focus (bị bỏ qua khi mục tiêu là button, checkbox, link, hoặc input)                                 |
+| Tab                 | Di chuyển qua khung dialog và các điều khiển có thể focus (nút sắp xếp, checkbox, phân trang); không thay thế Tab trap của shell |
+| Escape              | Đóng panel thông qua shell có thể kéo thả khi focus nằm bên trong nó                                                        |
 
-### Locale keys (`map.attribute-table.*`)
+### Khóa ngôn ngữ (`map.attribute-table.*`)
 
-A11y-oriented keys: `table`, `gridRegion`, `selectAll`, `selectRow`, `actionsColumn`, `rowFilter`, `sortedAsc`, `sortedDesc`, `notSorted`, `selectionStatus` (plus existing `search`, `loading`, `empty`, pager labels, …). Helper: `formatAttributeTableSelectionStatus(template, selected, total)`.
+Các khóa hướng tới A11y: `table`, `gridRegion`, `selectAll`, `selectRow`, `actionsColumn`, `rowFilter`, `sortedAsc`, `sortedDesc`, `notSorted`, `selectionStatus` (cùng các khóa hiện có như `search`, `loading`, `empty`, nhãn phân trang, …). Helper: `formatAttributeTableSelectionStatus(template, selected, total)`.

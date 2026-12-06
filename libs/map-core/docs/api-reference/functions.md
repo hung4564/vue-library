@@ -22,10 +22,10 @@ Lắng nghe sự kiện bản đồ sẵn sàng. Nếu bản đồ đã tải xo
 
 ## 2. Tạo & Xử lý Dataset (`@hungpvq/map-dataset/geojson`)
 
-### `createGeoJsonDataset(options: GeojsonDatasetOption): Promise<IDataset>`
-Tạo nhanh một Dataset dạng lá (`DatasetLeaf`) từ đối tượng hoặc URL GeoJSON.
-* **Tham số**: `options` chứa `id`, `name`, `data`, `color`, `opacity`.
-* **Trả về**: Đối tượng `IDataset` đã cấu hình sẵn source và layer.
+### `createGeoJsonDataset(options: GeojsonDatasetOption): IDataset`
+Tạo nhanh một Dataset hoàn chỉnh từ đối tượng GeoJSON.
+* **Tham số**: `options` chứa `name`, `geojson`, `type`, `color`, `opacity`, `crs`, `export`, `attributeTable`.
+* **Trả về**: Đối tượng `IDataset` đã cấu hình sẵn source, layer và list UI.
 
 ### `loadGeojsonFileAsync(file: File): Promise<GeoJSON.FeatureCollection>`
 Sử dụng Web Worker chạy ngầm để đọc và phân tích file `.geojson`, `.json`, `.kml`, `.zip` (shapefile) mà không làm đơ giao diện.

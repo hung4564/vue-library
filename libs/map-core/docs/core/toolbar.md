@@ -1,15 +1,15 @@
 # Toolbar
 
-Framework-agnostic button strip for map chrome when controls resolve to `toolbar` or `menu` layout. Pure protocol lives in `@hungpvq/map-core/toolbar`; Vue/React host `ToolbarControl` and wire it through `useMapControl`.
+Dải nút độc lập với framework dành cho khung giao diện bản đồ khi các control phân giải về bố cục `toolbar` hoặc `menu`. Giao thức thuần nằm trong `@hungpvq/map-core/toolbar`; Vue/React cung cấp `ToolbarControl` và kết nối thông qua `useMapControl`.
 
-Related: [Stable API — control layout](./stable-api.md), [UniversalRegistry controls](./registry-controls.md), [Custom controls (`useMapControl`)](./module/core/custom-controls.md), [map store `TOOLBAR`](./map-store.md).
+Liên quan: [Stable API — bố cục control](./stable-api.md), [UniversalRegistry controls](./registry-controls.md), [Custom controls (`useMapControl`)](./module/core/custom-controls.md), [map store `TOOLBAR`](./map-store.md).
 
-## Mental model
+## Mô hình tư duy
 
 ```
-Author options
-  host.button  →  corner / auto-button (ModuleContainer)
-  toolbar      →  strip (toolbar | menu layout)
+Tùy chọn từ tác giả (Author options)
+  host.button  →  góc màn hình / auto-button (ModuleContainer)
+  toolbar      →  dải nút (bố cục toolbar | menu)
         │
         ▼
 createHostStrategy (useMapControl)
@@ -20,15 +20,15 @@ createHostStrategy (useMapControl)
 ToolbarControl: planToolbarLayout + planToolbarExpansion + shared click
 ```
 
-| Piece                             | Role                                                            |
-| --------------------------------- | --------------------------------------------------------------- |
-| **`host.button`** / **`toolbar`** | Independent corner vs strip author options                      |
-| **`createHostStrategy`**          | Adapter entry: layout switch + expand ctx                       |
-| **`createLiveToolbarStrategy`**   | Only engine for all kinds (pass noop `Toolbar` for host-only)   |
-| **`createToolbarModuleApi`**      | Register into the store only when layout is `toolbar` \| `menu` |
-| **`ToolbarControl`**              | Renders store buttons; overflow; expandable secondary row       |
+| Thành phần                        | Vai trò                                                              |
+| --------------------------------- | -------------------------------------------------------------------- |
+| **`host.button`** / **`toolbar`** | Các tùy chọn độc lập cho vị trí góc và dải toolbar                   |
+| **`createHostStrategy`**          | Điểm vào adapter: chuyển đổi bố cục + ngữ cảnh mở rộng               |
+| **`createLiveToolbarStrategy`**   | Engine duy nhất cho mọi loại (truyền `Toolbar` rỗng nếu chỉ dùng host)|
+| **`createToolbarModuleApi`**      | Chỉ đăng ký vào store khi bố cục là `toolbar` \| `menu`              |
+| **`ToolbarControl`**              | Render các nút từ store; xử lý tràn (overflow); hàng thứ cấp mở rộng |
 
-Do not merge or fall back between `host.button` and `toolbar` (same object is fine for simple singles).
+Không gộp chung hoặc fallback qua lại giữa `host.button` và `toolbar` (có thể truyền cùng một object cho các nút đơn giản).
 
 ```ts
 const chrome = {
@@ -37,17 +37,17 @@ const chrome = {
   expandableButton: ({ active }) => mdiButtonState(icon, { active, title }),
   buttons: themeModeButtons,
 };
-host: { button: chrome }, // auto: launcher; options L/R by position
-toolbar: chrome,          // strip: launcher + secondary row
+host: { button: chrome }, // auto: nút mở (launcher); các tùy chọn mở sang trái/phải theo góc
+toolbar: chrome,          // dải nút: nút mở + hàng thứ cấp
 ```
 
-## Kinds
+## Các loại (Kinds)
 
 ### `single`
 
 ```ts
 {
-  kind: 'single', // optional default
+  kind: 'single', // mặc định nếu bỏ qua
   id: 'mapHomeControl',
   getState: () => mdiButtonState(path, { title: 'Home' }),
   onClick: (e) => { … },
@@ -69,17 +69,17 @@ toolbar: chrome,          // strip: launcher + secondary row
 }
 ```
 
-Store ids: `` `${moduleId}:${buttonId}` ``.
+Id lưu trong store: `` `${moduleId}:${buttonId}` ``.
 
 ### `module-expandable`
 
-Primary row shows a **launcher** from `expandableButton({ active })`. Options live on a **secondary** row (strip) or beside the launcher (host auto, L/R by corner).
+Hàng chính hiển thị một **nút mở (launcher)** từ `expandableButton({ active })`. Các tùy chọn nằm trên một hàng **thứ cấp (secondary)** (trên dải toolbar) hoặc nằm cạnh nút mở (ở chế độ host auto, trái/phải tùy góc).
 
 ```ts
 {
   kind: 'module-expandable',
   moduleId: 'mapThemeControl',
-  closeOnOutsideClick: true, // default
+  closeOnOutsideClick: true, // mặc định
   expandableButton: ({ active }) =>
     mdiButtonState(icon, { title: 'Theme', active }),
   orientation: 'row',
@@ -90,23 +90,23 @@ Primary row shows a **launcher** from `expandableButton({ active })`. Options li
 }
 ```
 
-| Behavior          | Detail                                                                          |
-| ----------------- | ------------------------------------------------------------------------------- |
-| Launcher `active` | Synced from `expandedModuleId === moduleId`                                     |
-| Click launcher    | `toggleExpandedModule(moduleId)` via `handleToolbarButtonClick` / host strategy |
-| Strip secondary   | Option buttons of that module (+ close control in ToolbarControl)               |
-| Host auto         | Options to the right on `*-left`, to the left on `*-right`                      |
-| Close             | Escape / outside when `closeOnOutsideClick !== false`                           |
+| Hành vi           | Chi tiết                                                                               |
+| ----------------- | -------------------------------------------------------------------------------------- |
+| Launcher `active` | Đồng bộ theo `expandedModuleId === moduleId`                                           |
+| Click launcher    | Gọi `toggleExpandedModule(moduleId)` qua `handleToolbarButtonClick` / host strategy    |
+| Hàng thứ cấp      | Các nút tùy chọn của module đó (+ nút đóng trong ToolbarControl)                       |
+| Host auto         | Các tùy chọn mở sang phải ở `*-left`, sang trái ở `*-right`                            |
+| Đóng              | Phím Escape / click ra ngoài khi `closeOnOutsideClick !== false`                       |
 
-Stamps: launcher `role: 'launcher'`, `expandable: true`; options `role: 'option'`, `expandable: true`.
+Thuộc tính đánh dấu: launcher có `role: 'launcher'`, `expandable: true`; các nút tùy chọn có `role: 'option'`, `expandable: true`.
 
-## Shared helpers
+## Các helper dùng chung
 
-| Helper                                                           | Use                                |
-| ---------------------------------------------------------------- | ---------------------------------- |
-| `mapToolbarOptions` / `withLayoutToolbarOptions`                 | Map UI state across all buttons    |
-| `createHostStrategy` / `createLiveToolbarStrategy`               | Adapter + shared engine            |
-| `planToolbarLayout` / `planToolbarExpansion`                     | Overflow / primary vs secondary    |
-| `handleToolbarButtonClick` / `shouldCloseExpandedOnOutsideClick` | Launcher toggle vs option `action` |
+| Helper                                                           | Công dụng                                              |
+| ---------------------------------------------------------------- | ------------------------------------------------------ |
+| `mapToolbarOptions` / `withLayoutToolbarOptions`                 | Ánh xạ trạng thái UI qua toàn bộ các nút               |
+| `createHostStrategy` / `createLiveToolbarStrategy`               | Adapter + engine dùng chung                            |
+| `planToolbarLayout` / `planToolbarExpansion`                     | Tính toán tràn (overflow) / hàng chính so với thứ cấp  |
+| `handleToolbarButtonClick` / `shouldCloseExpandedOnOutsideClick` | Bật/tắt launcher so với `action` của nút tùy chọn      |
 
-Mount `ToolbarControl` when any control uses `controlLayout: 'toolbar'` or mobile `buttonInMobile: 'toolbar' | 'menu'`.
+Hãy mount `ToolbarControl` khi có bất kỳ control nào sử dụng `controlLayout: 'toolbar'` hoặc `buttonInMobile: 'toolbar' | 'menu'` trên thiết bị di động.

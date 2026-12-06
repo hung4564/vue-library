@@ -1,51 +1,51 @@
 # UniversalRegistry — components
 
-Register Vue / React components for layer menus, legends, and other UI resolved by `RegistryItem` / `componentKey`.
+Đăng ký các component Vue / React cho menu layer, chú giải (legend) và các giao diện khác được phân giải bằng `RegistryItem` / `componentKey`.
 
-Methods, menu handlers, components, and control handles live on `UniversalRegistry` in `@hungpvq/map-core`, backed by `@hungpvq/shared-store` (`map:registry:*` keys on `globalThis`). The Vue / React class **extends** that host and only adds typed component APIs (+ Vue `markRaw`) — storage and resolve path are identical.
+Các phương thức, bộ xử lý menu, component và control handle đều nằm trên `UniversalRegistry` trong `@hungpvq/map-core`, được lưu trữ bởi `@hungpvq/shared-store` (các khóa `map:registry:*` trên `globalThis`). Lớp phía Vue / React **kế thừa** host đó và chỉ bổ sung các API component định kiểu sẵn (+ Vue `markRaw`) — nơi lưu trữ và đường dẫn phân giải là giống hệt nhau.
 
 ```ts
 import { UniversalRegistry } from '@hungpvq/vue-map-core';
-// or `@hungpvq/react-map-core`
+// hoặc `@hungpvq/react-map-core`
 ```
 
-## Global vs per-map
+## Toàn cục so với theo từng bản đồ
 
-| API                                         | Scope       | Use when                                                                          |
-| ------------------------------------------- | ----------- | --------------------------------------------------------------------------------- |
-| `registerComponent(key, Comp)`              | All maps    | Defaults from `installMapApp` / `createDatasetRegistryPlugin`, app-wide overrides |
-| `registerComponentForMap(mapId, key, Comp)` | One `mapId` | Page / demo overrides that must win over global (and not leak to other maps)      |
+| API                                         | Phạm vi     | Dùng khi                                                                             |
+| ------------------------------------------- | ----------- | ------------------------------------------------------------------------------------ |
+| `registerComponent(key, Comp)`              | Mọi bản đồ  | Giá trị mặc định từ `installMapApp` / `createDatasetRegistryPlugin`, ghi đè toàn app |
+| `registerComponentForMap(mapId, key, Comp)` | Một `mapId` | Ghi đè cho riêng trang / demo phải ưu tiên hơn toàn cục (và không rò rỉ sang bản đồ khác) |
 
-Lookup order in `getComponent(key, mapId)`: **map-specific first**, then global.
+Thứ tự tra cứu trong `getComponent(key, mapId)`: **theo từng bản đồ trước**, sau đó mới đến toàn cục.
 
 ```ts
-// Global (plugin / bootstrap)
+// Toàn cục (plugin / bootstrap)
 UniversalRegistry.registerComponent('layer-action-toggle-show', ToggleShow);
 
-// Per map — overrides global for that map only
+// Theo từng bản đồ — ghi đè bản toàn cục chỉ cho bản đồ đó
 UniversalRegistry.registerComponentForMap(mapId, 'layer-action-toggle-show-button', SampleToggleShowButton);
 ```
 
-## Register after map load
+## Đăng ký sau khi bản đồ tải xong
 
-Map-scoped components / methods live on `map:core[mapId].registry-maps` (`MAP_STORE_KEY.REGISTRY_MAPS`); control handles on `map:core[mapId].controls`. When the map unmounts, `removeMap()` → `UniversalRegistry.clearMap(mapId)` clears that map’s entries (React StrictMode remounts the map once in development).
+Các component / phương thức có phạm vi theo bản đồ nằm tại `map:core[mapId].registry-maps` (`MAP_STORE_KEY.REGISTRY_MAPS`); các control handle nằm tại `map:core[mapId].controls`. Khi bản đồ unmount, `removeMap()` → `UniversalRegistry.clearMap(mapId)` sẽ xóa các mục của bản đồ đó (React StrictMode sẽ remount bản đồ một lần ở môi trường development).
 
-**Prefer registering in `onMapLoaded` / `@mapLoaded`**, so entries are written after each mount:
+**Ưu tiên đăng ký trong `onMapLoaded` / `@mapLoaded`**, để các mục luôn được ghi lại sau mỗi lần mount:
 
 ```ts
 function onMapLoaded(map: MapSimple) {
   UniversalRegistry.registerComponentForMap(map.id, 'demo-layer-toggle-show', SampleLayerToggleShow);
-  // load datasets…
+  // tải các dataset…
 }
 ```
 
-Registering only during the parent’s first render can disappear after StrictMode remount if the parent does not re-run that code.
+Việc chỉ đăng ký ở lần render đầu tiên của component cha có thể bị mất sau khi StrictMode remount nếu component cha không chạy lại đoạn mã đó.
 
-`registerComponent` (global) is not cleared by `removeMap`.
+`registerComponent` (toàn cục) không bị xóa bởi `removeMap`.
 
-## Menu handlers (per-map)
+## Bộ xử lý menu (theo từng bản đồ)
 
-Controls that register click handlers with `registerMenuHandlerForMap` should call `unregisterMenuHandlerForMap` on unmount so a remounted control does not leave a stale closure pointing at a destroyed host. `clearMap` / `removeMap` still wipes the whole map bag.
+Các control đăng ký click handler bằng `registerMenuHandlerForMap` nên gọi `unregisterMenuHandlerForMap` khi unmount để một control được remount không để lại closure cũ trỏ tới host đã bị hủy. `clearMap` / `removeMap` vẫn sẽ dọn sạch toàn bộ túi của bản đồ.
 
 ```ts
 UniversalRegistry.registerMenuHandlerForMap(mapId, 'fitBounds', onFit);
@@ -53,12 +53,12 @@ UniversalRegistry.registerMenuHandlerForMap(mapId, 'fitBounds', onFit);
 UniversalRegistry.unregisterMenuHandlerForMap(mapId, 'fitBounds');
 ```
 
-## Dataset plugin helper
+## Helper plugin cho Dataset
 
-Framework plugins call `registerDatasetRegistryComponents` from `@hungpvq/map-dataset/menu` with `UniversalRegistry.registerComponent` and a map of slots (`legendLinear`, `toggleShow`, `attributeTable`, … → `LIST_VIEW_MENU_COMPONENT_KEY`). The helper is generic (`NoInfer`) so heterogeneous Vue/React components type-check against the registry. Prefer `installMapApp` / `createDatasetRegistryPlugin()` over calling it by hand unless you are building a custom subset.
+Các framework plugin gọi `registerDatasetRegistryComponents` từ `@hungpvq/map-dataset/menu` với `UniversalRegistry.registerComponent` và một map gồm các slot (`legendLinear`, `toggleShow`, `attributeTable`, … → `LIST_VIEW_MENU_COMPONENT_KEY`). Helper này dùng generic (`NoInfer`) để các component Vue/React khác kiểu nhau vẫn kiểm tra kiểu chặt chẽ với registry. Nên ưu tiên dùng `installMapApp` / `createDatasetRegistryPlugin()` thay vì tự gọi thủ công, trừ khi bạn đang xây dựng một tập tùy biến riêng.
 
-## Related
+## Liên quan
 
-- Layer menus / `componentKey`: [Menus](/map/dataset/create-dataset/with-helper-menu)
-- Attribute table parts (`attribute-table`, `attribute-table-view`, `attribute-table-toolbar`, `attribute-table-grid`, `attribute-table-pager`): [Attribute table](/map/dataset/create-dataset/attribute-table)
-- Map control handles: [UniversalRegistry controls](./registry-controls.md)
+- Menu layer / `componentKey`: [Menus](/map/dataset/create-dataset/with-helper-menu)
+- Các thành phần bảng thuộc tính (`attribute-table`, `attribute-table-view`, `attribute-table-toolbar`, `attribute-table-grid`, `attribute-table-pager`): [Attribute table](/map/dataset/create-dataset/attribute-table)
+- Control handle trên bản đồ: [UniversalRegistry controls](./registry-controls.md)

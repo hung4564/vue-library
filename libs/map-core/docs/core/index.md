@@ -1,12 +1,12 @@
-# Map Core docs
+# Tài liệu Map Core
 
-> Core map functionality and components built on MapLibre GL
+> Chức năng bản đồ cốt lõi và các component được xây dựng trên MapLibre GL
 
-## 🚀 Introduction
+## 🚀 Giới thiệu
 
-Map Core provides the fundamental components and utilities for building interactive maps: the `Map` container, navigation controls, settings, coordinates display, fullscreen, geolocate, and more.
+Map Core cung cấp các component và tiện ích nền tảng để xây dựng bản đồ tương tác: `Map` container, các control điều hướng, cài đặt, hiển thị tọa độ, toàn màn hình, định vị và nhiều tính năng khác.
 
-## 📦 Installation
+## 📦 Cài đặt
 
 ### Vue
 
@@ -20,20 +20,20 @@ npm install @hungpvq/vue-map-core
 npm install @hungpvq/react-map-core
 ```
 
-## 🎯 Features
+## 🎯 Tính năng
 
-- ✅ **Map container** - Main MapLibre GL wrapper component (one instance per `mapId`)
-- ✅ **Navigation controls** - Zoom, Home, Fullscreen, Geolocate
-- ✅ **Info controls** - Mouse coordinates, Settings, map INFO panel, worker monitor, right-click context menu
-- ✅ **CRS extras** - Optional CRS control and display settings
-- ✅ **Store / `getMap`** - Scoped stores + map access from `@hungpvq/map-core` — [map-store](./map-store.md)
-- ✅ **Composable hooks** - `useMap`, `useShow` and more
-- ✅ **TypeScript support** - Full TypeScript types
-- ✅ **Vue 3 / React** - Framework wrappers over `@hungpvq/map-core`
+- ✅ **Map container** - Component bọc MapLibre GL chính (mỗi `mapId` một instance)
+- ✅ **Control điều hướng** - Zoom, Home, Fullscreen, Geolocate
+- ✅ **Control thông tin** - Tọa độ chuột, Cài đặt, bảng INFO bản đồ, theo dõi worker, menu ngữ cảnh chuột phải
+- ✅ **Mở rộng CRS** - Tùy chọn CRS control và cài đặt hiển thị
+- ✅ **Store / `getMap`** - Scoped stores + truy cập bản đồ từ `@hungpvq/map-core` — [map-store](./map-store.md)
+- ✅ **Composable hooks** - `useMap`, `useShow` và nhiều hook khác
+- ✅ **Hỗ trợ TypeScript** - Đầy đủ kiểu TypeScript
+- ✅ **Vue 3 / React** - Framework wrapper trên nền `@hungpvq/map-core`
 
 ## Styles
 
-Import CSS once at the app entry. For map-core only, import **both** shared core and the framework adapter:
+Import CSS một lần ở entry của ứng dụng. Nếu chỉ dùng map-core, hãy import **cả** shared core và framework adapter:
 
 ```ts
 import '@hungpvq/map-core/style.css';
@@ -45,9 +45,9 @@ import '@hungpvq/map-core/style.css';
 import '@hungpvq/react-map-core/style.css';
 ```
 
-Dataset apps need the full set (`map-core` + `map-dataset` + framework adapters + `*-draggable`) — see [Getting started](../index.md).
+Ứng dụng dùng Dataset cần bộ đầy đủ (`map-core` + `map-dataset` + framework adapters + `*-draggable`) — xem [Bắt đầu](../index.md).
 
-## 🚀 Usage
+## 🚀 Cách sử dụng
 
 ### Vue
 
@@ -65,7 +65,7 @@ Dataset apps need the full set (`map-core` + `map-dataset` + framework adapters 
     <MapContextMenuControl />
   </Map>
 
-  <!-- Optional extras -->
+  <!-- Tùy chọn mở rộng -->
   <!-- <CrsControl position="bottom-right" /> -->
   <!-- <EventManagementControl position="top-right" /> -->
   <!-- <ActionControl position="top-right" /> -->
@@ -107,9 +107,9 @@ function App() {
 }
 ```
 
-Open / move / run controls from code: [UniversalRegistry controls](./registry-controls.md).  
-Register menu / UI components: [UniversalRegistry components](./registry-components.md).  
-Toolbar strip (kinds, expand, overflow): [Toolbar](./toolbar.md).  
-Stable allowlist: [Stable API](./stable-api.md).
+Mở / di chuyển / chạy các control từ code: [UniversalRegistry controls](./registry-controls.md).  
+Đăng ký menu / UI components: [UniversalRegistry components](./registry-components.md).  
+Thanh công cụ (loại, mở rộng, tràn): [Toolbar](./toolbar.md).  
+Danh sách API ổn định: [Stable API](./stable-api.md).
 
 Demo (Vue / React): [Vue `#/registry-control`](https://hung4564.github.io/demo-map/vue/#/registry-control) · [React `#/registry-control`](https://hung4564.github.io/demo-map/react/#/registry-control).

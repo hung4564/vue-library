@@ -1,8 +1,8 @@
-# Quick Dataset Creation
+# Tạo Dataset Nhanh
 
-One-call helpers that build a root dataset (source + list UI + layer).
+Các helper gọi một lần để xây dựng một root dataset (source + list UI + layer).
 
-For a full Map + LayerControl walkthrough with **inline GeoJSON and no GIS worker**, see [Minimal starter](/map/core/minimal-starter).
+Để xem hướng dẫn đầy đủ về Map + LayerControl với **GeoJSON nội tuyến và không cần GIS worker**, xem [Minimal starter](/map/core/minimal-starter).
 
 ```typescript
 import { createGeoJsonDataset } from '@hungpvq/map-dataset/geojson';
@@ -26,21 +26,21 @@ const raster = createRasterUrlDataset({
 
 ## `createGeoJsonDataset`
 
-| Option           | Type                                      | Required | Role                                        |
-| ---------------- | ----------------------------------------- | -------- | ------------------------------------------- |
-| `name`           | `string`                                  | yes      | Root / list / source name                   |
-| `geojson`        | GeoJSON                                   | yes      | Features                                    |
-| `type`           | `'point' \| 'line' \| 'area' \| 'symbol'` | yes      | Layer style                                 |
-| `color`          | color                                     | no       | List swatch + paint (random if omitted)     |
-| `opacity`        | `number`                                  | no       | Fill / line / circle opacity                |
-| `export`         | `boolean`                                 | no       | Add list ⋮ Export (default `true`)          |
-| `attributeTable` | `boolean`                                 | no       | Add list ⋮ Attribute table (default `true`) |
+| Tùy chọn         | Kiểu                                      | Bắt buộc | Vai trò                                               |
+| ---------------- | ----------------------------------------- | -------- | ----------------------------------------------------- |
+| `name`           | `string`                                  | có       | Tên root / list / source                              |
+| `geojson`        | GeoJSON                                   | có       | Các feature                                           |
+| `type`           | `'point' \| 'line' \| 'area' \| 'symbol'` | có       | Style của layer                                       |
+| `color`          | color                                     | không    | Ô màu trên danh sách + paint (ngẫu nhiên nếu bỏ qua)  |
+| `opacity`        | `number`                                  | không    | Độ mờ fill / line / circle                            |
+| `export`         | `boolean`                                 | không    | Thêm ⋮ Export vào danh sách (mặc định `true`)         |
+| `attributeTable` | `boolean`                                 | không    | Thêm ⋮ Attribute table vào danh sách (mặc định `true`)|
 
-Computes bbox from `geojson`, stores it on a **bound** node (`createDatasetPartBoundComponent`), and adds a **Fill bound** extra button on the list row (reads the bound part at click time). Also adds an identify node with zoom-to-bounds and show-detail menus, a per-layer **Identify** extra toggle (scoped IdentifyControl), plus list ⋮ **Export** and **Attribute table** unless you pass `export: false` / `attributeTable: false`. Mount `IdentifyControl` + `ComponentManagementControl` to use identify / those dialogs.
+Tính toán bbox từ `geojson`, lưu nó trên một node **bound** (`createDatasetPartBoundComponent`), và thêm một nút phụ **Fill bound** trên dòng danh sách (đọc phần bound tại thời điểm nhấp). Đồng thời thêm một node identify với các menu zoom-to-bounds và show-detail, một nút bật/tắt **Identify** phụ cho từng layer (IdentifyControl theo phạm vi), cùng với ⋮ **Export** và **Attribute table** trong danh sách trừ khi bạn truyền `export: false` / `attributeTable: false`. Hãy mount `IdentifyControl` + `ComponentManagementControl` để sử dụng identify / các hộp thoại đó.
 
-Stamps stable `properties._id` (`ensureGeojsonFeatureIds`) and sets GeoJSON source `promoteId: '_id'` so Identify box-select ↔ AttributeTable row select stay in sync after zoom. Identify `field_id` defaults to `_id` for this helper.
+Gắn `properties._id` ổn định (`ensureGeojsonFeatureIds`) và thiết lập GeoJSON source `promoteId: '_id'` để chọn vùng Identify ↔ chọn dòng AttributeTable luôn đồng bộ sau khi zoom. `field_id` của Identify mặc định là `_id` cho helper này.
 
-To change the fit target later without rebuilding the menu:
+Để thay đổi mục tiêu fit sau này mà không cần dựng lại menu:
 
 ```ts
 import { findSiblingOrNearestLeaf } from '@hungpvq/map-dataset';
@@ -51,11 +51,11 @@ bound?.setData([105.5, 20.5, 106.5, 21.5]);
 
 ## `createRasterUrlDataset`
 
-| Option                | Type           | Required | Role                         |
-| --------------------- | -------------- | -------- | ---------------------------- |
-| `name`                | `string`       | yes      | Root name                    |
-| `tiles`               | `string[]`     | yes      | Tile URLs with `{z}/{x}/{y}` |
-| `bounds`              | `[w, s, e, n]` | no       | MapLibre bounds              |
-| `minzoom` / `maxzoom` | `number`       | no       | Zoom range                   |
+| Tùy chọn              | Kiểu           | Bắt buộc | Vai trò                         |
+| --------------------- | -------------- | -------- | ------------------------------- |
+| `name`                | `string`       | có       | Tên root                        |
+| `tiles`               | `string[]`     | có       | Các URL tile với `{z}/{x}/{y}`  |
+| `bounds`              | `[w, s, e, n]` | không    | Giới hạn MapLibre (bounds)      |
+| `minzoom` / `maxzoom` | `number`       | không    | Khoảng zoom                     |
 
-**Events:** none. Add with `useMapDataset(map.id).addDataset(dataset)`. For a custom tree (menus, groups), use [create-dataset](../create-dataset/).
+**Events:** không có. Thêm bằng `useMapDataset(map.id).addDataset(dataset)`. Để tạo cây tùy chỉnh (menu, nhóm), hãy dùng [create-dataset](../create-dataset/).

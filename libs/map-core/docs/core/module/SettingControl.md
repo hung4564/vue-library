@@ -1,23 +1,23 @@
 # SettingControl
 
-## Usecase
+## Mục đích sử dụng
 
-- Provide a quick settings panel for toggling map options (labels, 3D, style).
-- Group advanced controls inside a single menu to reduce UI clutter.
+- Cung cấp panel cài đặt nhanh để bật/tắt các tùy chọn bản đồ (nhãn, 3D, style).
+- Gom nhóm các control nâng cao vào một menu duy nhất để giảm rối giao diện.
 
 ## Props
 
 <!--@include: ./props.md-->
 
-## Events
+## Sự kiện
 
 ## Slots
 
-| Name      | Description |
-| --------- | ----------- |
-| `default` | id:string   |
+| Tên       | Mô tả     |
+| --------- | --------- |
+| `default` | id:string |
 
-## Usage
+## Cách sử dụng
 
 ### Vue
 

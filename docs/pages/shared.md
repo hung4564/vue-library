@@ -4,7 +4,7 @@
 
 # Share
 
-## Installation
+## Cài đặt
 
 ```bash
 npm i @hungpvq/shared
@@ -12,7 +12,7 @@ npm i @hungpvq/shared
 
 # Share - Core
 
-## Installation
+## Cài đặt
 
 ```bash
 npm i @hungpvq/shared-core

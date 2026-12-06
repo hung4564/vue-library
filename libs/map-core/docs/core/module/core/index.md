@@ -2,29 +2,29 @@
 
 ## Props
 
-| Prop                | Description | Type     | Required | Default Value |
-| ------------------- | ----------- | -------- | -------- | ------------- |
-| `mapboxAccessToken` |             | `string` | `fasle`  | --            |
-| `initOptions`       |             | `object` | `fasle`  | --            |
-| `dragId`            |             | `string` | `fasle`  | --            |
-| `mapId`             |             | `string` | `fasle`  | --            |
+| Prop                | Mô tả | Kiểu     | Bắt buộc | Giá trị mặc định |
+| ------------------- | ----- | -------- | -------- | ---------------- |
+| `mapboxAccessToken` |       | `string` | `false`  | --               |
+| `initOptions`       |       | `object` | `false`  | --               |
+| `dragId`            |       | `string` | `false`  | --               |
+| `mapId`             |       | `string` | `false`  | --               |
 
-## Events
+## Sự kiện
 
-| Name         | Description                |
+| Tên          | Mô tả                      |
 | ------------ | -------------------------- |
 | `mapLoaded`  | `(map: MapSimple) => void` |
 | `mapDestroy` | `(map: MapSimple) => void` |
 
 ## Slots
 
-| Name      | Description |
-| --------- | ----------- |
-| `default` | id:string   |
+| Tên       | Mô tả     |
+| --------- | --------- |
+| `default` | id:string |
 
-## Usage
+## Cách sử dụng
 
-##### Basic
+##### Cơ bản
 
 ###### Vue
 
@@ -47,7 +47,7 @@ import '@hungpvq/react-map-core/style.css';
 <Map />;
 ```
 
-##### Custom initOptions
+##### Tùy chỉnh initOptions
 
 ###### Vue
 
@@ -85,7 +85,7 @@ const initOptions = {
 <Map initOptions={initOptions} />;
 ```
 
-##### Handle events
+##### Xử lý sự kiện
 
 ###### Vue
 
@@ -128,7 +128,7 @@ function onMapDestroy(map) {
 />;
 ```
 
-##### Multiple maps
+##### Nhiều bản đồ
 
 ###### Vue
 
@@ -160,7 +160,7 @@ import '@hungpvq/react-map-core/style.css';
 </div>;
 ```
 
-##### Dynamic style switch
+##### Chuyển đổi style động
 
 ###### Vue
 
@@ -214,7 +214,7 @@ function StyleSwitch() {
 }
 ```
 
-##### Programmatic navigation (flyTo)
+##### Điều hướng bằng code (flyTo)
 
 ###### Vue
 
@@ -265,23 +265,23 @@ function FlyToExample() {
 }
 ```
 
-## Theming and Styling
+## Theme và Style
 
-The map library supports extensive customization through CSS variables. All variables are prefixed with `--map-` to avoid conflicts.
+Thư viện bản đồ hỗ trợ tùy biến sâu rộng thông qua các biến CSS. Mọi biến đều có tiền tố `--map-` để tránh xung đột.
 
-### Quick Start with Themes
+### Bắt đầu nhanh với Theme
 
-1.  **Import map-core styles** (theme tokens are included):
+1.  **Import style của map-core** (đã bao gồm các theme token):
 
     ```typescript
     import '@hungpvq/map-core/style.css';
-    // + '@hungpvq/vue-map-core/style.css' or react equivalent
+    // + '@hungpvq/vue-map-core/style.css' hoặc bản React tương ứng
     ```
 
-2.  **Apply a theme class** to `html` (recommended so teleported menus inherit tokens), or use ThemeControl:
+2.  **Áp dụng lớp theme** vào `html` (khuyên dùng để các menu được teleport kế thừa token), hoặc dùng ThemeControl:
 
     ```html
-    <!-- Named themes -->
+    <!-- Các theme đặt tên sẵn -->
     <html class="map-theme-dark">
       <html class="map-theme-vibrant">
         <html class="map-theme-ocean"></html>
@@ -294,14 +294,14 @@ The map library supports extensive customization through CSS variables. All vari
     bootstrapMapTheme('auto'); // auto | light | dark | vibrant | ocean | forest | sunset | slate
     ```
 
-See also [ThemeControl](../ThemeControl.md).
+Xem thêm [ThemeControl](../ThemeControl.md).
 
-For a full list of available CSS variables and advanced customization options, see the [CSS Variables Reference](../../css-variables.md).
+Để xem danh sách đầy đủ các biến CSS hiện có và tùy chọn nâng cao, hãy xem [Tài liệu tham chiếu Biến CSS](../../css-variables.md).
 
-## Core Hooks
+## Các Core Hook
 
-For comprehensive documentation on core hooks including `useMap`, `useShow`, and advanced usage patterns, see [Core Hooks Guide](../../hook/index.md).
+Để xem tài liệu đầy đủ về các core hook bao gồm `useMap`, `useShow` và các mẫu sử dụng nâng cao, xem [Hướng dẫn Core Hooks](../../hook/index.md).
 
-## Creating Custom Controls
+## Tạo Custom Controls
 
-For comprehensive examples of creating custom controls using ModuleContainer, see [Custom Controls Guide](./custom-controls.md).
+Để xem các ví dụ đầy đủ về cách tạo custom control bằng ModuleContainer, xem [Hướng dẫn Custom Controls](./custom-controls.md).

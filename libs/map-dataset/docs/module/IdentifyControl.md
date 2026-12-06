@@ -1,93 +1,93 @@
 # Identify Control
 
-Click or box-select features. Presentation uses menus on the identify dataset node and an internal resolver (detail → attribute table → result panel).
+Nhấp hoặc khoanh vùng (box-select) để chọn các feature. Việc hiển thị sử dụng các menu trên node dataset identify và một resolver nội bộ (detail → attribute table → result panel).
 
-## Architecture (thin host)
+## Kiến trúc (thin host)
 
-Orchestration is owned by Experimental **`createIdentifySession`** (`@hungpvq/map-dataset/identify`): control model state, `runIdentifyMulti` query pipeline, and map-click / bbox mode orchestration. Vue and React `IdentifyControl` stay thin hosts — they wire EventClick / EventBbox, registry, highlight store, and toolbar UI. Prefer host one-shots `toggleShowAndApply` / `applyScopedAndFinish` (then sync from `session.getState()`).
+Việc điều phối thuộc về Experimental **`createIdentifySession`** (`@hungpvq/map-dataset/identify`): trạng thái model của control, pipeline truy vấn `runIdentifyMulti`, và điều phối chế độ map-click / bbox. `IdentifyControl` của Vue và React đóng vai trò thin host — chúng kết nối EventClick / EventBbox, registry, highlight store và UI thanh công cụ. Ưu tiên dùng các hàm one-shot của host như `toggleShowAndApply` / `applyScopedAndFinish` (sau đó đồng bộ từ `session.getState()`).
 
-**Input-mode buttons** (map-click / box-select on the result panel) follow **`useEventMap.isActive`** only — hosts push `isEventClickActive` / `isEventClickBox` into the result panel; the session does not mirror those flags into `buildResultPanelPayload`.
+**Các nút chế độ nhập (input-mode)** (map-click / box-select trên result panel) chỉ tuân theo **`useEventMap.isActive`** — các host đẩy `isEventClickActive` / `isEventClickBox` vào result panel; session không phản chiếu các cờ đó vào `buildResultPanelPayload`.
 
-**Box-select teardown:** after a bbox drag finishes, EventBbox stays registered ~**500ms** so the mouseup/click that ends the drag does not also fire EventClick identify. Toggling box mode **off** from the UI removes the event **immediately**.
+**Hủy bỏ chế độ khoanh vùng (box-select teardown):** sau khi kéo bbox xong, EventBbox vẫn được đăng ký khoảng ~**500ms** để sự kiện mouseup/click kết thúc thao tác kéo không kích hoạt luôn EventClick identify. Khi **tắt** chế độ box từ UI, sự kiện sẽ bị gỡ bỏ **ngay lập tức**.
 
-**IdentifyControl highlight:** after each query, `getHighlightResolver(mapId).execute` paints when the (global / per-map) HighlightResolver matches — default: exactly one feature (`source: 'identify'`); multi-hit clears that source. On close the control still calls `hideIfSource('identify')`. Menu-driven paint can also use `source: 'identify'` (see [Highlight](../create-dataset/highlight.md)). That is separate from **`pointer.click`** on a highlight part: Identify’s click query does not require `bindPointer`, and enabling both Identify and pointer click can double-fire — disable `pointer.click` on parts or bind hover-only when Identify owns the click.
+**Highlight của IdentifyControl:** sau mỗi truy vấn, `getHighlightResolver(mapId).execute` sẽ tô màu khi HighlightResolver (toàn cục / theo từng bản đồ) khớp — mặc định: đúng một feature (`source: 'identify'`); khi trúng nhiều feature thì xóa source đó. Khi đóng, control vẫn gọi `hideIfSource('identify')`. Việc tô màu do menu kích hoạt cũng có thể dùng `source: 'identify'` (xem [Highlight](../create-dataset/highlight.md)). Điều này tách biệt với **`pointer.click`** trên một phần highlight: truy vấn click của Identify không cần `bindPointer`, và việc bật cả Identify lẫn pointer click có thể gây kích hoạt hai lần — hãy tắt `pointer.click` trên các phần hoặc chỉ bind hover khi Identify phụ trách sự kiện click.
 
-**Concurrency:** each map click / box query aborts the previous in-flight run (`AbortController`) and bumps a monotonic `requestId` (session `queryGeneration`). The result panel ignores updates with an older `requestId`.
+**Xử lý đồng thời (Concurrency):** mỗi truy vấn click / box trên bản đồ sẽ hủy lần chạy trước đó đang thực thi (`AbortController`) và tăng một `requestId` đơn điệu (của session `queryGeneration`). Result panel sẽ bỏ qua các cập nhật có `requestId` cũ hơn.
 
-Identify view lists refresh when datasets change via `useMapDataset().datasetVersion` — see [useMapDataset](../helper/useMapDataset.md).
+Danh sách xem của Identify tự làm mới khi các dataset thay đổi thông qua `useMapDataset().datasetVersion` — xem [useMapDataset](../helper/useMapDataset.md).
 
-**Touch / coarse pointer:** hover highlight is skipped when `(hover: hover)` is false; box-select supports touch; on coarse pointers, a **long-press** (~500ms) runs the same identify click path. Map clicks use the `click` event only (no duplicate touchstart identify).
+**Cảm ứng / con trỏ thô (Touch / coarse pointer):** bỏ qua hover highlight khi `(hover: hover)` là false; box-select hỗ trợ cảm ứng; trên con trỏ thô, thao tác **nhấn giữ (long-press)** (~500ms) sẽ chạy cùng luồng click identify. Click trên bản đồ chỉ dùng sự kiện `click` (không chạy trùng lặp identify theo touchstart).
 
 ## Props
 
 <!--@include: ../../core/module/props.md-->
 
-| Prop          | Type      | Default | Effect                            |
-| ------------- | --------- | ------- | --------------------------------- |
-| `show`        | `boolean` | —       | Identify session active (toolbar) |
-| `immediately` | `boolean` | `false` | Start click-identify on mount     |
+| Prop          | Kiểu      | Mặc định | Tác dụng                                    |
+| ------------- | --------- | -------- | ------------------------------------------- |
+| `show`        | `boolean` | —        | Phiên Identify đang bật (thanh công cụ)     |
+| `immediately` | `boolean` | `false`  | Bắt đầu click-identify ngay khi mount       |
 
 ## Slots
 
-None.
+Không có.
 
 ## Events
 
-None. Feature actions are identify-node menus. Mount [`ComponentManagementControl`](./ComponentManagementControl.md) so Show detail / Style can open.
+Không có. Các hành động với feature là các menu của node identify. Mount [`ComponentManagementControl`](./ComponentManagementControl.md) để Show detail / Style có thể mở được.
 
-## Loading and empty results
+## Trạng thái tải và kết quả rỗng
 
-- While `getFeatures` / `getMergedFeatures` runs, the **Identify toolbar button** shows `loading` (spinner). Map cursor may switch to `wait`.
-- **Empty hits do not open** the result panel — loading simply ends (stale items are cleared).
-- The result panel opens only when the resolved hit action is **result** (or `auto` falls through to result). If that panel is already open, its in-panel loading state stays in sync.
+- Trong khi `getFeatures` / `getMergedFeatures` đang chạy, **nút Identify trên thanh công cụ** hiển thị `loading` (spinner). Con trỏ bản đồ có thể chuyển sang `wait`.
+- **Không tìm thấy kết quả sẽ không mở** result panel — trạng thái tải chỉ đơn giản kết thúc (các mục cũ bị xóa).
+- Result panel chỉ mở khi hành động được phân giải là **result** (hoặc `auto` rơi về result). Nếu panel đó đã mở sẵn, trạng thái tải bên trong panel vẫn được giữ đồng bộ.
 
-Turning on identify from a **layer menu** starts click mode and sets the layer filter; it does **not** auto-open the result panel.
+Bật identify từ một **menu layer** sẽ khởi chạy chế độ click và thiết lập bộ lọc layer; nó **không** tự động mở result panel.
 
-## Resolver (short)
+## Resolver (tóm tắt)
 
-Hit UI is driven by `resolveIdentifyHitAction` (then the default `identifyResolver`):
+UI khi trúng kết quả được điều khiển bởi `resolveIdentifyHitAction` (sau đó là `identifyResolver` mặc định):
 
-1. Builder `onSingle` / `onMultiple` (`detail` | `table` | `result` | `auto`) from the **first** hit record
-2. `auto` (default): single layer + one feature + show-detail → **detail**; else single layer + attribute-table menu → **table**; else **result**
-3. Always sync result-panel items (even if the panel stays closed). Exclusive detail/table does **not** auto-open the result panel, and does **not** force-close it if the user already opened it.
-4. When the resolved action is **result** and there are hits → auto-open result panel
+1. Builder `onSingle` / `onMultiple` (`detail` | `table` | `result` | `auto`) từ bản ghi trúng **đầu tiên**
+2. `auto` (mặc định): một layer + một feature + show-detail → **detail**; ngược lại một layer + menu attribute-table → **table**; ngược lại → **result**
+3. Luôn đồng bộ các mục của result-panel (ngay cả khi panel vẫn đóng). Chế độ detail/table riêng biệt **không** tự động mở result panel, và **không** ép đóng nó nếu người dùng đã mở sẵn.
+4. Khi hành động được phân giải là **result** và có kết quả trúng → tự động mở result panel
 
-Each resolve first **closes** any open LayerDetail / AttributeTable (and their highlight sources) so a multi-hit table does not stack on top of a previous single-hit detail.
+Mỗi lần phân giải trước tiên sẽ **đóng** bất kỳ LayerDetail / AttributeTable nào đang mở (cùng các highlight source của chúng) để bảng nhiều kết quả không bị chồng lên chi tiết một kết quả trước đó.
 
-**Highlight (map FX):** after UI resolve, `getHighlightResolver(mapId).execute` paints only when exactly **one** feature is hit; multi-hit clears identify highlight (no paint). AttributeTable selection uses the same helper (`source: 'attribute-table'`). Override via `setGlobalHighlightResolver` / `setHighlightResolver`.
+**Highlight (map FX):** sau khi phân giải UI, `getHighlightResolver(mapId).execute` chỉ tô màu khi trúng đúng **một** feature; trúng nhiều feature sẽ xóa identify highlight (không tô màu). Việc chọn trong AttributeTable cũng dùng chung helper này (`source: 'attribute-table'`). Có thể ghi đè qua `setGlobalHighlightResolver` / `setHighlightResolver`.
 
-IdentifyControl toolbar **active** follows the result panel open state (not layer-item scoped identify). Layer-item Identify enables click + layer filter without lighting the toolbar.
+Trạng thái **active** trên thanh công cụ IdentifyControl tuân theo trạng thái mở của result panel (không phải identify theo phạm vi layer-item). Identify trên layer-item bật click + bộ lọc layer mà không làm sáng nút trên thanh công cụ.
 
-### Builder hit policies
+### Các chính sách trúng kết quả trên Builder
 
 ```ts
 createDatasetPartIdentifyComponentBuilder('Buildings').onSingle('detail').onMultiple('table').build();
 ```
 
-Force result panel via builder (`onSingle`/`onMultiple` = `'result'`):
+Ép mở result panel thông qua builder (`onSingle`/`onMultiple` = `'result'`):
 
 ```ts
 createDatasetPartIdentifyComponentBuilder('Buildings').onSingle('result').onMultiple('result').build();
 ```
 
-### Override identify resolver (global or per map)
+### Ghi đè identify resolver (toàn cục hoặc theo bản đồ)
 
 ```ts
 import { createDefaultIdentifyResolver, setGlobalIdentifyResolver, setIdentifyResolver, createDefaultHighlightResolver, setGlobalHighlightResolver, setHighlightResolver } from '@hungpvq/map-dataset/identify';
 
-// Compose on a fresh default (process default on `map:core:meta.registries`)
+// Kết hợp trên một bản mặc định mới (mặc định của tiến trình trên `map:core:meta.registries`)
 const custom = createDefaultIdentifyResolver();
 setGlobalIdentifyResolver(custom);
-// Per-map override on `map:core[mapId].resolver['identify-resolver']`
-setIdentifyResolver(mapId, custom); // pass null to clear
+// Ghi đè theo từng bản đồ trên `map:core[mapId].resolver['identify-resolver']`
+setIdentifyResolver(mapId, custom); // truyền null để xóa
 
-// Highlight map-FX uses the same registry pattern
+// Highlight map-FX dùng cùng mẫu registry
 setHighlightResolver(mapId, createDefaultHighlightResolver());
-// Or replace the package-wide default:
+// Hoặc thay thế mặc định trên toàn package:
 // setGlobalHighlightResolver(createDefaultHighlightResolver());
 ```
 
-See [Identify](../create-dataset/identify.md) for `getFeature` / merge APIs and `singleLayer`.
+Xem [Identify](../create-dataset/identify.md) để biết các API `getFeature` / merge và `singleLayer`.
 
 ## Vue
 
@@ -103,7 +103,7 @@ import '@hungpvq/vue-map-core/style.css';
 import '@hungpvq/vue-map-dataset/style.css';
 import '@hungpvq/vue-draggable/style.css';
 
-// Optional: pointer highlight in addition to Identify (watch dual-click).
+// Tùy chọn: pointer highlight bổ sung cho Identify (chú ý click kép).
 const hl = useMapHighlight(mapId);
 const unbind = hl.bindPointer({ click: false, hover: true });
 onUnmounted(() => {
@@ -123,7 +123,7 @@ onUnmounted(() => {
 </template>
 ```
 
-Immediate click mode:
+Chế độ click ngay lập tức:
 
 ```vue
 <IdentifyControl position="top-right" immediately />
@@ -158,31 +158,31 @@ function Page({ mapId }: { mapId: string }) {
 }
 ```
 
-Immediate click mode: `<IdentifyControl position="top-right" immediately />`.
+Chế độ click ngay lập tức: `<IdentifyControl position="top-right" immediately />`.
 
-Identify menus are defined on the identify dataset node. See [Identify](../create-dataset/identify.md).
+Các menu Identify được định nghĩa trên node dataset identify. Xem [Identify](../create-dataset/identify.md).
 
-Right-click **Quick analysis → Identify features** (`MapContextMenuControl`) runs the same query. That menu item is added only when `IdentifyControl` is mounted.
+Nhấp chuột phải **Quick analysis → Identify features** (`MapContextMenuControl`) sẽ chạy cùng truy vấn đó. Mục menu đó chỉ được thêm khi `IdentifyControl` được mount.
 
-`IdentifyResultControl` is mounted by `IdentifyControl` (no separate install required).
+`IdentifyResultControl` được mount bởi `IdentifyControl` (không cần cài đặt riêng).
 
-## Accessibility
+## Khả năng tiếp cận (Accessibility)
 
-| Surface              | Contract                                                                                                           |
+| Vùng giao diện       | Quy ước                                                                                                            |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Result panel body    | `role="region"` + `aria-label` (identify title); `aria-live="polite"` so loading / empty / result updates announce |
+| Thân Result panel    | `role="region"` + `aria-label` (tiêu đề identify); `aria-live="polite"` để đọc các cập nhật loading / empty / result |
 | Loading              | `role="status"` + `aria-live="polite"`                                                                             |
-| Empty / no selection | `role="status"`                                                                                                    |
-| Errors               | `role="alert"`                                                                                                     |
-| Result list          | `role="status"` wrapper; ArrowUp / ArrowDown move focus among hits; Enter activates the focused hit                |
+| Rỗng / chưa chọn     | `role="status"`                                                                                                    |
+| Lỗi                  | `role="alert"`                                                                                                     |
+| Danh sách kết quả    | Vỏ bọc `role="status"`; ArrowUp / ArrowDown di chuyển tiêu điểm giữa các kết quả; Enter kích hoạt mục đang focus    |
 
-Panel Escape / focus trap stay on the draggable popup shell.
+Escape của panel / focus trap vẫn nằm trên khung vỏ popup có thể kéo thả.
 
-**Highlight ownership (Identify vs pointer):**
+**Quyền sở hữu Highlight (Identify so với pointer):**
 
-- After each Identify query, **HighlightResolver** paints map FX (`getHighlightResolver(mapId).execute` — default single-hit `source: 'identify'`). Override with `setGlobalHighlightResolver` / `setHighlightResolver` (see [Highlight](../create-dataset/highlight.md#highlightresolver-identify--attributetable-map-fx)).
-- Menu items with `.setKey('identify')` can also call `hl.show(…, { source: 'identify' })` via `LayerMenuDefaultHandle` / `LIST_VIEW_MENU_ID.highlight`.
-- On close, Identify clears identify paint with `hideIfSource('identify')`.
-- `bindPointer` uses sources `pointer` / `hover` and is optional for pointer-picking demos. Not required for Identify’s HighlightResolver path.
+- Sau mỗi truy vấn Identify, **HighlightResolver** tô màu hiệu ứng bản đồ (`getHighlightResolver(mapId).execute` — mặc định trúng đơn lẻ `source: 'identify'`). Ghi đè bằng `setGlobalHighlightResolver` / `setHighlightResolver` (xem [Highlight](../create-dataset/highlight.md#highlightresolver-identify--attributetable-map-fx)).
+- Các mục menu có `.setKey('identify')` cũng có thể gọi `hl.show(…, { source: 'identify' })` thông qua `LayerMenuDefaultHandle` / `LIST_VIEW_MENU_ID.highlight`.
+- Khi đóng, Identify xóa lớp tô màu identify bằng `hideIfSource('identify')`.
+- `bindPointer` sử dụng các source `pointer` / `hover` và là tùy chọn cho các demo trỏ chuột. Không bắt buộc đối với luồng HighlightResolver của Identify.
 
-There is no `LayerHighlight` / adapter `HighlightPointer` component anymore — use `useMapHighlight().bindPointer` or Identify + HighlightResolver.
+Không còn component `LayerHighlight` / adapter `HighlightPointer` nữa — hãy dùng `useMapHighlight().bindPointer` hoặc Identify + HighlightResolver.

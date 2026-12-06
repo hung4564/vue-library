@@ -2,19 +2,19 @@
 
 ## Props
 
-| Prop                | Description                                                     | Type     | Required | Default Value |
-| ------------------- | --------------------------------------------------------------- | -------- | -------- | ------------- |
-| `mapboxAccessToken` |                                                                 | `string` | `fasle`  | --            |
-| `initOptions`       |                                                                 | `object` | `fasle`  | --            |
-| `dragId`            |                                                                 | `string` | `fasle`  | --            |
-| `mapId`             |                                                                 | `string` | `fasle`  | --            |
-| `buttonInMobile`    | Mobile (≤640px) control chrome: `button` \| `toolbar` \| `menu` | `string` | `false`  | `'button'`    |
+| Prop                | Mô tả                                                              | Kiểu     | Bắt buộc | Giá trị mặc định |
+| ------------------- | ------------------------------------------------------------------ | -------- | -------- | ---------------- |
+| `mapboxAccessToken` |                                                                    | `string` | `false`  | --               |
+| `initOptions`       |                                                                    | `object` | `false`  | --               |
+| `dragId`            |                                                                    | `string` | `false`  | --               |
+| `mapId`             |                                                                    | `string` | `false`  | --               |
+| `buttonInMobile`    | Khung control trên di động (≤640px): `button` \| `toolbar` \| `menu` | `string` | `false`  | `'button'`       |
 
-See [control props](./props.md) and [ToolbarControl](./ToolbarControl.md) for `buttonInMobile` / `controlLayout` behavior.
+Xem [props của control](./props.md) và [ToolbarControl](./ToolbarControl.md) để biết hành vi của `buttonInMobile` / `controlLayout`.
 
-## Events
+## Sự kiện
 
-| Name         | Description                                        |
+| Tên          | Mô tả                                              |
 | ------------ | -------------------------------------------------- |
 | `mapLoaded`  | `(map: MapSimple) => void` — React: `onMapLoaded`  |
 | `mapDestroy` | `(map: MapSimple) => void` — React: `onMapDestroy` |
@@ -22,13 +22,13 @@ See [control props](./props.md) and [ToolbarControl](./ToolbarControl.md) for `b
 
 ## Slots
 
-| Name      | Description |
-| --------- | ----------- |
-| `default` | id:string   |
+| Tên       | Mô tả     |
+| --------- | --------- |
+| `default` | id:string |
 
-## Usage
+## Cách sử dụng
 
-### Basic
+### Cơ bản
 
 #### Vue
 
@@ -51,7 +51,7 @@ import '@hungpvq/react-map-core/style.css';
 <Map />;
 ```
 
-### Custom initOptions
+### Tùy chỉnh initOptions
 
 #### Vue
 
@@ -89,7 +89,7 @@ const initOptions = {
 <Map initOptions={initOptions} />;
 ```
 
-### Handle events
+### Xử lý sự kiện
 
 #### Vue
 
@@ -132,7 +132,7 @@ function onMapDestroy(map) {
 />;
 ```
 
-### Multiple maps
+### Nhiều bản đồ
 
 #### Vue
 
@@ -164,7 +164,7 @@ import '@hungpvq/react-map-core/style.css';
 </div>;
 ```
 
-### Dynamic style switch
+### Chuyển đổi style động
 
 #### Vue
 
@@ -218,7 +218,7 @@ function StyleSwitch() {
 }
 ```
 
-### Programmatic navigation (flyTo)
+### Điều hướng bằng code (flyTo)
 
 #### Vue
 
@@ -268,10 +268,10 @@ function FlyToExample() {
 }
 ```
 
-## Core Hooks
+## Các Core Hook
 
-For comprehensive documentation on core hooks including `useMap`, `useShow`, and advanced usage patterns, see [Core Hooks Guide](../hook/index.md).
+Để xem tài liệu đầy đủ về các core hook bao gồm `useMap`, `useShow` và các mẫu sử dụng nâng cao, xem [Hướng dẫn Core Hooks](../hook/index.md).
 
-## Creating Custom Controls
+## Tạo Custom Controls
 
-For comprehensive examples of creating custom controls using ModuleContainer, see [Custom Controls Guide](./core/custom-controls.md).
+Để xem các ví dụ đầy đủ về cách tạo custom control bằng ModuleContainer, xem [Hướng dẫn Custom Controls](./core/custom-controls.md).

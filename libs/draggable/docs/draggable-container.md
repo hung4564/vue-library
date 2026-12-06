@@ -4,41 +4,41 @@ category: Component
 
 # DraggableContainer
 
-## Overview
+## Tổng quan
 
-`DraggableContainer` is the root component that manages the context for all draggable items. It provides boundaries and event coordination for its children, ensuring that draggable items behave consistently and do not escape their intended area.
+`DraggableContainer` là component gốc quản lý context cho tất cả các draggable item. Nó cung cấp ranh giới (boundaries) và điều phối sự kiện cho các component con, đảm bảo các draggable item hoạt động nhất quán và không vượt ra ngoài vùng quy định.
 
 ## Props
 
-| Prop               | Description                                                                               | Type                   | Required | Default Value |
-| ------------------ | ----------------------------------------------------------------------------------------- | ---------------------- | -------- | ------------- |
-| `containerId`      | Unique identifier for the container. Useful when teleporting items outside the container. | `string`               | false    | -             |
-| `mobileBreakpoint` | Root width (px) below which `WithMobileHandle` switches items to the bottom sheet.        | `number`               | false    | `600`         |
-| `variant`          | `plain` drops GIS card chrome (transparent/inherit). Adds `draggable-variant-plain`.      | `'default' \| 'plain'` | false    | `'default'`   |
+| Prop               | Mô tả                                                                                              | Kiểu                   | Bắt buộc | Giá trị mặc định |
+| ------------------ | -------------------------------------------------------------------------------------------------- | ---------------------- | -------- | ---------------- |
+| `containerId`      | Định danh duy nhất cho container. Hữu ích khi teleport các item ra bên ngoài container.            | `string`               | false    | -                |
+| `mobileBreakpoint` | Chiều rộng gốc (px) mà dưới mức đó `WithMobileHandle` chuyển các item sang dạng bottom sheet.       | `number`               | false    | `600`            |
+| `variant`          | `plain` bỏ giao diện card kiểu GIS (trong suốt/kế thừa). Thêm class `draggable-variant-plain`.     | `'default' \| 'plain'` | false    | `'default'`      |
 
-## Events
+## Sự kiện (Events)
 
-| Name         | Description                                                                                    |
-| ------------ | ---------------------------------------------------------------------------------------------- |
-| `init`       | Emitted when the container is initialized. Payload: `{id: string}`                             |
-| `destroy`    | Emitted when the container is destroyed. Payload: `{id: string}`                               |
-| `changeShow` | Emitted when the visibility of items changes. Payload: `{show: ResultShow; idsShow: string[]}` |
+| Tên          | Mô tả                                                                                     |
+| ------------ | ----------------------------------------------------------------------------------------- |
+| `init`       | Phát ra khi container được khởi tạo. Payload: `{id: string}`                              |
+| `destroy`    | Phát ra khi container bị hủy. Payload: `{id: string}`                                     |
+| `changeShow` | Phát ra khi trạng thái hiển thị của các item thay đổi. Payload: `{show: ResultShow; idsShow: string[]}` |
 
-React: use `onInit` / `onDestroy` / `onChangeShow` instead of Vue events.
+React: sử dụng `onInit` / `onDestroy` / `onChangeShow` thay cho các sự kiện Vue.
 
 ## Slots
 
-| Name      | Description               |
-| --------- | ------------------------- |
-| `default` | Slot for draggable items. |
+| Tên       | Mô tả                              |
+| --------- | ---------------------------------- |
+| `default` | Slot chứa các draggable item.      |
 
-## Best Practices
+## Thực hành tốt nhất (Best Practices)
 
-- Always wrap draggable items inside a `DraggableContainer` to ensure correct event handling and boundary management.
-- Use unique `containerId` values if you have multiple containers on the same page.
-- Listen to the `init` and `destroy` events to manage container lifecycle if you need advanced control.
+- Luôn bọc các draggable item bên trong `DraggableContainer` để đảm bảo xử lý sự kiện và quản lý ranh giới chính xác.
+- Sử dụng các giá trị `containerId` duy nhất nếu bạn có nhiều container trên cùng một trang.
+- Lắng nghe các sự kiện `init` và `destroy` để quản lý vòng đời container nếu bạn cần kiểm soát nâng cao.
 
-## Usage
+## Cách sử dụng
 
 ### Vue
 

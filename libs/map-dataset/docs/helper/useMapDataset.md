@@ -1,32 +1,32 @@
 # useMapDataset
 
-Store for datasets on one map.
+Store cho các dataset trên một bản đồ.
 
-## Vue: pass a reactive map id
+## Vue: truyền vào một map id dạng reactive
 
 ```ts
 const { mapId } = useMap(props);
-// ✅ tracks inject / props.mapId when it becomes ready
+// ✅ theo dõi inject / props.mapId khi sẵn sàng
 const { addDataset, datasetVersion } = useMapDataset(mapId);
 
-// ❌ freezes the id at setup — LayerControl stays on the empty store
+// ❌ đóng băng id tại lúc setup — LayerControl vẫn ở trên store rỗng
 const { addDataset } = useMapDataset(mapId.value);
 ```
 
-Prefer a ref/computed/`() => mapId` (same idea as React rebinding when `mapId` changes). Use a real map id string only for one-shot imperative calls from `@mapLoaded` / `onMapLoaded` (no Vue effect scope — those do not register long-lived store listeners; UI hosts in `setup()` subscribe via `datasetVersion`).
+Hãy ưu tiên truyền ref/computed/`() => mapId` (cùng ý tưởng với việc React rebind khi `mapId` thay đổi). Chỉ dùng chuỗi map id thực tế cho các lời gọi mệnh lệnh một lần từ `@mapLoaded` / `onMapLoaded` (không có Vue effect scope — chúng không đăng ký listener dài hạn cho store; các UI host trong `setup()` subscribe thông qua `datasetVersion`).
 
 ## Reactivity (Vue + React)
 
-The domain bag (`MapDatasetStore` on `map:core[mapId].dataset`) is a **plain object** — not a Vue `ref` / React state. Mutations go through `DatasetService` + `notifyMapDatasetStore(store)` (bumps `store.version` and calls `store.listeners`).
+Domain bag (`MapDatasetStore` trên `map:core[mapId].dataset`) là một **plain object** — không phải Vue `ref` / React state. Các thay đổi đi qua `DatasetService` + `notifyMapDatasetStore(store)` (tăng `store.version` và gọi `store.listeners`).
 
-`useMapDataset` subscribes to those listeners and exposes **`datasetVersion`**. List UIs must depend on that value — do **not** `watch(getDatasetIds())` or assume `getDatasetIds().value` is a Vue Ref (ids are often mutated in place with the same array reference).
+`useMapDataset` subscribe vào các listener đó và expose **`datasetVersion`**. Các List UI phải phụ thuộc vào giá trị đó — **không** `watch(getDatasetIds())` hoặc mặc định rằng `getDatasetIds().value` là một Vue Ref (các id thường bị thay đổi trực tiếp trên cùng một tham chiếu mảng).
 
-| Framework | `datasetVersion` | Typical usage                                                                                                   |
-| --------- | ---------------- | --------------------------------------------------------------------------------------------------------------- |
-| Vue       | `Ref<number>`    | `watch([datasetVersion, mapId], refresh, { immediate: true })` or `void datasetVersion.value` inside `computed` |
-| React     | `number`         | `useEffect(..., [datasetVersion])` or read it in render                                                         |
+| Framework | `datasetVersion` | Cách dùng điển hình                                                                                               |
+| --------- | ---------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Vue       | `Ref<number>`    | `watch([datasetVersion, mapId], refresh, { immediate: true })` hoặc `void datasetVersion.value` bên trong `computed` |
+| React     | `number`         | `useEffect(..., [datasetVersion])` hoặc đọc nó trong lúc render                                                   |
 
-Built-in hosts (`LayerControl` / `LayerList`, `DatasetControl`, `IdentifyControl`, …) already follow this. Custom list UIs should do the same.
+Các host tích hợp sẵn (`LayerControl` / `LayerList`, `DatasetControl`, `IdentifyControl`, …) đã tuân theo cơ chế này. Các List UI tùy chỉnh cũng nên làm tương tự.
 
 ## API
 
@@ -34,17 +34,17 @@ Built-in hosts (`LayerControl` / `LayerList`, `DatasetControl`, `IdentifyControl
 const { addDataset, removeDataset, removeComponent, getDatasets, getDatasetIds, getAllComponentsByType, getStoreDataset, setMapId, datasetVersion } = useMapDataset(mapId);
 ```
 
-| Method                            | Role                                                                 |
-| --------------------------------- | -------------------------------------------------------------------- |
-| `addDataset(dataset)`             | Add tree to the map (respects `dependsOn`); notifies listeners       |
-| `removeDataset(dataset)`          | Remove tree from the map; notifies listeners                         |
-| `removeComponent(node)`           | Remove one node (e.g. a list row); respects component's `deletePolicy` (see [DeletePolicy](./delete-policy.md)); notifies listeners |
-| `getDatasets()`                   | Root datasets (snapshot)                                             |
-| `getDatasetIds()`                 | Plain `{ value: string[] }` box of root ids (not framework-reactive) |
-| `getAllComponentsByType<T>(type)` | e.g. `'list'`, `'identify'`                                          |
-| `getStoreDataset()`               | Current `MapDatasetStore` or `undefined`                             |
-| `setMapId(id)`                    | Bind after mount                                                     |
-| `datasetVersion`                  | Bumped on `notifyMapDatasetStore` — drive list UI updates            |
+| Phương thức                       | Vai trò                                                                                                                     |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `addDataset(dataset)`             | Thêm cây vào bản đồ (tuân thủ `dependsOn`); thông báo cho các listener                                                      |
+| `removeDataset(dataset)`          | Xóa cây khỏi bản đồ; thông báo cho các listener                                                                             |
+| `removeComponent(node)`           | Xóa một node (ví dụ một dòng trong danh sách); tuân thủ `deletePolicy` của component (xem [DeletePolicy](./delete-policy.md)); thông báo cho các listener |
+| `getDatasets()`                   | Các root dataset (snapshot)                                                                                                 |
+| `getDatasetIds()`                 | Box plain `{ value: string[] }` chứa các root id (không reactive theo framework)                                            |
+| `getAllComponentsByType<T>(type)` | ví dụ `'list'`, `'identify'`                                                                                                |
+| `getStoreDataset()`               | `MapDatasetStore` hiện tại hoặc `undefined`                                                                                 |
+| `setMapId(id)`                    | Gắn (bind) sau khi mount                                                                                                    |
+| `datasetVersion`                  | Tăng khi gọi `notifyMapDatasetStore` — dùng để kích hoạt cập nhật List UI                                                   |
 
 ```ts
 function onMapLoaded(map: MapSimple) {
@@ -53,7 +53,7 @@ function onMapLoaded(map: MapSimple) {
 }
 ```
 
-### Vue — refresh a custom list
+### Vue — làm mới một danh sách tùy chỉnh
 
 ```ts
 const { mapId } = useMap(props);
@@ -67,7 +67,7 @@ watch(
 );
 ```
 
-### React — refresh a custom list
+### React — làm mới một danh sách tùy chỉnh
 
 ```ts
 const { getDatasets, datasetVersion } = useMapDataset(mapId);
@@ -76,6 +76,6 @@ useEffect(() => {
 }, [datasetVersion, getDatasets]);
 ```
 
-**Events:** none. Subscribe to list-node events (`toggleShow`, `changeOpacity`) — see [Events](../create-dataset/with-helper-event.md).
+**Events:** không có. Đăng ký lắng nghe các sự kiện của list-node (`toggleShow`, `changeOpacity`) — xem [Events](../create-dataset/with-helper-event.md).
 
-See also [Map store](/map/core/map-store) (`MAP_DATASET_STORE_KEY` / `ensureMapDatasetStore` / `notifyMapDatasetStore`).
+Xem thêm [Map store](/map/core/map-store) (`MAP_DATASET_STORE_KEY` / `ensureMapDatasetStore` / `notifyMapDatasetStore`).

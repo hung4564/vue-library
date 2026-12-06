@@ -1,152 +1,152 @@
 # Create Control
 
-Dialog to add a dataset from the UI by **data kind**. `LayerControl` opens this when **Create layer** is clicked — you usually do **not** mount it yourself.
+Hộp thoại thêm một dataset từ UI theo **loại dữ liệu (data kind)**. `LayerControl` mở hộp thoại này khi nhấp vào **Create layer** — bạn thường **không** cần tự mount nó.
 
 ## Props
 
-Shared map props (`mapId`, `position`, `controlLayout`, `controlVisible`, …) apply. CreateControl also registers a **chrome button** (`mdiPlus`) via ModuleContainer `#btn` / toolbar.
+Các map props dùng chung (`mapId`, `position`, `controlLayout`, `controlVisible`, …) đều được áp dụng. CreateControl cũng đăng ký một **nút chrome** (`mdiPlus`) thông qua ModuleContainer `#btn` / thanh công cụ.
 
-| Prop                    | Type          | Default           | Effect                                                           |
+| Prop                    | Kiểu          | Mặc định          | Tác dụng                                                         |
 | ----------------------- | ------------- | ----------------- | ---------------------------------------------------------------- |
-| `show` / `v-model:show` | `boolean`     | —                 | Open the create popup                                            |
-| `createLayerTypes`      | `LayerType[]` | all `LAYER_TYPES` | Allowlist for the type select (`resolveCreateControlLayerTypes`) |
-| `controlVisible`        | `boolean`     | `true`            | Show map chrome button; LayerControl nests with `false`          |
+| `show` / `v-model:show` | `boolean`     | —                 | Mở popup tạo mới                                                 |
+| `createLayerTypes`      | `LayerType[]` | tất cả `LAYER_TYPES` | Danh sách cho phép đối với ô chọn loại (`resolveCreateControlLayerTypes`) |
+| `controlVisible`        | `boolean`     | `true`            | Hiển thị nút chrome trên bản đồ; LayerControl lồng nó với `false` |
 
-Standalone:
+Dùng độc lập:
 
 ```vue
 <CreateControl v-model:show="show" :create-layer-types="['geojson', 'xyz']" />
 ```
 
-When nested under LayerControl, the host passes `controlVisible={false}` and `createLayerTypes` so only LayerControl’s **+** opens create.
+Khi được lồng bên trong LayerControl, host truyền `controlVisible={false}` và `createLayerTypes` để chỉ nút **+** của LayerControl mới mở hộp thoại tạo.
 
-Layer types (`LAYER_TYPES`):
+Các loại layer (`LAYER_TYPES`):
 
-| Type       | Data                                                                                        |
+| Loại       | Dữ liệu                                                                                     |
 | ---------- | ------------------------------------------------------------------------------------------- |
-| `geojson`  | GeoJSON / GIS files (worker `geojson`)                                                      |
-| `filegdb`  | ESRI File Geodatabase — `.gdb.zip` / `*_gdb.zip` / `.gdb` folder (optional peer `gdal3.js`) |
-| `xyz`      | XYZ URL template — raster or vector (`.pbf`) via `tileKind` / URL sniff                     |
-| `tilejson` | TileJSON URL (`tiles.json`) — `tiles[]` + `vector_layers` metadata                          |
-| `mbtiles`  | Local `.mbtiles` — vector or raster from metadata (`format` / `vector_layers`)              |
-| `pmtiles`  | `.pmtiles` file or URL — vector or raster from header `tileType`                            |
+| `geojson`  | Các file GeoJSON / GIS (worker `geojson`)                                                   |
+| `filegdb`  | ESRI File Geodatabase — `.gdb.zip` / `*_gdb.zip` / thư mục `.gdb` (peer tùy chọn `gdal3.js`) |
+| `xyz`      | Mẫu URL XYZ — raster hoặc vector (`.pbf`) qua `tileKind` / nhận diện URL                    |
+| `tilejson` | URL TileJSON (`tiles.json`) — `tiles[]` + metadata `vector_layers`                          |
+| `mbtiles`  | File `.mbtiles` cục bộ — vector hoặc raster từ metadata (`format` / `vector_layers`)        |
+| `pmtiles`  | File hoặc URL `.pmtiles` — vector hoặc raster từ header `tileType`                          |
 
-Optional peers for archives: `pmtiles`, `sql.js` (same pattern as GIS peers below).
+Các peer tùy chọn cho file lưu trữ (archive): `pmtiles`, `sql.js` (cùng mẫu với các GIS peer bên dưới).
 
-## Samples
+## Dữ liệu mẫu (Samples)
 
-Built-in samples are `CreateControlSample` objects keyed by **`layerKind`** only (`id`, `label`, `layerKind`, `config`, optional `dataUrl`). There is no separate `dataFormat` field — vector vs raster XYZ is carried in `config.tileKind`.
+Các mẫu tích hợp sẵn là các đối tượng `CreateControlSample` chỉ định danh theo **`layerKind`** (`id`, `label`, `layerKind`, `config`, tùy chọn `dataUrl`). Không có trường `dataFormat` riêng biệt — việc phân biệt vector hay raster XYZ được mang trong `config.tileKind`.
 
-| Kind                  | Constant                                                                                              | Package entry                      |
+| Loại                  | Hằng số                                                                                               | Entry của package                  |
 | --------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------- |
 | `geojson`             | `VECTOR_SAMPLES`                                                                                      | `@hungpvq/map-dataset/vector-tile` |
 | `xyz`                 | `RASTER_XYZ_SAMPLES` + `VECTOR_TILE_SAMPLES`                                                          | `/raster` + `/vector-tile`         |
 | `tilejson`            | `TILEJSON_SAMPLES` (MapLibre [demotiles tiles.json](https://demotiles.maplibre.org/tiles/tiles.json)) | `/vector-tile`                     |
-| `mbtiles` / `pmtiles` | none                                                                                                  | —                                  |
-| `filegdb`             | none (upload only)                                                                                    | —                                  |
+| `mbtiles` / `pmtiles` | không có                                                                                              | —                                  |
+| `filegdb`             | không có (chỉ tải lên)                                                                                | —                                  |
 
-Helpers: `getCreateControlSamples(layerKind)`, `applyCreateControlSample(sample)`, `loadCreateControlTileJsonFromUrl` / `tileJsonToCreateControlPatch`.
+Các helper: `getCreateControlSamples(layerKind)`, `applyCreateControlSample(sample)`, `loadCreateControlTileJsonFromUrl` / `tileJsonToCreateControlPatch`.
 
 ## FileGDB
 
-`LAYER_TYPES.filegdb` / `ConfigFilegdbHelper` accepts a **`.gdb.zip`**, **`*_gdb.zip`**, or a **`.gdb` folder** (drop or “Choose folder”). Parsing uses optional peer **`gdal3.js`** (OpenFileGDB + `jszip` for archives), keeps only feature classes with drawable geometries, and converts each to GeoJSON. Create uses **`createGeoJsonLayersDataset`** (same list shape as MBTiles vector):
+`LAYER_TYPES.filegdb` / `ConfigFilegdbHelper` chấp nhận file **`.gdb.zip`**, **`*_gdb.zip`**, hoặc một **thư mục `.gdb`** (kéo thả hoặc “Choose folder”). Việc phân tích sử dụng peer tùy chọn **`gdal3.js`** (OpenFileGDB + `jszip` cho file nén), chỉ giữ lại các feature class có hình học (geometry) vẽ được và chuyển đổi từng class sang GeoJSON. Việc tạo sử dụng **`createGeoJsonLayersDataset`** (cùng cấu trúc danh sách với MBTiles vector):
 
-- **1 feature class** → one flat list row (`createGeoJsonDataset`)
-- **2+ feature classes** → one parent GroupSubList (master show + **fill bound**) and each class as a SubList
-- **Settings** → source-layer checkboxes (like MBTiles); **no** style-type or color picker (paint is always auto: area(+outline) + line + point; each class gets `getChartColorAt(index)`)
-- Under each checkbox: **feature count**, **geometry types**, and **fields** (inferred from properties) — same chips pattern as TileJSON / MBTiles
-- Large classes (**> 5 000** features) start **unchecked** (avoid browser OOM); at least one layer stays enabled
-- **Fill bound** → parent + each child from GeoJSON bbox (async with sync fallback)
+- **1 feature class** → một dòng phẳng trong danh sách (`createGeoJsonDataset`)
+- **2+ feature class** → một GroupSubList cha (nút bật/tắt chính + **fill bound**) và mỗi class là một SubList
+- **Settings** → các checkbox chọn source-layer (giống MBTiles); **không có** bộ chọn kiểu style hay màu sắc (paint luôn tự động: area(+outline) + line + point; mỗi class nhận `getChartColorAt(index)`)
+- Bên dưới mỗi checkbox: **số lượng feature**, **các kiểu hình học**, và **các trường (fields)** (suy luận từ properties) — cùng mẫu chip như TileJSON / MBTiles
+- Các class lớn (**> 5 000** feature) mặc định **bỏ chọn** (tránh tràn bộ nhớ OOM của trình duyệt); ít nhất một layer vẫn được bật
+- **Fill bound** → nút cha + từng nút con lấy từ bbox của GeoJSON (bất đồng bộ với fallback đồng bộ)
 
-**gdal3.js load (browser, main thread only):** never Vite-`import` the package (Emscripten `CModule().then` breaks). FileGDB parse stays on the **main thread** via `loadGisFileAsync` (WorkerMonitor id `geojson`, engine `main`) so the GIS worker graph never loads gdal. Default assets come from jsDelivr CDN; override with `configureFileGdbGdal({ path: '/gdal' })` and/or copy `node_modules/gdal3.js/dist/package/*` into static hosting. Main thread uses a classic `<script>` UMD; gdal’s nested worker stays off (`useWorker: false`). Exclude `gdal3.js` from Vite `optimizeDeps` (`mapDatasetGisWorker()` or demos).
+**Tải gdal3.js (trình duyệt, chỉ trên main thread):** không bao giờ Vite-`import` package này (Emscripten `CModule().then` sẽ bị lỗi). Việc phân tích FileGDB luôn chạy trên **main thread** thông qua `loadGisFileAsync` (WorkerMonitor id `geojson`, engine `main`) để đồ thị của GIS worker không bao giờ tải gdal. Các asset mặc định lấy từ jsDelivr CDN; có thể ghi đè bằng `configureFileGdbGdal({ path: '/gdal' })` và/hoặc copy `node_modules/gdal3.js/dist/package/*` vào static hosting. Main thread dùng thẻ `<script>` UMD cổ điển; worker lồng của gdal được tắt (`useWorker: false`). Loại trừ `gdal3.js` khỏi Vite `optimizeDeps` (`mapDatasetGisWorker()` hoặc các bản demo).
 
-## Vector TileJSON / archives
+## Vector TileJSON / file lưu trữ (archives)
 
-CreateControl lists each `vector_layers` id with a **checkbox** (default all on).
+CreateControl liệt kê từng id trong `vector_layers` kèm một **checkbox** (mặc định bật tất cả).
 
-Created dataset list structure:
+Cấu trúc danh sách dataset được tạo:
 
-- **1 enabled source-layer** → one flat list row (same pattern as GeoJSON / raster)
-- **2+ enabled source-layers** → **one parent GroupSubList** (master show checkbox) and each layer as a **SubList** with TileServer-style paint (fill+outline, line, point) and a distinct chart color. Children start **collapsed** (`init_show_children: false`).
+- **1 source-layer được bật** → một dòng phẳng trong danh sách (cùng mẫu với GeoJSON / raster)
+- **2+ source-layer được bật** → **một GroupSubList cha** (checkbox bật/tắt chính) và mỗi layer là một **SubList** với paint theo kiểu TileServer (fill+outline, line, point) cùng màu biểu đồ riêng biệt. Các node con mặc định **thu gọn** (`init_show_children: false`).
 
-When TileJSON / MBTiles / PMTiles metadata includes `vector_layers.fields` and/or geometry hints (`tilestats`), CreateControl shows those under each source-layer checkbox. **FileGDB** shows the same chip pattern from the converted GeoJSON (count, geometry types, fields).
+Khi metadata của TileJSON / MBTiles / PMTiles có `vector_layers.fields` và/hoặc gợi ý hình học (`tilestats`), CreateControl sẽ hiển thị chúng bên dưới mỗi checkbox source-layer. **FileGDB** cũng hiển thị cùng mẫu chip như vậy từ GeoJSON đã chuyển đổi (số lượng, kiểu hình học, các trường).
 
-**TileJSON** (`ConfigTilejsonHelper`): paste/load a document URL → resolve relative `tiles[]` against that URL (braces `{z}/{x}/{y}` kept) → create with `createVectorTileDataset` (HTTP(S) templates, no archive protocol).
+**TileJSON** (`ConfigTilejsonHelper`): dán/tải một URL tài liệu → phân giải các `tiles[]` tương đối theo URL đó (giữ nguyên dấu ngoặc `{z}/{x}/{y}`) → tạo với `createVectorTileDataset` (mẫu HTTP(S), không dùng giao thức archive).
 
-**Local archive protocols** (after `ensureVectorTileProtocols`): MapLibre loads tiles via custom schemes — `mbtiles-local://{archiveId}/{z}/{x}/{y}` and `pmtiles-local://{archiveId}/{z}/{x}/{y}` — both resolve through the archive registry + `getVectorTileArchiveTile` (not the official `pmtiles.Protocol` scheme). Raster archives use the same URLs with `createRasterUrlDataset`.
+**Giao thức archive cục bộ** (sau `ensureVectorTileProtocols`): MapLibre tải các tile qua các scheme tùy chỉnh — `mbtiles-local://{archiveId}/{z}/{x}/{y}` và `pmtiles-local://{archiveId}/{z}/{x}/{y}` — cả hai đều phân giải thông qua archive registry + `getVectorTileArchiveTile` (không phải scheme `pmtiles.Protocol` chính thức). Các raster archive cũng dùng các URL tương tự với `createRasterUrlDataset`.
 
-After TileJSON load or archive upload (or PMTiles URL load), CreateControl shows a **metadata** card (vector vs raster, format, zoom, bounds, layer count) via `buildCreateControlArchiveMetaChips`.
+Sau khi tải TileJSON hoặc tải lên archive (hoặc tải URL PMTiles), CreateControl hiển thị một thẻ **metadata** (vector hay raster, định dạng, zoom, bounds, số lượng layer) thông qua `buildCreateControlArchiveMetaChips`.
 
-**Area style:** create paths expand `area` into fill + outline line (QGIS-like regions).
+**Area style:** các luồng tạo mở rộng `area` thành fill + outline line (giống các vùng trong QGIS).
 
-Deprecated draft keys `vector` / `rasterxyz` / `vectortile` / `raster` are normalized via `normalizeLayerType` (`vectortile` → `xyz`).
+Các key nháp cũ đã lỗi thời `vector` / `rasterxyz` / `vectortile` / `raster` được chuẩn hóa qua `normalizeLayerType` (`vectortile` → `xyz`).
 
-GeoJSON / KML / GPX / Shapefile file read, parse, and CRS reproject run in a [Web Worker](../worker.md). **FileGDB** parse stays on the main thread (gdal3.js). Configure Vite `worker.format: 'es'` (and `nxViteTsPaths` on `worker.plugins` in this Nx workspace) or large non-FileGDB files fall back to the main thread and can freeze the UI. Mount [WorkerControl](/map/core/module/WorkerControl) to watch progress and errors.
+Việc đọc, phân tích và chuyển đổi hệ tọa độ (CRS) của file GeoJSON / KML / GPX / Shapefile chạy trong một [Web Worker](../worker.md). Việc phân tích **FileGDB** vẫn chạy trên main thread (gdal3.js). Hãy cấu hình Vite `worker.format: 'es'` (và `nxViteTsPaths` trong `worker.plugins` ở Nx workspace này) nếu không các file lớn (ngoài FileGDB) sẽ quay về chạy trên main thread và có thể làm đơ UI. Mount [WorkerControl](/map/core/module/WorkerControl) để theo dõi tiến độ và lỗi.
 
-## Optional GIS peers
+## Các GIS peer tùy chọn
 
-`@hungpvq/map-dataset` does **not** bundle GIS format parsers. Install them in the app when using CreateControl / file import:
+`@hungpvq/map-dataset` **không** đóng gói sẵn các trình phân tích định dạng GIS. Hãy cài đặt chúng trong ứng dụng khi sử dụng CreateControl / import file:
 
 ```bash
 npm i shpjs papaparse jszip topojson-client @tmcw/togeojson @xmldom/xmldom
 ```
 
-For FileGDB:
+Đối với FileGDB:
 
 ```bash
 npm i gdal3.js jszip
 ```
 
-For MBTiles / PMTiles:
+Đối với MBTiles / PMTiles:
 
 ```bash
 npm i sql.js pmtiles
 ```
 
-| Format                        | Peer(s)                             |
+| Định dạng                     | Peer(s)                             |
 | ----------------------------- | ----------------------------------- |
-| GeoJSON / GeoJSONL / WKT      | none (`parseGisText` sync)          |
+| GeoJSON / GeoJSONL / WKT      | không có (`parseGisText` đồng bộ)   |
 | CSV                           | `papaparse`                         |
 | KML / GPX                     | `@tmcw/togeojson`, `@xmldom/xmldom` |
 | TopoJSON                      | `topojson-client`                   |
-| ZIP / KMZ                     | `jszip` (+ KML peers for KMZ)       |
+| ZIP / KMZ                     | `jszip` (+ các peer KML cho KMZ)    |
 | Shapefile                     | `shpjs`                             |
-| FileGDB (`.gdb.zip` / folder) | `gdal3.js` (+ `jszip` for archives) |
+| FileGDB (`.gdb.zip` / folder) | `gdal3.js` (+ `jszip` cho archive)  |
 | MBTiles                       | `sql.js`                            |
 | PMTiles                       | `pmtiles`                           |
-| TileJSON                      | none (fetch JSON)                   |
+| TileJSON                      | không có (fetch JSON)               |
 
-Programmatic parse: `parseGisTextAsync` / `loadGis*Async` from `@hungpvq/map-dataset/create-control` — see [GIS worker](../worker.md).
+Phân tích theo chương trình: `parseGisTextAsync` / `loadGis*Async` từ `@hungpvq/map-dataset/create-control` — xem [GIS worker](../worker.md).
 
-## UX notes
+## Lưu ý UX
 
-- The dialog keeps a small draft in `sessionStorage` (type, name, CRS) via `loadCreateControlDraft` / `saveCreateControlDraft`.
-- If loaded file CRS differs from selected CRS, UI warns that data will be reprojected.
-- Multi-file upload accepts one GIS file, or one shapefile set (`.shp` + sidecars / `.zip`).
-- **Folder drop:** dropping a directory walks entries (`collectFilesFromDataTransfer`) and keeps GIS extensions only.
-- **OS paste:** on the File tab, paste clipboard files as upload, or paste text to switch to Raw and parse (`readClipboardGisPaste` / `parseCreateControlPastedText`).
+- Hộp thoại lưu một bản nháp nhỏ trong `sessionStorage` (type, name, CRS) thông qua `loadCreateControlDraft` / `saveCreateControlDraft`.
+- Nếu CRS của file được tải khác với CRS đã chọn, UI sẽ cảnh báo rằng dữ liệu sẽ được chuyển đổi hệ tọa độ.
+- Tải lên nhiều file chấp nhận một file GIS, hoặc một bộ shapefile (`.shp` + các file đi kèm / `.zip`).
+- **Kéo thả thư mục:** khi thả một thư mục, hệ thống duyệt các entry (`collectFilesFromDataTransfer`) và chỉ giữ lại các phần mở rộng GIS.
+- **Dán từ hệ điều hành (OS paste):** trên tab File, dán các file từ clipboard để tải lên, hoặc dán văn bản để chuyển sang Raw và phân tích (`readClipboardGisPaste` / `parseCreateControlPastedText`).
 
-## Implementation (adapters)
+## Triển khai (adapters)
 
-Create / validate / defaults live on core **`LayerHelper`** from `@hungpvq/map-dataset/create-control`. Vue and React adapters only supply framework form UI as **leaf modules**.
+Việc tạo / kiểm tra hợp lệ / giá trị mặc định nằm trên **`LayerHelper`** của core từ `@hungpvq/map-dataset/create-control`. Các adapter Vue và React chỉ cung cấp UI form theo framework dưới dạng **các module lá (leaf modules)**.
 
 |             | Import                                                                                                                                       |
 | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Protocol    | `LayerHelper`, `LAYER_TYPES`, `ConfigTilejsonHelper`, `ConfigFilegdbHelper`, parse/upload helpers from `@hungpvq/map-dataset/create-control` |
-| Vue forms   | `CreateControl/config/*.vue` leaf SFCs (`filegdb-upload.vue`, `filegdb-settings.vue`, `tilejson-json.vue`, `archive-settings.vue`, …)        |
-| React forms | `CreateControl/config/*.tsx` leaf modules (`filegdb-upload.tsx`, `filegdb-settings.tsx`, …)                                                  |
+| Giao thức   | `LayerHelper`, `LAYER_TYPES`, `ConfigTilejsonHelper`, `ConfigFilegdbHelper`, các helper parse/upload từ `@hungpvq/map-dataset/create-control` |
+| Form Vue    | Các SFC lá `CreateControl/config/*.vue` (`filegdb-upload.vue`, `filegdb-settings.vue`, `tilejson-json.vue`, `archive-settings.vue`, …)        |
+| Form React  | Các module lá `CreateControl/config/*.tsx` (`filegdb-upload.tsx`, `filegdb-settings.tsx`, …)                                                  |
 
 ## Props
 
 <!--@include: ../../core/module/props.md-->
 
-| Prop   | Type      | Required | Effect          |
-| ------ | --------- | -------- | --------------- |
-| `show` | `boolean` | yes      | Open the dialog |
+| Prop   | Kiểu      | Bắt buộc | Tác dụng      |
+| ------ | --------- | -------- | ------------- |
+| `show` | `boolean` | có       | Mở hộp thoại  |
 
 ## Events
 
-| Name           | Payload                   | Framework            |
+| Tên            | Payload                   | Framework            |
 | -------------- | ------------------------- | -------------------- |
 | `update:show`  | `boolean`                 | Vue (`v-model:show`) |
 | `onShowChange` | `(show: boolean) => void` | React                |
@@ -166,11 +166,11 @@ import '@hungpvq/vue-draggable/style.css';
 </script>
 ```
 
-See demo apps for a full mount example.
+Xem các ứng dụng demo để có ví dụ mount đầy đủ.
 
 ## SemVer
 
-- Renaming CreateControl `LayerType` keys (`vector` → `geojson`, …) is a **breaking** change for consumers that hard-code those strings. Runtime aliases via `normalizeLayerType` soften drafts; treat a published bump as **major** when releasing this contract.
-- Adding `tilejson` / `TILEJSON_SAMPLES` / `ConfigTilejsonHelper` is **minor**.
-- Adding `filegdb` / `ConfigFilegdbHelper` / optional peer `gdal3.js` is **minor**.
-- Removing optional `CreateControlSample.dataFormat` (use `layerKind` + `config.tileKind`) is **minor**.
+- Đổi tên các key `LayerType` của CreateControl (`vector` → `geojson`, …) là một thay đổi **breaking** đối với các consumer hard-code các chuỗi đó. Các alias runtime thông qua `normalizeLayerType` giúp giảm nhẹ cho các bản nháp; hãy coi một bản tăng version đã publish là **major** khi phát hành contract này.
+- Thêm `tilejson` / `TILEJSON_SAMPLES` / `ConfigTilejsonHelper` là **minor**.
+- Thêm `filegdb` / `ConfigFilegdbHelper` / peer tùy chọn `gdal3.js` là **minor**.
+- Loại bỏ `CreateControlSample.dataFormat` tùy chọn (dùng `layerKind` + `config.tileKind`) là **minor**.

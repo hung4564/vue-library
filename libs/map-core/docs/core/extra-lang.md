@@ -1,13 +1,13 @@
-# Extra Lang – locale catalogs & `useLang`
+# Extra Lang – danh mục bản địa hóa & `useLang`
 
-Map UI strings live in **per-language catalogs** on the `LANG` store (`MAP_STORE_KEY.LANG`). Controls register English into `messages.en`; apps / `LanguageControl` register other languages (e.g. `vi`) and call `setLanguage`.
+Các chuỗi giao diện bản đồ nằm trong **danh mục theo từng ngôn ngữ** trên `LANG` store (`MAP_STORE_KEY.LANG`). Các control đăng ký tiếng Anh vào `messages.en`; ứng dụng / `LanguageControl` đăng ký các ngôn ngữ khác (ví dụ `vi`) và gọi `setLanguage`.
 
 ## Model
 
 ```ts
 type MapLocateStore = {
-  language: string; // active code
-  fallbackLanguage: string; // default 'en'
+  language: string; // mã ngôn ngữ đang dùng
+  fallbackLanguage: string; // mặc định 'en'
   messages: Record<string, MapLangLocale>;
   languageLabels: Record<string, string>;
   loadingLanguages: Record<string, boolean>;
@@ -15,23 +15,23 @@ type MapLocateStore = {
 };
 ```
 
-`trans(key)` resolves: `messages[language]` → `messages[fallbackLanguage]` → raw key.
+`trans(key)` phân giải theo thứ tự: `messages[language]` → `messages[fallbackLanguage]` → key gốc.
 
 ## Hook (`useLang`)
 
 ```ts
-import { useLang } from '@hungpvq/vue-map-core'; // or @hungpvq/react-map-core
+import { useLang } from '@hungpvq/vue-map-core'; // hoặc @hungpvq/react-map-core
 
 const { trans, language, fallbackLanguage, languages, registerLocale, registerLocaleFlat, registerLanguage, setLanguage, setFallbackLanguage, loadLocale, setTranslate } = useLang(mapId);
 ```
 
-### Register (controls)
+### Đăng ký (các control)
 
 ```ts
 registerLocale('en', HOME_CONTROL_LOCALE);
 ```
 
-### Override keys
+### Ghi đè key
 
 ```ts
 registerLocale('en', MAP_CORE_LOCALE_EN);
@@ -41,33 +41,33 @@ registerLocale('vi', {
 });
 ```
 
-### Add a language
+### Thêm một ngôn ngữ
 
 ```ts
 registerLanguage('fr', { label: 'Français' });
-registerLocale('fr', MY_FR_PACK); // partial OK — missing keys use fallbackLanguage
+registerLocale('fr', MY_FR_PACK); // thiếu key vẫn ổn — các key thiếu sẽ dùng fallbackLanguage
 setLanguage('fr');
 ```
 
-### Default language
+### Ngôn ngữ mặc định
 
-Priority: **localStorage** (`hungpvq.map-language`) → `LanguageControl` `defaultLanguage` / `bootstrapMapLanguage` → `'en'`.
+Thứ tự ưu tiên: **localStorage** (`hungpvq.map-language`) → `LanguageControl` `defaultLanguage` / `bootstrapMapLanguage` → `'en'`.
 
 ```ts
 import { bootstrapMapLanguage } from '@hungpvq/map-core';
 
-bootstrapMapLanguage('vi'); // persist initial preference
-// or
+bootstrapMapLanguage('vi'); // lưu tùy chọn ban đầu
+// hoặc
 <LanguageControl defaultLanguage="vi" />
 ```
 
-Change fallback catalog (when active lang misses a key):
+Thay đổi danh mục dự phòng (khi ngôn ngữ đang dùng bị thiếu key):
 
 ```ts
-setFallbackLanguage('en'); // default
+setFallbackLanguage('en'); // mặc định
 ```
 
-### Flat key-value (CMS / API)
+### Key-value dạng phẳng (CMS / API)
 
 ```ts
 registerLocaleFlat('vi', {
@@ -76,46 +76,44 @@ registerLocaleFlat('vi', {
 });
 ```
 
-Helpers: `unflattenLocaleMessages` / `flattenLocaleMessages` / `isMapLangFlatMessages`.
+Các helper: `unflattenLocaleMessages` / `flattenLocaleMessages` / `isMapLangFlatMessages`.
 
-### Load via API
+### Tải qua API
 
 ```ts
 await loadLocale('vi', async (lang) => {
   const res = await fetch(`/api/i18n/${lang}`);
-  return res.json(); // flat KV or nested tree
+  return res.json(); // KV phẳng hoặc cây lồng nhau
 });
 setLanguage('vi');
 ```
 
-`loadLocale` merges on top of built-in `registerLocale` packs. It skips a
-second fetch for the same language unless `{ force: true }` (e.g. LanguageControl
-`reloadOnSelect`).
+`loadLocale` gộp đè lên các gói `registerLocale` tích hợp sẵn. Nó bỏ qua lần fetch thứ hai cho cùng một ngôn ngữ trừ khi truyền `{ force: true }` (ví dụ LanguageControl `reloadOnSelect`).
 
-### Custom translator (external i18n)
+### Bộ dịch tùy chỉnh (i18n bên ngoài)
 
-Plug in vue-i18n, i18next, or any library via `setTranslate` / LanguageControl `translate` prop.
+Tích hợp vue-i18n, i18next, hoặc bất kỳ thư viện nào qua `setTranslate` / prop `translate` của LanguageControl.
 
-The third argument `fallback` resolves built-in catalogs when your library has no string:
+Tham số thứ ba `fallback` sẽ phân giải từ danh mục tích hợp sẵn khi thư viện của bạn không có chuỗi dịch:
 
 ```ts
 setTranslate((key, params, fallback) => {
   const fromLib = i18n.t(key, params);
-  // vue-i18n / i18next often return the key when missing:
+  // vue-i18n / i18next thường trả về chính key đó khi bị thiếu:
   if (fromLib && fromLib !== key) return String(fromLib);
   return fallback?.() ?? key;
 });
 ```
 
-Or replace catalogs entirely:
+Hoặc thay thế hoàn toàn các danh mục:
 
 ```ts
 setTranslate((key, params) => myI18n.t(key, params));
 ```
 
-Clear with `setTranslate(null)`.
+Xóa bằng `setTranslate(null)`.
 
-On the control:
+Trên control:
 
 ```vue
 <LanguageControl :translate="myTranslate" />
@@ -125,16 +123,16 @@ On the control:
 <LanguageControl translate={myTranslate} />
 ```
 
-`translateMapLangFromCatalog` is also exported if you need catalog lookup outside the hook.
+`translateMapLangFromCatalog` cũng được export nếu bạn cần tra cứu danh mục bên ngoài hook.
 
-## Built-in packs
+## Các gói ngôn ngữ tích hợp sẵn
 
-| Export                                                                | Package                |
+| Export                                                                | Gói                    |
 | --------------------------------------------------------------------- | ---------------------- |
 | `MAP_CORE_LOCALE_EN`, `MAP_CORE_LOCALE_VI`, `LANGUAGE_CONTROL_LOCALE` | `@hungpvq/map-core`    |
 | `MAP_DATASET_LOCALE_EN`, `MAP_DATASET_LOCALE_VI`                      | `@hungpvq/map-dataset` |
 | `MAP_DRAW_LOCALE_EN`, `MAP_DRAW_LOCALE_VI`                            | `@hungpvq/map-draw`    |
 
-Pack files: `locale/locale.en.ts` / `locale/locale.vi.ts` (full catalogs). Control slices live in `<domain>/locale/locale.<lang>.ts` (EN compat: `locale/index.ts` → `locale.en`) and are merged into the packs. See skill `map-locale`.
+Các file gói: `locale/locale.en.ts` / `locale/locale.vi.ts` (danh mục đầy đủ). Các phần theo từng control nằm trong `<domain>/locale/locale.<lang>.ts` (tương thích EN: `locale/index.ts` → `locale.en`) và được gộp vào các gói. Xem skill `map-locale`.
 
-See [LanguageControl](./module/LanguageControl.md) for the toolbar control.
+Xem [LanguageControl](./module/LanguageControl.md) cho control trên thanh công cụ.

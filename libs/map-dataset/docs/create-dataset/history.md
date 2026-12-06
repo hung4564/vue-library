@@ -1,8 +1,8 @@
-# History Manager
+# Trình quản lý Lịch sử (History Manager)
 
-Operational undo/redo stack, dirty state tracking, and transaction management via **`@hungpvq/map-dataset`**.
+Ngăn xếp undo/redo theo thao tác, theo dõi trạng thái thay đổi (dirty state tracking) và quản lý transaction thông qua **`@hungpvq/map-dataset`**.
 
-Dataset parts hold history manager configurations and mutation stacks. Attaching a history part to a dataset enables transactional editing for GIS and attribute workflows: users can revert accidental edits, re-apply changes, inspect uncommitted mutations, rollback to original states, or commit changes permanently.
+Các dataset part giữ cấu hình trình quản lý lịch sử và các ngăn xếp thay đổi. Gắn một history part vào dataset cho phép chỉnh sửa dạng giao dịch (transactional) cho các luồng GIS và thuộc tính: người dùng có thể hoàn tác các chỉnh sửa nhầm, áp dụng lại thay đổi, kiểm tra các thay đổi chưa commit, rollback về trạng thái gốc, hoặc commit vĩnh viễn các thay đổi.
 
 **Import:**
 ```ts
@@ -20,9 +20,9 @@ import {
 
 ---
 
-## Attach a Part
+## Gắn một Part
 
-To attach a history manager part to a dataset tree:
+Để gắn một history manager part vào cây dataset:
 
 ```ts
 import { createRootDataset } from '@hungpvq/map-dataset';
@@ -31,61 +31,61 @@ import {
   HistoryManager,
 } from '@hungpvq/map-dataset/history';
 
-// 1. Create dataset tree
+// 1. Tạo cây dataset
 const dataset = createRootDataset('Parcels Dataset');
 
-// 2. Attach history part with options
+// 2. Gắn history part kèm tùy chọn
 dataset.add(
   createDatasetPartHistoryManager('parcels-history', {
-    maxHistory: 50, // Keep at most 50 steps
+    maxHistory: 50, // Giữ tối đa 50 bước
   }),
 );
 ```
 
 ### Factory Helper
 
-| Factory                                        | Role                                                                        |
-| ---------------------------------------------- | --------------------------------------------------------------------------- |
-| `createDatasetPartHistoryManager(name, options?)` | Creates an `IDataset` leaf component (`type: 'history-manager'`).            |
-| `isHistoryManagerPart(dataset)`                | Type guard checking if an unknown dataset node is an active history part.    |
+| Factory                                          | Vai trò                                                                            |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| `createDatasetPartHistoryManager(name, options?)`| Tạo một thành phần leaf `IDataset` (`type: 'history-manager'`).                    |
+| `isHistoryManagerPart(dataset)`                  | Type guard kiểm tra xem một node dataset chưa biết có phải là history part đang hoạt động không. |
 
 ---
 
-## Architecture & Lifecycle
+## Kiến trúc & Vòng đời
 
-The `HistoryManager` (`type: 'history-manager'`) records atomic mutation entries for creations, updates, deletions, and batch operations.
+`HistoryManager` (`type: 'history-manager'`) ghi lại các mục thay đổi nguyên tử cho các thao tác tạo, cập nhật, xóa và thao tác hàng loạt.
 
-In the **Composite Dataset** architecture, history operations (`undo`, `redo`, `rollbackToCheckpoint`, `createCheckpoint`) are managed in **`DataManagementComponent`**, which discovers `history-manager` via `findSiblingOrNearestLeaf`. The facade **`DataManagementComponent`** exposes matching helper methods (`dm.undo()`, `dm.redo()`, `dm.commit()`, `dm.discard()`) and emits `history:changed` events whenever the stack updates.
+Trong kiến trúc **Composite Dataset**, các thao tác lịch sử (`undo`, `redo`, `rollbackToCheckpoint`, `createCheckpoint`) được quản lý trong **`DataManagementComponent`**, nơi tìm kiếm `history-manager` thông qua `findSiblingOrNearestLeaf`. Facade **`DataManagementComponent`** cung cấp các phương thức helper tương ứng (`dm.undo()`, `dm.redo()`, `dm.commit()`, `dm.discard()`) và phát ra sự kiện `history:changed` bất cứ khi nào ngăn xếp được cập nhật.
 
 ```mermaid
 flowchart TD
-    Mutation["Data Mutation (Create / Update / Delete / Batch)"] --> Record["Record Operation to HistoryEntry<br/>{ id, action, before, after, timestamp }"]
-    Record --> UndoStack["Push to Undo Stack"]
-    UndoStack --> ClearRedo["Clear Redo Stack"]
-    UndoStack --> Dirty["Mark State as Dirty (hasUnsavedChanges = true)"]
+    Mutation["Thay đổi Dữ liệu (Create / Update / Delete / Batch)"] --> Record["Ghi thao tác vào HistoryEntry<br/>{ id, action, before, after, timestamp }"]
+    Record --> UndoStack["Đẩy vào Ngăn xếp Undo"]
+    UndoStack --> ClearRedo["Xóa Ngăn xếp Redo"]
+    UndoStack --> Dirty["Đánh dấu Trạng thái Dirty (hasUnsavedChanges = true)"]
 
-    subgraph UserControls ["History Operations via DataManagement"]
-        UndoBtn["Undo Action (store.undo / dm.undo)"] --> PopUndo["Pop from Undo Stack"]
-        PopUndo --> ApplyBefore["Revert to 'before' State via StorageAdapter"]
-        ApplyBefore --> PushRedo["Push to Redo Stack"]
+    subgraph UserControls ["Thao tác Lịch sử qua DataManagement"]
+        UndoBtn["Thao tác Undo (store.undo / dm.undo)"] --> PopUndo["Lấy ra từ Ngăn xếp Undo"]
+        PopUndo --> ApplyBefore["Hoàn tác về trạng thái 'before' qua StorageAdapter"]
+        ApplyBefore --> PushRedo["Đẩy vào Ngăn xếp Redo"]
 
-        RedoBtn["Redo Action (store.redo / dm.redo)"] --> PopRedo["Pop from Redo Stack"]
-        PopRedo --> ApplyAfter["Re-apply 'after' State via StorageAdapter"]
-        ApplyAfter --> PushUndoAgain["Push back to Undo Stack"]
+        RedoBtn["Thao tác Redo (store.redo / dm.redo)"] --> PopRedo["Lấy ra từ Ngăn xếp Redo"]
+        PopRedo --> ApplyAfter["Áp dụng lại trạng thái 'after' qua StorageAdapter"]
+        ApplyAfter --> PushUndoAgain["Đẩy ngược lại vào Ngăn xếp Undo"]
 
-        RollbackBtn["Rollback (store.rollbackToCheckpoint)"] --> RevertAll["Revert all entries up to checkpoint"]
-        RevertAll --> ResetClean["Reset Dirty Flag"]
+        RollbackBtn["Rollback (store.rollbackToCheckpoint)"] --> RevertAll["Hoàn tác mọi mục cho đến checkpoint"]
+        RevertAll --> ResetClean["Đặt lại Cờ Dirty"]
 
-        CommitBtn["Commit (store.commit / dm.commit)"] --> ClearStack["Clear Undo/Redo Stacks"]
-        ClearStack --> SetClean["Mark Clean (Flushed to Persistence Adapter)"]
+        CommitBtn["Commit (store.commit / dm.commit)"] --> ClearStack["Xóa các ngăn xếp Undo/Redo"]
+        ClearStack --> SetClean["Đánh dấu Sạch (Đã đẩy xuống Persistence Adapter)"]
     end
 ```
 
 ---
 
-## HistoryEntry Structure
+## Cấu trúc HistoryEntry
 
-Each mutation recorded in history preserves full snapshots of states before and after the action:
+Mỗi thay đổi được ghi trong lịch sử đều lưu giữ ảnh chụp đầy đủ của trạng thái trước và sau hành động:
 
 ```ts
 export type HistoryActionType =
@@ -101,46 +101,46 @@ export interface HistoryEntry<T extends DataRecord = DataRecord> {
   action: HistoryActionType;
   timestamp: number;
   description?: string;
-  /** State before action (null for new creations) */
+  /** Trạng thái trước hành động (null đối với tạo mới) */
   before: Partial<T> | null;
-  /** State after action (null for deletions) */
+  /** Trạng thái sau hành động (null đối với xóa) */
   after: Partial<T> | null;
-  /** Individual record diffs for batch operations */
+  /** Khác biệt từng bản ghi cho thao tác hàng loạt */
   batchItems?: HistoryBatchItem<T>[];
 }
 ```
 
 ---
 
-## HistoryManager API
+## API HistoryManager
 
-Access the `HistoryManager` instance directly via `part.historyManager`:
+Truy cập trực tiếp instance `HistoryManager` thông qua `part.historyManager`:
 
 ```ts
 const history = historyPart.historyManager;
 ```
 
-### Methods
+### Các phương thức
 
-| Method                                      | Return Type             | Description                                                                     |
-| ------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------- |
-| `canUndo()`                                 | `boolean`               | Returns `true` if there are operations available to undo.                       |
-| `canRedo()`                                 | `boolean`               | Returns `true` if there are operations available to redo.                       |
-| `isDirty()`                                 | `boolean`               | Returns `true` if there are uncommitted changes since initialization/commit.   |
-| `undo(applyFn?: (entry) => void)`           | `HistoryEntry<T> \| null`| Pops the latest operation, pushes to redo, and reverts the state.              |
-| `redo(applyFn?: (entry) => void)`           | `HistoryEntry<T> \| null`| Pops the latest redo operation and re-applies changes.                          |
-| `record(entry: HistoryEntry<T>)`            | `void`                  | Records a new mutation into the undo stack and clears redo stack.               |
-| `rollback(applyFn?: (entry) => void)`       | `void`                  | Undoes all uncommitted operations back to the last clean checkpoint.            |
-| `commit()`                                  | `void`                  | Commits current state: marks dirty as `false` and resets history checkpoint.    |
-| `createCheckpoint(name: string)`            | `HistoryCheckpoint`     | Creates a named milestone to which users can selectively rollback later.        |
-| `getEntries()`                              | `HistoryEntry<T>[]`     | Returns a copy of all current undo entries.                                     |
-| `clear()`                                   | `void`                  | Clears both undo and redo stacks completely.                                    |
+| Phương thức                                | Kiểu trả về              | Mô tả                                                                             |
+| ------------------------------------------ | ------------------------ | --------------------------------------------------------------------------------- |
+| `canUndo()`                                | `boolean`                | Trả về `true` nếu có thao tác khả dụng để undo.                                   |
+| `canRedo()`                                | `boolean`                | Trả về `true` nếu có thao tác khả dụng để redo.                                   |
+| `isDirty()`                                | `boolean`                | Trả về `true` nếu có các thay đổi chưa commit kể từ khi khởi tạo/commit.          |
+| `undo(applyFn?: (entry) => void)`          | `HistoryEntry<T> \| null`| Lấy thao tác mới nhất ra, đẩy sang redo và hoàn tác trạng thái.                   |
+| `redo(applyFn?: (entry) => void)`          | `HistoryEntry<T> \| null`| Lấy thao tác redo mới nhất ra và áp dụng lại các thay đổi.                        |
+| `record(entry: HistoryEntry<T>)`           | `void`                   | Ghi một thay đổi mới vào ngăn xếp undo và xóa ngăn xếp redo.                      |
+| `rollback(applyFn?: (entry) => void)`      | `void`                   | Undo toàn bộ các thao tác chưa commit quay về checkpoint sạch gần nhất.           |
+| `commit()`                                 | `void`                   | Commit trạng thái hiện tại: đặt dirty thành `false` và đặt lại checkpoint lịch sử. |
+| `createCheckpoint(name: string)`           | `HistoryCheckpoint`      | Tạo một mốc có tên để người dùng có thể chủ động rollback về sau.                 |
+| `getEntries()`                             | `HistoryEntry<T>[]`      | Trả về một bản sao của tất cả các mục undo hiện tại.                              |
+| `clear()`                                  | `void`                   | Xóa hoàn toàn cả hai ngăn xếp undo và redo.                                       |
 
 ---
 
-## Integration with DataManagementComponent
+## Tích hợp với DataManagementComponent
 
-When you attach `createDatasetPartHistoryManager` alongside a `createDatasetPartDataManagement` in the same dataset tree, `DataManagementComponent` auto-binds to the history manager:
+Khi bạn gắn `createDatasetPartHistoryManager` cùng với `createDatasetPartDataManagement` trong cùng một cây dataset, `DataManagementComponent` sẽ tự động liên kết với history manager:
 
 ```ts
 import { createRootDataset } from '@hungpvq/map-dataset';
@@ -160,11 +160,11 @@ dataset.add(createDatasetPartHistoryManager('parcels-history', { maxHistory: 30 
 const dataManagement = createDatasetPartDataManagement('parcels-dm');
 dataset.add(dataManagement);
 
-// Now all CRUD operations automatically record to history:
+// Giờ đây mọi thao tác CRUD đều tự động ghi vào lịch sử:
 await dataManagement.create({ name: 'Parcel A', area: 120 });
 console.log(dataManagement.canUndo()); // true
 
-// Trigger Undo
+// Kích hoạt Undo
 await dataManagement.undo();
 console.log(dataManagement.canUndo()); // false
 console.log(dataManagement.canRedo()); // true
@@ -172,7 +172,7 @@ console.log(dataManagement.canRedo()); // true
 
 ---
 
-## UI Toolbar Implementation Example
+## Ví dụ cài đặt Thanh công cụ UI
 
 ### Vue 3 Composition API
 
@@ -230,4 +230,4 @@ const handleRollback = async () => {
 ```
 
 > [!TIP]
-> The `DataManagementComponent` emits standard update events whenever an undo or redo occurs, keeping sibling GeoJSON map sources and attribute tables automatically synchronized.
+> `DataManagementComponent` phát ra các sự kiện cập nhật chuẩn bất cứ khi nào có undo hoặc redo xảy ra, giúp các GeoJSON map source và bảng thuộc tính cùng cấp luôn được đồng bộ tự động.

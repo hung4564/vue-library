@@ -1,46 +1,46 @@
-# Data Management
+# Quản lý dữ liệu (Data Management)
 
-CRUD and state management for dataset records using the **Composite IDataset** architecture, pluggable **Stores** (Local, HTTP, Remote-First, Optimistic), **Workflows** with modal prompt dialogs, **Draft Mode** buffering, **History Rollback** (Undo, Redo, Checkpoints), **Source Sync Adapters** (GeoJSON & Vector Tiles), standardized **mitt Event Helper**, batch mutations with atomic undo, and interactive **Map Editing** with pluggable draw adapters.
+Quản lý CRUD và trạng thái cho các bản ghi dataset sử dụng kiến trúc **Composite IDataset**, các **Store** có thể cắm rời (Local, HTTP, Remote-First, Optimistic), **Workflow** với hộp thoại modal nhập liệu, bộ đệm **Draft Mode**, **History Rollback** (Undo, Redo, Checkpoints), **Source Sync Adapters** (GeoJSON & Vector Tiles), **mitt Event Helper** chuẩn hóa, thay đổi hàng loạt (batch mutations) kèm undo nguyên tử, và **Chỉnh sửa bản đồ tương tác** với các draw adapter có thể cắm rời.
 
-Import the full API from `@hungpvq/map-dataset/data-management`.
+Import toàn bộ API từ `@hungpvq/map-dataset/data-management`.
 
 ---
 
-## Dedicated Documentation by Subsystem
+## Tài liệu chuyên sâu theo phân hệ
 
-For in-depth APIs, configuration options, and focused code examples of each individual part type, see the dedicated documentation files:
+Để xem API chi tiết, các tùy chọn cấu hình và ví dụ mã nguồn tập trung cho từng loại part riêng lẻ, hãy xem các tài liệu chuyên biệt sau:
 
-| Subsystem | Scope & Role | Dedicated Guide |
+| Phân hệ | Phạm vi & Vai trò | Tài liệu hướng dẫn |
 | --- | --- | --- |
-| **Workflow** | Composable step-by-step pipeline execution, scenario routing, validators, and prompt modals | [Workflow Guide](./workflow.md) |
-| **History Manager** | Operational undo/redo stacks, dirty state detection, uncommitted rollback, and transaction commit | [History Manager Guide](./history.md) |
-| **Data Store** | Local in-memory, RESTful HTTP, optimistic UI updates, and remote-first synchronization | [Data Store Guide](./store.md) |
-| **Draw Bridge** | Spatial bridge connecting `@hungpvq/map-draw` drawing tools directly to CRUD pipelines | [Draw Bridge Guide](./draw-bridge.md) |
+| **Workflow** | Thực thi pipeline từng bước có thể kết hợp, định tuyến kịch bản, validator và modal nhập liệu | [Hướng dẫn Workflow](./workflow.md) |
+| **History Manager** | Ngăn xếp undo/redo theo thao tác, phát hiện trạng thái thay đổi (dirty state), rollback chưa commit và commit transaction | [Hướng dẫn History Manager](./history.md) |
+| **Data Store** | Lưu trữ cục bộ trong bộ nhớ, RESTful HTTP, cập nhật UI optimistic và đồng bộ remote-first | [Hướng dẫn Data Store](./store.md) |
+| **Draw Bridge** | Cầu nối không gian kết nối các công cụ vẽ `@hungpvq/map-draw` trực tiếp với pipeline CRUD | [Hướng dẫn Draw Bridge](./draw-bridge.md) |
 
 ---
 
-## Architecture & Layer Stack
+## Kiến trúc & Các tầng xử lý
 
-The data management architecture is designed as a decoupled, multi-layered system centered around the **Composite IDataset** pattern. Each responsibility (storage, workflow validation, draft buffering, map synchronization, map interaction, history) is encapsulated in an isolated part node.
+Kiến trúc quản lý dữ liệu được thiết kế như một hệ thống phân tầng tách biệt, xoay quanh mẫu **Composite IDataset**. Mỗi trách nhiệm (lưu trữ, kiểm tra hợp lệ workflow, bộ đệm draft, đồng bộ bản đồ, tương tác bản đồ, lịch sử) được đóng gói trong một node part độc lập.
 
 ```mermaid
 flowchart TD
-  subgraph Presentation ["Presentation & UI Layer"]
+  subgraph Presentation ["Tầng Trình diễn & UI"]
     UI["DatasetDataManagementViewer (Vue / React)"]
-    Menu["attachDataManagementMenuToLists (Layer Menu)"]
+    Menu["attachDataManagementMenuToLists (Menu Layer)"]
     Registry["UniversalRegistry & ComponentManagementControl"]
   end
 
-  subgraph Composite ["DataManagement Composite Layer"]
+  subgraph Composite ["Tầng DataManagement Composite"]
     DM["DataManagementComponent (type: 'data-management')"]
     Events["createWithEventHelper (mitt event emitter)"]
   end
 
-  subgraph Workflow ["Workflow & Validation Layer"]
+  subgraph Workflow ["Tầng Workflow & Kiểm tra hợp lệ"]
     WF["DataWorkflow (type: 'data-workflow')"]
   end
 
-  subgraph AdapterTier ["Persistence StorageAdapter Layer"]
+  subgraph AdapterTier ["Tầng Lưu trữ StorageAdapter"]
     Adapter["StorageAdapterPart (type: 'storage-adapter')"]
     Local["LocalStorageAdapter (In-Memory / LocalStorage)"]
     HTTP["HttpStorageAdapter (RESTful API / Custom Endpoints)"]
@@ -48,12 +48,12 @@ flowchart TD
     Adapter --> HTTP
   end
 
-  subgraph HistoryTier ["History Stacks Layer"]
+  subgraph HistoryTier ["Tầng Ngăn xếp Lịch sử"]
     HM["HistoryManager (type: 'history-manager')"]
   end
 
-  subgraph MapSync ["Live Map Synchronization"]
-    SiblingSource["Sibling GeoJSON Source (live map update)"]
+  subgraph MapSync ["Đồng bộ Bản đồ Trực tiếp"]
+    SiblingSource["Sibling GeoJSON Source (cập nhật bản đồ trực tiếp)"]
   end
 
   UI --> DM
@@ -68,37 +68,37 @@ flowchart TD
   SiblingSource --> MapLibre["MapLibre GL Source (type: geojson)"]
 ```
 
-### Layer Responsibilities & Key Principles
+### Trách nhiệm các tầng & Nguyên tắc chính
 
-1. **Decoupled Architecture (`DataManagementComponent` + `StorageAdapter`)**:
-   - **`StorageAdapterPart` (`type: 'storage-adapter'`)**: Raw persistence driver responsible solely for CRUD operations (`list`, `get`, `create`, `update`, `delete`, batch operations). Pluggable backends: Local, HTTP.
-   - **`DataManagementComponent` (`type: 'data-management'`)**: Composite node coordinating `storage-adapter`, `data-workflow`, `history-manager`, draft staging, optimistic updates, and emitting standard events (`record:*`, `batch:*`, `draft:*`, `history:*`).
+1. **Kiến trúc tách biệt (`DataManagementComponent` + `StorageAdapter`)**:
+   - **`StorageAdapterPart` (`type: 'storage-adapter'`)**: Trình điều khiển lưu trữ thô chỉ chịu trách nhiệm cho các thao tác CRUD (`list`, `get`, `create`, `update`, `delete`, thao tác hàng loạt). Các backend có thể cắm rời: Local, HTTP.
+   - **`DataManagementComponent` (`type: 'data-management'`)**: Node tổng hợp điều phối `storage-adapter`, `data-workflow`, `history-manager`, vùng đệm draft, cập nhật optimistic và phát ra các sự kiện chuẩn (`record:*`, `batch:*`, `draft:*`, `history:*`).
 
-2. **Dataset Tree Auto-Resolution (`findSiblingOrNearestLeaf`)**:
-   Parts participate in the Dataset Tree as first-class `IDataset` nodes. All resolution between components is strictly performed using `findSiblingOrNearestLeaf` (BFS local children first, climbing to parent siblings when needed). No arbitrary tree queries (`findAllComponentsByType` is removed).
+2. **Tự động phân giải cây Dataset (`findSiblingOrNearestLeaf`)**:
+   Các part tham gia vào Cây Dataset như các node `IDataset` hạng nhất. Mọi phân giải giữa các component được thực hiện nghiêm ngặt bằng `findSiblingOrNearestLeaf` (tìm theo BFS các node con cục bộ trước, sau đó leo lên các node anh em của node cha khi cần). Không dùng truy vấn cây tùy tiện (`findAllComponentsByType` đã bị loại bỏ).
 
-3. **Standardized Event System (`createWithEventHelper` / `mitt`)**:
-   Replaces custom event emitters with a standardized `mitt` wrapper. Components subscribe via `dm.on(event, handler)` and `dm.off(event, handler)`.
-   - Record mutations: `record:created`, `record:updated`, `record:deleted`.
-   - Batch mutations: `batch:created`, `batch:updated`, `batch:deleted`.
-   - Draft lifecycle: `draft:changed`, `draft:committed`, `draft:discarded`.
-   - State & History: `history:changed`, `error`.
+3. **Hệ thống sự kiện chuẩn hóa (`createWithEventHelper` / `mitt`)**:
+   Thay thế các event emitter tùy chỉnh bằng wrapper `mitt` chuẩn hóa. Các component đăng ký lắng nghe qua `dm.on(event, handler)` và `dm.off(event, handler)`.
+   - Thay đổi bản ghi: `record:created`, `record:updated`, `record:deleted`.
+   - Thay đổi hàng loạt: `batch:created`, `batch:updated`, `batch:deleted`.
+   - Vòng đời Draft: `draft:changed`, `draft:committed`, `draft:discarded`.
+   - Trạng thái & Lịch sử: `history:changed`, `error`.
 
-4. **Batch Mutations & Atomic Undo**:
-   Stores and `DataManagementComponent` support `batchCreate`, `batchUpdate`, and `batchDelete`. The `HistoryManager` records batch operations as atomic history entries, ensuring that calling `undo()` rolls back the entire batch in a single step.
+4. **Thao tác hàng loạt & Undo nguyên tử**:
+   Các Store và `DataManagementComponent` hỗ trợ `batchCreate`, `batchUpdate` và `batchDelete`. `HistoryManager` ghi lại các thao tác hàng loạt như các mục lịch sử nguyên tử, đảm bảo khi gọi `undo()` sẽ hoàn tác toàn bộ lô chỉ trong một bước duy nhất.
 
 ---
 
-## Operation Lifecycles & Sequence Diagrams
+## Vòng đời thao tác & Biểu đồ tuần tự
 
-### 1. Direct Mutation Flow (Create / Update / Delete)
+### 1. Luồng thay đổi trực tiếp (Create / Update / Delete)
 
-In direct mode (default), user or UI actions pass through validation, update the store, record history, and push data directly to the map:
+Ở chế độ trực tiếp (mặc định), các hành động của người dùng hoặc UI đi qua bước kiểm tra hợp lệ, cập nhật store, ghi lại lịch sử và đẩy dữ liệu trực tiếp lên bản đồ:
 
 ```mermaid
 sequenceDiagram
   autonumber
-  actor User
+  actor User as Người dùng
   participant UI as DatasetDataManagementViewer
   participant DM as DataManagementComponent
   participant WF as DataWorkflow
@@ -107,102 +107,102 @@ sequenceDiagram
   participant Sibling as Sibling GeoJSON Source
   participant Map as MapLibre GL Source
 
-  User->>UI: Submit Form / Click Map in Add Mode
+  User->>UI: Gửi Form / Click Bản đồ ở chế độ Thêm
   UI->>DM: dm.create(record, map)
   DM->>WF: execute(action, record)
-  WF->>WF: Run validators & onPrompt modal
-  WF-->>DM: Validated record payload
+  WF->>WF: Chạy validators & modal onPrompt
+  WF-->>DM: Payload bản ghi đã hợp lệ
   DM->>Store: store.create(record)
-  Store-->>DM: Created record with ID
+  Store-->>DM: Bản ghi đã tạo kèm ID
   DM->>HM: recordMutation({ action, record, prevRecord })
   DM->>Sibling: syncToSiblingSource(map)
   Sibling->>Map: source.updateData(map, featureCollection)
-  DM-->>UI: Updated record list & map refreshed
+  DM-->>UI: Danh sách bản ghi cập nhật & bản đồ được làm mới
 ```
 
-### 2. Draft Mode Lifecycle (`withDraft(true)`)
+### 2. Vòng đời chế độ Draft (`withDraft(true)`)
 
-When draft mode is enabled, mutations are isolated in a staging buffer until the user decides to persist or discard them:
+Khi bật chế độ draft, các thay đổi được cô lập trong bộ đệm tạm (staging buffer) cho đến khi người dùng quyết định lưu hoặc hủy bỏ chúng:
 
 ```mermaid
 sequenceDiagram
   autonumber
-  actor User
-  participant UI as Viewer (Draft Buffer)
+  actor User as Người dùng
+  participant UI as Viewer (Bộ đệm Draft)
   participant DM as DataManagementComponent
   participant Draft as DraftStore
   participant Store as Persistent Store
   participant Sibling as Sibling GeoJSON Source
   participant Map as MapLibre GL Source
 
-  User->>UI: Add / Edit / Delete items
+  User->>UI: Thêm / Sửa / Xóa các mục
   UI->>DM: dm.create(record)
-  DM->>Draft: draft.create(record) (staged in-memory)
-  Draft-->>UI: draftCount increases (e.g., 2 pending)
-  Note over UI,Draft: Changes NOT written to Persistent Store yet
+  DM->>Draft: draft.create(record) (lưu tạm trong bộ nhớ)
+  Draft-->>UI: draftCount tăng lên (vd: 2 đang chờ)
+  Note over UI,Draft: Thay đổi CHƯA được ghi vào Persistent Store
 
   alt Commit Draft
     User->>UI: Click "Commit Draft"
     UI->>DM: dm.commit(map)
-    DM->>Store: Flush all staged creates/updates/deletes
-    Store-->>DM: Persisted
-    DM->>Draft: Clear draft buffer
+    DM->>Store: Đẩy toàn bộ các thao tác tạo/sửa/xóa đang tạm giữ
+    Store-->>DM: Đã lưu trữ
+    DM->>Draft: Xóa bộ đệm draft
     DM->>Sibling: syncToSiblingSource(map)
-    Sibling->>Map: Update map source & bounds
+    Sibling->>Map: Cập nhật source bản đồ & bounds
   else Discard Draft
     User->>UI: Click "Discard"
     UI->>DM: dm.discard(map)
-    DM->>Draft: Clear draft buffer
+    DM->>Draft: Xóa bộ đệm draft
     DM->>Sibling: syncToSiblingSource(map)
-    Sibling->>Map: Reset map to persistent store state
+    Sibling->>Map: Đặt lại bản đồ về trạng thái persistent store
   end
 ```
 
 ---
 
-## Batch Operations & Atomic Undo
+## Thao tác hàng loạt & Undo nguyên tử
 
 ```ts
-// 1. Batch Create
+// 1. Tạo hàng loạt (Batch Create)
 const newPoints = [
   { name: 'Point A', geometry: { type: 'Point', coordinates: [105.81, 21.01] } },
   { name: 'Point B', geometry: { type: 'Point', coordinates: [105.82, 21.02] } },
 ];
 await dm.batchCreate(newPoints, map);
 
-// 2. Batch Update
+// 2. Cập nhật hàng loạt (Batch Update)
 await dm.batchUpdate([
   { id: '1', name: 'Updated A' },
   { id: '2', name: 'Updated B' },
 ], map);
 
-// 3. Batch Delete
+// 3. Xóa hàng loạt (Batch Delete)
 await dm.batchDelete(['1', '2'], map);
 
-// 4. Atomic Undo
-// Reverts all items in the batch simultaneously in a single step!
+// 4. Undo nguyên tử (Atomic Undo)
+// Hoàn tác đồng thời tất cả các mục trong lô chỉ trong một bước!
 await dm.undo(map);
 ```
 
 ---
 
-## 4 Concrete Dataset Patterns
+## 4 Mẫu Dataset cụ thể
 
-The data management architecture supports 4 primary dataset patterns showcasing core GIS editing flows:
+Kiến trúc quản lý dữ liệu hỗ trợ 4 mẫu dataset chính minh họa các luồng chỉnh sửa GIS cốt lõi:
 
-| Pattern | Factory Function | Store Backend | Draft Mode | Overlay Color | Description |
+| Mẫu | Hàm Factory | Store Backend | Chế độ Draft | Màu phủ (Overlay) | Mô tả |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **1. Display-Only** | `createDemoDisplayOnlyPlacesDataset` | None (Static) | No | `#0d9488` (Teal) | Pure read-only GeoJSON points. No DataManagement overhead or edit menus. |
-| **2. Direct Edit** | `createDemoDirectEditPlacesDataset` | `LocalStore` | No | `#2563eb` (Royal Blue) | Instant local edits with automatic `localStorage` persistence and map sync. |
-| **3. Draft-Managed** | `createDemoDraftManagedPlacesDataset` | `LocalStore` | **Yes** | `#d97706` (Amber) | Mutations held in draft buffer; requires explicit commit or discard. |
-| **4. API-Managed** | `createDemoApiManagedPlacesDataset` | `HttpStore` | No | `#7c3aed` (Violet) | Full async REST API persistence with mock/real endpoints and pagination. |
+| **1. Display-Only** | `createDemoDisplayOnlyPlacesDataset` | Không (Tĩnh) | Không | `#0d9488` (Teal) | Các điểm GeoJSON chỉ đọc thuần túy. Không có chi phí DataManagement hay menu chỉnh sửa. |
+| **2. Direct Edit** | `createDemoDirectEditPlacesDataset` | `LocalStore` | Không | `#2563eb` (Royal Blue) | Chỉnh sửa cục bộ tức thì với tự động lưu `localStorage` và đồng bộ bản đồ. |
+| **3. Draft-Managed** | `createDemoDraftManagedPlacesDataset` | `LocalStore` | **Có** | `#d97706` (Amber) | Các thay đổi được giữ trong bộ đệm draft; yêu cầu commit hoặc discard tường minh. |
+| **4. API-Managed** | `createDemoApiManagedPlacesDataset` | `HttpStore` | Không | `#7c3aed` (Violet) | Lưu trữ REST API bất đồng bộ đầy đủ với endpoint giả lập/thực tế và phân trang. |
 
 > [!NOTE]
-> **Pattern 5 (Delta Overlay)** for vector-tile feature-state masking is temporarily parked while focusing on the 4 primary editing patterns.
+> **Mẫu 5 (Delta Overlay)** dùng cho việc che phủ feature-state của vector-tile tạm thời được gác lại để tập trung vào 4 mẫu chỉnh sửa chính.
 
-### Pattern 1: Display-Only Dataset (Read-Only)
+### Mẫu 1: Dataset Chỉ hiển thị (Chỉ đọc)
 
-A lightweight dataset that visualizes GeoJSON features with toggle and bounding capabilities, but omits editing parts:
+Một dataset gọn nhẹ giúp trực quan hóa các feature GeoJSON với khả năng bật/tắt và lấy khung bao (bounding), nhưng lược bỏ các thành phần chỉnh sửa:
 
 ```ts
 import {
@@ -249,9 +249,9 @@ export function createDisplayOnlyDataset(): IDataset {
 }
 ```
 
-### Pattern 2: Direct Edit Dataset (Local Store)
+### Mẫu 2: Dataset Chỉnh sửa trực tiếp (Local Store)
 
-Direct editing with `LocalStore` where every create, update, or delete immediately mutates the store and updates the map:
+Chỉnh sửa trực tiếp với `LocalStore`, nơi mọi thao tác tạo, cập nhật hoặc xóa lập tức thay đổi store và cập nhật bản đồ:
 
 ```ts
 import { createDatasetPartLocalStorageAdapter } from '@hungpvq/map-dataset/adapters';
@@ -281,9 +281,9 @@ rootDataset.add(dm);
 attachDataManagementMenuToLists(rootDataset);
 ```
 
-### Pattern 3: Draft-Managed Dataset (`withDraft(true)`)
+### Mẫu 3: Dataset Quản lý theo Draft (`withDraft(true)`)
 
-Enables the staging buffer using `{ draft: true }` or `.withDraft(true)`. Mutations remain in draft until committed or discarded:
+Kích hoạt bộ đệm tạm bằng `{ draft: true }` hoặc `.withDraft(true)`. Các thay đổi vẫn nằm trong draft cho đến khi được commit hoặc discard:
 
 ```ts
 const adapter = createDatasetPartLocalStorageAdapter('places-store', {
@@ -299,26 +299,26 @@ rootDataset.add(history);
 rootDataset.add(workflowPart);
 rootDataset.add(dm);
 
-// User checks staged items
+// Người dùng kiểm tra các mục đang lưu tạm
 const draftItems = dm.getDraftItems();
 
-// User commits pending changes to store and syncs map
+// Người dùng commit các thay đổi đang chờ vào store và đồng bộ bản đồ
 await dm.commit(map);
 
-// Or abandons pending changes
+// Hoặc hủy bỏ các thay đổi đang chờ
 await dm.discard(map);
 ```
 
-### Pattern 4: API-Managed Dataset (`HttpStore`)
+### Mẫu 4: Dataset Quản lý qua API (`HttpStore`)
 
-Integrates with a RESTful backend API (or mock `fetch`) supporting full pagination and remote mutations:
+Tích hợp với RESTful backend API (hoặc `fetch` giả lập) hỗ trợ phân trang đầy đủ và các thay đổi từ xa:
 
 ```ts
 const adapter = createDatasetPartHttpStorageAdapter('places-http-store', {
   baseUrl: '/api/v1/places',
   geometryField: 'geometry',
   query: { page: 'page', pageSize: 'limit' },
-  // Custom fetch handler (e.g., auth tokens, mock fetch)
+  // Trình xử lý fetch tùy chỉnh (vd: auth tokens, mock fetch)
   fetch: myCustomFetch,
 });
 const history = createDatasetPartHistoryManager('places-history', { maxHistory: 30 });
@@ -333,18 +333,18 @@ rootDataset.add(dm);
 
 ---
 
-## Dynamic UI & Menu Attachment (`attachDataManagementMenuToLists`)
+## Gắn UI & Menu động (`attachDataManagementMenuToLists`)
 
-### Purpose
+### Mục đích
 
-In complex GIS applications, users interact with datasets through the layer list (`LayerControl`). Instead of hardcoding UI buttons for every layer, `attachDataManagementMenuToLists` automatically traverses a dataset tree, detects interactive layers, and appends the following actions to each layer's ⋮ menu:
+Trong các ứng dụng GIS phức tạp, người dùng tương tác với dataset thông qua danh sách layer (`LayerControl`). Thay vì gắn cứng các nút UI cho từng layer, `attachDataManagementMenuToLists` tự động duyệt cây dataset, phát hiện các layer có khả năng tương tác và nối thêm các thao tác sau vào menu ⋮ của mỗi layer:
 
-1. **Data Management (`createMenuItemDataManagement`)**: Launches `DatasetDataManagementViewer` inside a draggable floating modal (`ComponentManagementControl`).
-2. **Fill Bound (`createMenuItemToBoundActionForList`)**: Zooms and pans the map to fit the layer's bounding box.
+1. **Data Management (`createMenuItemDataManagement`)**: Khởi chạy `DatasetDataManagementViewer` bên trong một modal nổi có thể kéo thả (`ComponentManagementControl`).
+2. **Fill Bound (`createMenuItemToBoundActionForList`)**: Thu phóng và di chuyển bản đồ vừa khít với khung bao (bounding box) của layer.
 
 ```mermaid
 flowchart LR
-  subgraph DatasetTree ["Dataset Hierarchy"]
+  subgraph DatasetTree ["Cấu trúc phân cấp Dataset"]
     Root["Root Dataset"] --> List1["2. Direct Edit Places (WithList)"]
     Root --> List2["3. Draft Managed Places (WithList)"]
     Root --> List3["5. Delta Overlay (Base) (WithList)"]
@@ -352,23 +352,23 @@ flowchart LR
   end
 
   subgraph AttachmentProcess ["attachDataManagementMenuToLists"]
-    Filter{"Is List valid & not Draft Overlay?"}
-    AttachDM["Add 'Data Management' Menu"]
-    AttachBound["Add 'Fill Bound' Menu"]
+    Filter{"List có hợp lệ & không phải Draft Overlay?"}
+    AttachDM["Thêm Menu 'Data Management'"]
+    AttachBound["Thêm Menu 'Fill Bound'"]
   end
 
   List1 --> Filter
   List2 --> Filter
   List3 --> Filter
-  Delta -. Skipped .-> Filter
+  Delta -. Bỏ qua .-> Filter
 
-  Filter -- Yes --> AttachDM
-  Filter -- Yes --> AttachBound
+  Filter -- Có --> AttachDM
+  Filter -- Có --> AttachBound
 ```
 
-### Implementation Details
+### Chi tiết cài đặt
 
-The attachment helper inspects children conforming to `WithList`. To avoid confusing recursion, it skips secondary delta overlay layers (names starting with `'Draft Changes'`):
+Helper gắn menu sẽ kiểm tra các node con tuân thủ `WithList`. Để tránh đệ quy gây nhầm lẫn, nó bỏ qua các layer phủ delta thứ cấp (tên bắt đầu bằng `'Draft Changes'`):
 
 ```ts
 import {
@@ -376,16 +376,16 @@ import {
   attachDataManagementMenuToLists,
 } from '@hungpvq/demo-map-datasets';
 
-// Automatically attach to all eligible lists under a root dataset
+// Tự động gắn vào tất cả các list đủ điều kiện dưới một root dataset
 attachDataManagementMenuToLists(rootDataset);
 ```
 
-### Component Registration
+### Đăng ký Component
 
-For the menu action to open the viewer, register the viewer component with `UniversalRegistry`:
+Để thao tác menu mở được viewer, hãy đăng ký viewer component với `UniversalRegistry`:
 
 ```ts
-import { UniversalRegistry } from '@hungpvq/vue-map-core'; // or @hungpvq/react-map-core
+import { UniversalRegistry } from '@hungpvq/vue-map-core'; // hoặc @hungpvq/react-map-core
 import { DEMO_DATASET_DATA_MANAGEMENT_KEY } from '@hungpvq/demo-map-datasets';
 import DatasetDataManagementViewer from './components/DatasetDataManagementViewer.vue';
 
@@ -397,12 +397,12 @@ UniversalRegistry.registerComponent(
 
 ---
 
-## Pluggable Stores
+## Các Store có thể cắm rời
 
-Four distinct store implementations are provided to fit different persistence models:
+Bốn cài đặt store riêng biệt được cung cấp để phù hợp với các mô hình lưu trữ khác nhau:
 
 ### LocalStore
-In-memory or `localStorage` persistence. Supports automatic spatial bounding and search filtering.
+Lưu trữ trong bộ nhớ hoặc `localStorage`. Hỗ trợ tự động lọc theo khung bao không gian và tìm kiếm.
 
 ```ts
 import { createDatasetPartLocalStorageAdapter } from '@hungpvq/map-dataset/adapters';
@@ -414,7 +414,7 @@ dm.add(createDatasetPartLocalStorageAdapter('local', {
 ```
 
 ### HttpStore
-RESTful API store supporting standard `{ data, meta }` or custom paginated endpoints via `parseList` / `parseItem` / `serializeBody`.
+Store RESTful API hỗ trợ cấu trúc chuẩn `{ data, meta }` hoặc các endpoint phân trang tùy chỉnh thông qua `parseList` / `parseItem` / `serializeBody`.
 
 ```ts
 import { createDatasetPartHttpStorageAdapter } from '@hungpvq/map-dataset/adapters';
@@ -425,8 +425,8 @@ dm.add(createDatasetPartHttpStorageAdapter('http', {
 }));
 ```
 
-### Optimistic Mode
-Applies mutations to the stateful DataStore immediately for instant UI feedback. Persists to the storage adapter in the background; if the operation fails, automatically rolls back state to the previous snapshot via `HistoryManager`.
+### Chế độ Optimistic
+Áp dụng các thay đổi vào DataStore có trạng thái ngay lập tức để phản hồi UI tức thì. Lưu xuống storage adapter ở chế độ nền; nếu thao tác thất bại, tự động hoàn tác trạng thái về bản chụp trước đó thông qua `HistoryManager`.
 
 ```ts
 import { createDatasetPartHttpStorageAdapter } from '@hungpvq/map-dataset/adapters';
@@ -443,17 +443,16 @@ root.add(adapter);
 root.add(history);
 root.add(dm);
 ```
-```
 
 ---
 
-## Workflows, Chains & Scenario Routing
+## Workflow, Chuỗi xử lý & Định tuyến kịch bản
 
-Workflows intercept data operations (`create`, `update`, `delete`) before they reach persistence stores. They support sequential pipeline chains (`WorkflowChain`) and conditional scenario routing (`.when(...)`):
+Workflow chặn các thao tác dữ liệu (`create`, `update`, `delete`) trước khi chúng chạm tới các store lưu trữ. Chúng hỗ trợ các chuỗi pipeline tuần tự (`WorkflowChain`) và định tuyến kịch bản có điều kiện (`.when(...)`):
 
-### Scenario-Driven Pipeline Chains
+### Chuỗi Pipeline hướng kịch bản
 
-A workflow can route distinct execution chains depending on the action (`create`, `update`, `delete`), trigger source (`draw`, `modal`, `batch`), or custom predicates:
+Một workflow có thể định tuyến các chuỗi thực thi khác nhau tùy thuộc vào hành động (`create`, `update`, `delete`), nguồn kích hoạt (`draw`, `modal`, `batch`), hoặc các hàm điều kiện tùy chỉnh:
 
 ```ts
 import {
@@ -463,21 +462,21 @@ import {
 } from '@hungpvq/map-dataset/workflow';
 
 const workflow = new DataWorkflow<PlaceRecord>()
-  // 1. Scenario: DELETE -> Confirmation prompt dialog
+  // 1. Kịch bản: DELETE -> Hộp thoại xác nhận
   .when('delete', (chain) =>
     chain
       .confirm(async (ctx) => {
-        // Return true to proceed, false/null to cancel
+        // Trả về true để tiếp tục, false/null để hủy
         return await showDeleteConfirmationModal(ctx);
       })
       .tap((rec, ctx) => console.log('Deleted:', rec.id)),
   )
 
-  // 2. Scenario: CREATE from MAP DRAW -> Prompt for missing fields, validate & enrich
+  // 2. Kịch bản: CREATE từ MAP DRAW -> Hỏi các trường còn thiếu, kiểm tra hợp lệ & làm giàu dữ liệu
   .when({ action: 'create', source: 'draw' }, (chain) =>
     chain
       .prompt(async (ctx) => {
-        // Open modal popup for drawn feature; return null if cancelled
+        // Mở popup modal cho feature vừa vẽ; trả về null nếu hủy
         return await showPlaceDetailsModal(ctx);
       })
       .validate((rec) => (!rec.name || rec.name.length < 3 ? 'Name must be at least 3 chars' : true))
@@ -487,21 +486,21 @@ const workflow = new DataWorkflow<PlaceRecord>()
       })),
   )
 
-  // 3. Scenario: CREATE from MODAL -> Fields already filled, run validation & enrich
+  // 3. Kịch bản: CREATE từ MODAL -> Đã điền các trường, chạy kiểm tra hợp lệ & làm giàu dữ liệu
   .when({ action: 'create', source: 'modal' }, (chain) =>
     chain
       .validate((rec) => (!rec.name || rec.name.length < 3 ? 'Name must be at least 3 chars' : true))
       .enrich((rec) => ({ ...rec, createdAt: Date.now() })),
   )
 
-  // 4. Scenario: UPDATE -> Validate & update audit timestamp
+  // 4. Kịch bản: UPDATE -> Kiểm tra hợp lệ & cập nhật dấu thời gian kiểm toán
   .when('update', (chain) =>
     chain
       .validate((rec) => (rec.name && rec.name.length < 3 ? 'Name must be at least 3 chars' : true))
       .enrich((rec) => ({ ...rec, updatedAt: Date.now() })),
   )
 
-  // 5. Default fallback chain for batch import or unhandled triggers
+  // 5. Chuỗi dự phòng mặc định cho import hàng loạt hoặc các nguồn kích hoạt chưa xử lý
   .default((chain) =>
     chain.enrich((rec) => ({ ...rec, batchSource: 'import' })),
   );
@@ -509,58 +508,58 @@ const workflow = new DataWorkflow<PlaceRecord>()
 dm.add(createDatasetPartWorkflow('main-workflow', workflow));
 ```
 
-### WorkflowChain Methods
+### Các phương thức của WorkflowChain
 
-A `WorkflowChain` executes functional steps sequentially. If any step returns `null` or `false`, the operation is aborted:
-- `.pipe(step)`: Raw step `(record, ctx) => Promise<Partial<T> | boolean | void | null>`.
-- `.validate(validator)`: Throws an `Error` if the validator returns `false`, `string`, or `string[]`.
-- `.prompt(prompter)`: Prompts the user (modal dialog). Returning `null` or `false` aborts the pipeline.
-- `.confirm(confirmer)`: Boolean confirmation check (e.g. before deletion). Returning `false` or `null` aborts.
-- `.enrich(enricher)`: Transforms or merges fields into the record (timestamps, defaults, audit metadata).
-- `.tap(fn)`: Non-mutating side-effect (logging, telemetry).
+Một `WorkflowChain` thực thi các bước hàm theo tuần tự. Nếu bất kỳ bước nào trả về `null` hoặc `false`, thao tác sẽ bị hủy bỏ:
+- `.pipe(step)`: Bước thô `(record, ctx) => Promise<Partial<T> | boolean | void | null>`.
+- `.validate(validator)`: Ném ra `Error` nếu validator trả về `false`, `string`, hoặc `string[]`.
+- `.prompt(prompter)`: Hỏi người dùng (hộp thoại modal). Trả về `null` hoặc `false` sẽ hủy bỏ pipeline.
+- `.confirm(confirmer)`: Kiểm tra xác nhận boolean (vd: trước khi xóa). Trả về `false` hoặc `null` sẽ hủy bỏ.
+- `.enrich(enricher)`: Biến đổi hoặc trộn thêm trường vào bản ghi (timestamps, giá trị mặc định, metadata kiểm toán).
+- `.tap(fn)`: Tác vụ phụ không làm thay đổi dữ liệu (logging, telemetry).
 
-### Pre-built Workflow Helpers
+### Các Workflow Helper dựng sẵn
 
-- `createPassThroughWorkflowPart(name?)`: Default pass-through (no prompts or validation).
-- `createSimpleWorkflowPart(name, { validate, validators })`: Pre-configured with validation functions without modal prompts.
-- `createPromptModalWorkflowPart(name, options)`: Pre-configured with modal prompt callback and optional validators.
+- `createPassThroughWorkflowPart(name?)`: Cho đi qua mặc định (không hỏi hay kiểm tra hợp lệ).
+- `createSimpleWorkflowPart(name, { validate, validators })`: Cấu hình sẵn các hàm kiểm tra hợp lệ mà không cần modal hỏi.
+- `createPromptModalWorkflowPart(name, options)`: Cấu hình sẵn callback modal hỏi và các validator tùy chọn.
 
 ---
 
-## History Rollback & Checkpoints
+## Hoàn tác lịch sử (History Rollback) & Checkpoints
 
-Tracks mutations (`create`, `update`, `delete`) and allows undoing, redoing, and reverting to checkpoints:
+Theo dõi các thay đổi (`create`, `update`, `delete`) và cho phép undo, redo và quay lại các checkpoint:
 
 ```ts
 import { createDatasetPartHistoryManager } from '@hungpvq/map-dataset/history';
 
 dm.add(createDatasetPartHistoryManager('history', { maxHistory: 100 }));
 
-// Undo the last action (reverts store and syncs map)
+// Undo thao tác cuối cùng (hoàn tác store và đồng bộ bản đồ)
 const undone = await dm.undo(map);
 
-// Redo the last undone action
+// Redo thao tác vừa undo cuối cùng
 const redone = await dm.redo(map);
 
-// Create a named checkpoint
+// Tạo một checkpoint có tên
 const cp = dm.createCheckpoint('initial_import');
 
-// Roll back all actions since the checkpoint
+// Quay ngược lại tất cả thao tác kể từ checkpoint
 const revertedEntries = await dm.rollbackToCheckpoint('initial_import', map);
 ```
 
 ---
 
-## External Map Drawing & User Interface Decoupling
+## Tách biệt công cụ vẽ bản đồ ngoài & Giao diện người dùng
 
-`@hungpvq/map-dataset` does **not** integrate default drawing flows, editing toolbars, or map click interceptors. Map interactions and UI are strictly externalized:
-- **Map Drawing & Spatial Editing**: Handled by external drawing controls such as `@hungpvq/map-draw` (e.g. `DrawControl`, `useMapDraw`).
-- **Data Integration Bridge**: Decoupled drawing systems communicate with `DataManagementComponent` via the standardized `DataManagementDrawBridge` interface.
-- **UI Management**: Dialogs and popups (e.g., `DatasetDataManagementViewer`) provide form modals, history undo/redo, draft commits, and batch controls without coupling to internal map editor modes.
+`@hungpvq/map-dataset` **không** tích hợp sẵn luồng vẽ mặc định, thanh công cụ chỉnh sửa hay bộ chặn click bản đồ. Tương tác bản đồ và UI được tách rời hoàn toàn ra bên ngoài:
+- **Vẽ bản đồ & Chỉnh sửa không gian**: Được xử lý bởi các điều khiển vẽ bên ngoài như `@hungpvq/map-draw` (vd: `DrawControl`, `useMapDraw`).
+- **Cầu nối tích hợp dữ liệu**: Các hệ thống vẽ tách rời giao tiếp với `DataManagementComponent` thông qua giao diện chuẩn `DataManagementDrawBridge`.
+- **Quản lý UI**: Các hộp thoại và popup (vd: `DatasetDataManagementViewer`) cung cấp modal biểu mẫu, lịch sử undo/redo, commit draft và điều khiển hàng loạt mà không bị gắn chặt vào các chế độ trình sửa bản đồ nội bộ.
 
-### DataManagementDrawBridge Interface
+### Giao diện DataManagementDrawBridge
 
-To allow external map drawing tools (such as `@hungpvq/map-draw`) to interact seamlessly with any `DataManagementComponent` without tight coupling, `@hungpvq/map-dataset/data-management` defines the `DataManagementDrawBridge` contract (implemented in `@hungpvq/demo-map-datasets` via `createDataManagementDrawBridge`):
+Để cho phép các công cụ vẽ bản đồ bên ngoài (như `@hungpvq/map-draw`) tương tác mượt mà với bất kỳ `DataManagementComponent` nào mà không bị ràng buộc chặt, `@hungpvq/map-dataset/data-management` định nghĩa hợp đồng `DataManagementDrawBridge` (được cài đặt trong `@hungpvq/demo-map-datasets` qua `createDataManagementDrawBridge`):
 
 ```ts
 import type { DataManagementDrawBridge } from '@hungpvq/map-dataset/data-management';
@@ -570,20 +569,20 @@ const drawBridge: DataManagementDrawBridge = createDataManagementDrawBridge(dm, 
   tolerancePx: 12,
 });
 
-// 1. Select a feature by click coordinate (2-phase hit testing)
+// 1. Chọn một feature theo tọa độ click (kiểm tra va chạm 2 pha)
 const hit = await drawBridge.selectFeature([105.85, 21.03]);
 if (hit) {
   console.log('Selected record:', hit.record.id, hit.feature);
 }
 
-// 2. Add drawn geometry into data management
+// 2. Thêm hình học vừa vẽ vào quản lý dữ liệu
 await drawBridge.addFeature({
   type: 'Feature',
   geometry: { type: 'Point', coordinates: [105.85, 21.03] },
   properties: { name: 'New Drawn Place', category: 'Park' },
 });
 
-// 3. Update existing feature
+// 3. Cập nhật feature hiện có
 await drawBridge.updateFeature({
   type: 'Feature',
   id: 'hn-1',
@@ -591,51 +590,51 @@ await drawBridge.updateFeature({
   properties: { id: 'hn-1', name: 'Updated Place' },
 });
 
-// 4. Delete feature
+// 4. Xóa feature
 await drawBridge.deleteFeature('hn-1');
 ```
 
-#### Key Capabilities of DrawBridge:
-1. **2-Phase Hit Testing**:
-   - *Phase 1 (Visual)*: Queries rendered MapLibre layers at point coordinate (`map.queryRenderedFeatures`).
-   - *Phase 2 (Spatial Fallback)*: Performs point proximity distance matching and polygon ray-casting point-in-polygon checks when visual layers are not queryable.
-2. **Draft Buffer Awareness**: If the dataset has `withDraft(true)`, mutations are staged directly into the draft buffer rather than instantly committed.
-3. **Dynamic BBox Synchronization**: Automatically keeps sibling `BoundPart` up to date via `resolveDatasetBbox`.
+#### Các khả năng chính của DrawBridge:
+1. **Kiểm tra va chạm 2 pha (2-Phase Hit Testing)**:
+   - *Pha 1 (Trực quan)*: Truy vấn các layer MapLibre đã render tại tọa độ điểm (`map.queryRenderedFeatures`).
+   - *Pha 2 (Dự phòng không gian)*: Thực hiện khớp khoảng cách gần điểm và kiểm tra điểm nằm trong đa giác (ray-casting point-in-polygon) khi các layer trực quan không thể truy vấn được.
+2. **Nhận biết bộ đệm Draft**: Nếu dataset có `withDraft(true)`, các thay đổi được đưa thẳng vào bộ đệm draft thay vì commit ngay lập tức.
+3. **Đồng bộ BBox động**: Tự động giữ cho `BoundPart` cùng cấp luôn được cập nhật qua `resolveDatasetBbox`.
 
 ---
 
-## UI Presentation & Internationalization (i18n)
+## Trình diễn UI & Quốc tế hóa (i18n)
 
-### BaseButton Standard
-Inside application popups, sidebars, modals, and management viewers (such as `DatasetDataManagementViewer`), generic button elements must use **`BaseButton`** from `@hungpvq/vue-ui-core` / `@hungpvq/react-ui-core`.
+### Chuẩn BaseButton
+Bên trong các popup, sidebar, modal và trình xem quản lý của ứng dụng (như `DatasetDataManagementViewer`), các phần tử nút bấm thông thường phải sử dụng **`BaseButton`** từ `@hungpvq/vue-ui-core` / `@hungpvq/react-ui-core`.
 > [!IMPORTANT]
-> `MapControlButton` is strictly reserved for map canvas chrome buttons placed inside the `#control` slot of `ModuleContainer`. All forms, popups, and toolbar actions within draggable dialogs must use `BaseButton` (`filled`, `outlined`, `text`, or `plain`).
+> `MapControlButton` được dành riêng nghiêm ngặt cho các nút điều khiển khung bản đồ đặt bên trong slot `#control` của `ModuleContainer`. Mọi form, popup và thao tác thanh công cụ bên trong các hộp thoại có thể kéo thả đều phải dùng `BaseButton` (`filled`, `outlined`, `text`, hoặc `plain`).
 
-### Localization in UI Components
+### Bản địa hóa trong các UI Component
 
-For UI components (such as `DatasetDataManagementViewer` in demo applications), localization catalogs for English and Vietnamese are registered via `@hungpvq/demo-map-datasets`:
+Đối với các UI component (như `DatasetDataManagementViewer` trong ứng dụng demo), các gói ngôn ngữ tiếng Anh và tiếng Việt được đăng ký qua `@hungpvq/demo-map-datasets`:
 
 ```ts
 import { registerDemoDataManagementLocales } from '@hungpvq/demo-map-datasets';
-import { useLang } from '@hungpvq/vue-map-core'; // or @hungpvq/react-map-core
+import { useLang } from '@hungpvq/vue-map-core'; // hoặc @hungpvq/react-map-core
 
 const { registerLocale } = useLang(mapId);
 registerDemoDataManagementLocales(mapId, registerLocale);
 ```
 
-Available keys under the `map.data-management` namespace in the demo catalog:
-- `title`: Window / popup title.
-- `section-actions`, `section-history`, `section-draft`, `section-items`: Section header labels (supports `{count}` interpolation).
-- `action-create`, `action-add`, `action-import`, `action-clear-all`, `action-fill-bound`, `action-zoom`: Action button text.
-- `action-undo`, `action-redo`, `action-save-checkpoint`, `action-rollback`: History control buttons.
-- `action-commit`, `action-discard`: Draft buffer controls.
-- `field-name`, `field-name-placeholder`, `field-category`, `field-description`: Modal form labels and placeholders.
+Các khóa có sẵn dưới namespace `map.data-management` trong gói demo:
+- `title`: Tiêu đề cửa sổ / popup.
+- `section-actions`, `section-history`, `section-draft`, `section-items`: Nhãn tiêu đề các phần (hỗ trợ nội suy `{count}`).
+- `action-create`, `action-add`, `action-import`, `action-clear-all`, `action-fill-bound`, `action-zoom`: Văn bản nút thao tác.
+- `action-undo`, `action-redo`, `action-save-checkpoint`, `action-rollback`: Các nút điều khiển lịch sử.
+- `action-commit`, `action-discard`: Các điều khiển bộ đệm draft.
+- `field-name`, `field-name-placeholder`, `field-category`, `field-description`: Nhãn và placeholder cho biểu mẫu modal.
 
 ---
 
-## React Integration Guide
+## Hướng dẫn tích hợp React
 
-Because `@hungpvq/map-dataset/data-management` is written in vanilla TypeScript with zero DOM/framework lock-in, it works identically in **React** applications:
+Vì `@hungpvq/map-dataset/data-management` được viết bằng TypeScript thuần không phụ thuộc DOM/framework, nó hoạt động giống hệt trong các ứng dụng **React**:
 
 ```tsx
 import { useCallback, useRef, useState } from 'react';
@@ -654,7 +653,7 @@ export function MyReactMapComponent() {
   const [form, setForm] = useState({ name: '', category: '' });
   const [canUndo, setCanUndo] = useState(false);
 
-  // Workflow onPrompt opens React dialog
+  // Workflow onPrompt mở hộp thoại React
   const openPrompt = useCallback((ctx: any) => {
     return new Promise((resolve) => {
       promptResolveRef.current = resolve;
@@ -665,12 +664,12 @@ export function MyReactMapComponent() {
 
   const handleModalSubmit = () => {
     setModalOpen(false);
-    promptResolveRef.current?.(form); // resolves payload to workflow pipeline
+    promptResolveRef.current?.(form); // trả về payload cho workflow pipeline
   };
 
   const handleModalCancel = () => {
     setModalOpen(false);
-    promptResolveRef.current?.(false); // cancels creation/update
+    promptResolveRef.current?.(false); // hủy tạo/cập nhật
   };
 
   const onMapLoaded = useCallback(async (map: MapSimple) => {

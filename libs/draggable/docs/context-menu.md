@@ -4,9 +4,9 @@ category: Component
 
 # ContextMenu / ContextMenuItem
 
-**Experimental** (see [stable-api.md](./stable-api.md)). Prefer these helpers for switcher menus and app chrome. Keyboard/a11y: Esc, Tab trap, arrows, Home/End, Enter/Space, **typeahead**, focus restore on close. Not a full WAI-ARIA menu yet (no submenu). See [a11y.md](./a11y.md).
+**Experimental** (xem [stable-api.md](./stable-api.md)). Nên ưu tiên dùng các helper này cho menu chuyển đổi và thành phần điều khiển ứng dụng. Bàn phím/a11y: Esc, Tab trap, phím mũi tên, Home/End, Enter/Space, **typeahead**, khôi phục focus khi đóng. Chưa phải là WAI-ARIA menu đầy đủ (chưa có submenu). Xem [a11y.md](./a11y.md).
 
-Import from the package root (1.x) or treat as unstable:
+Import từ root của package (1.x) hoặc coi là chưa ổn định (unstable):
 
 ```ts
 import { ContextMenu, ContextMenuItem } from '@hungpvq/vue-draggable'; // or react-draggable
@@ -14,38 +14,38 @@ import { ContextMenu, ContextMenuItem } from '@hungpvq/vue-draggable'; // or rea
 
 ## Props
 
-| Prop / event | Vue                       | React                     | Notes                                        |
-| ------------ | ------------------------- | ------------------------- | -------------------------------------------- |
-| `zIndex`     | yes                       | yes                       | default `10000`                              |
-| `ariaLabel`  | yes                       | yes                       | menu `aria-label` (default `"Context menu"`) |
-| Open change  | `@update:open`            | `onOpenChange(open)`      | for `aria-expanded` on triggers              |
-| Ref API      | `open(event)` / `close()` | same via `ContextMenuRef` |                                              |
+| Prop / event | Vue                       | React                     | Ghi chú                                            |
+| ------------ | ------------------------- | ------------------------- | -------------------------------------------------- |
+| `zIndex`     | có                        | có                        | mặc định `10000`                                   |
+| `ariaLabel`  | có                        | có                        | `aria-label` của menu (mặc định `"Context menu"`)  |
+| Đổi mở/đóng  | `@update:open`            | `onOpenChange(open)`      | dùng cho `aria-expanded` trên nút kích hoạt        |
+| Ref API      | `open(event)` / `close()` | tương tự qua `ContextMenuRef` |                                                |
 
-`ContextMenuItem`: `active`, `disabled`; sets `aria-current` / `aria-disabled`.
+`ContextMenuItem`: `active`, `disabled`; tự đặt `aria-current` / `aria-disabled`.
 
-## Usage pattern
+## Mẫu sử dụng
 
-1. Keep a ref to `ContextMenu`.
-2. Call `ref.open(mouseEvent)` from a button click or `contextmenu`.
-3. Put items in `<ul class="context-menu" role="presentation">` using `ContextMenuItem` (`role="menuitem"`).
-4. Optionally bind open state to the trigger’s `aria-expanded`.
+1. Giữ một ref tới `ContextMenu`.
+2. Gọi `ref.open(mouseEvent)` từ sự kiện click nút hoặc `contextmenu`.
+3. Đặt các mục bên trong `<ul class="context-menu" role="presentation">` sử dụng `ContextMenuItem` (`role="menuitem"`).
+4. Tùy chọn bind trạng thái mở vào `aria-expanded` của nút kích hoạt.
 
-### Cases
+### Các trường hợp
 
-| Case               | How                                                                                                                               |
+| Trường hợp         | Cách thực hiện                                                                                                                    |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| Right-click        | `@contextmenu` / `onContextMenu` → `open(e)` (+ `preventDefault`)                                                                 |
-| Button open        | same `open(e)` with the click event (positions near pointer)                                                                      |
-| Active row         | `active` on `ContextMenuItem`                                                                                                     |
-| Disabled row       | `disabled` — skipped by Arrow / typeahead navigation                                                                              |
-| Keyboard           | Esc closes (+ restores focus); Tab trapped in menu; Arrow Up/Down/Left/Right, Home/End; Enter/Space activates; typeahead by label |
-| Close after select | call `ref.close()` in the item click handler                                                                                      |
+| Chuột phải         | `@contextmenu` / `onContextMenu` → `open(e)` (+ `preventDefault`)                                                                 |
+| Mở bằng nút        | tương tự `open(e)` với sự kiện click (định vị gần con trỏ)                                                                        |
+| Dòng đang chọn     | `active` trên `ContextMenuItem`                                                                                                   |
+| Dòng bị vô hiệu    | `disabled` — được bỏ qua khi điều hướng bằng phím mũi tên / typeahead                                                             |
+| Bàn phím           | Esc để đóng (+ khôi phục focus); Tab giữ trong menu; Mũi tên Lên/Xuống/Trái/Phải, Home/End; Enter/Space kích hoạt; typeahead theo nhãn |
+| Đóng sau khi chọn  | gọi `ref.close()` trong hàm xử lý click của mục                                                                                   |
 
 ## Demo
 
-Vue / React demo-draggable: **Menu** nav (`#/menu`) — canvas right-click, button open, active/disabled items, last-action log.
+Vue / React demo-draggable: mục điều hướng **Menu** (`#/menu`) — chuột phải trên canvas, mở bằng nút, mục active/disabled, nhật ký thao tác gần nhất.
 
-## Vue sketch
+## Phác thảo Vue
 
 ```vue
 <ContextMenu ref="menuRef" aria-label="Actions" @update:open="menuOpen = $event">
@@ -56,7 +56,7 @@ Vue / React demo-draggable: **Menu** nav (`#/menu`) — canvas right-click, butt
 </ContextMenu>
 ```
 
-## React sketch
+## Phác thảo React
 
 ```tsx
 <ContextMenu

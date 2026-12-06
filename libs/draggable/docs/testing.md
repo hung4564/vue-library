@@ -1,10 +1,10 @@
-# Testing
+# Kiểm thử (Testing)
 
-How `@hungpvq/draggable` / Vue / React adapters are locked in CI.
+Cách `@hungpvq/draggable` / Vue / React adapters được khóa kiểm soát trong CI.
 
-## Commands
+## Các câu lệnh
 
-From the monorepo root:
+Từ thư mục gốc của monorepo:
 
 ```bash
 npm run draggable:test          # all packages tagged `draggable` (excl. demos)
@@ -13,28 +13,28 @@ npx nx test @hungpvq/vue-draggable
 npx nx test @hungpvq/react-draggable
 ```
 
-Release preflight also uses `npm run draggable:build` (lint + build).
+Bước kiểm tra trước khi phát hành cũng dùng `npm run draggable:build` (lint + build).
 
-## What each layer covers
+## Phạm vi của từng tầng
 
-| Layer           | Location                                 | Focus                                                                                           |
-| --------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Core unit       | `libs/draggable/core/src/**/*.spec.ts`   | Store (`drag:core`), debug inspect/origin, factories, bounds, focus/a11y helpers, menu keyboard |
-| Public API lock | `*/src/public-api.spec.ts`               | Root runtime exports = Stable ∪ Experimental allowlists                                         |
-| Vue adapter     | `libs/draggable/vue/src/**/*.spec.ts`    | Container init, chrome parts (`Drag*`), hooks, ContextMenu. `vitest.setup.ts` runs Vue `configureDragStore` |
-| React adapter   | `libs/draggable/react/src/**/*.spec.tsx` | Same contracts as Vue (+ context / reactive store)                                              |
+| Tầng            | Vị trí                                   | Trọng tâm                                                                                                         |
+| --------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Core unit       | `libs/draggable/core/src/**/*.spec.ts`   | Store (`drag:core`), debug inspect/origin, factories, bounds, focus/a11y helpers, menu keyboard                   |
+| Public API lock | `*/src/public-api.spec.ts`               | Root runtime exports = tập hợp Stable ∪ Experimental allowlists                                                   |
+| Vue adapter     | `libs/draggable/vue/src/**/*.spec.ts`    | Khởi tạo container, các phần chrome (`Drag*`), hooks, ContextMenu. `vitest.setup.ts` chạy `configureDragStore` của Vue |
+| React adapter   | `libs/draggable/react/src/**/*.spec.tsx` | Cùng contract như Vue (+ context / reactive store)                                                                |
 
-There is **no** Playwright e2e project for demo-draggable yet. Prefer unit + `public-api` locks; smoke demos with `npm run draggable:dev-vue` / `draggable:dev-react` before a release.
+Hiện **chưa** có dự án Playwright e2e cho demo-draggable. Ưu tiên unit test + khóa `public-api`; kiểm tra nhanh bản demo với `npm run draggable:dev-vue` / `draggable:dev-react` trước khi phát hành.
 
-## When you must update tests
+## Khi nào bạn phải cập nhật test
 
-1. **New/removed root runtime export** → update that package’s `public-api.spec.ts` + [stable-api.md](./stable-api.md).
-2. **Store / item protocol** → extend `store/index.spec.ts` (notify paths, exclusivity, `useDragLayout`).
-3. **Focus / Escape / menu keyboard** → extend `utils/focus.spec.ts` / `utils/menu.spec.ts` and note [a11y.md](./a11y.md).
-4. **Internal chrome rename** → adapter `components.spec` should keep covering `DragButton` / `DragHeader` / `DragCard` / `DragSidebarToggle` (not public exports).
+1. **Thêm/xóa root runtime export** → cập nhật `public-api.spec.ts` của package đó + [stable-api.md](./stable-api.md).
+2. **Giao thức Store / item** → mở rộng `store/index.spec.ts` (notify paths, tính độc quyền, `useDragLayout`).
+3. **Focus / Escape / bàn phím menu** → mở rộng `utils/focus.spec.ts` / `utils/menu.spec.ts` và ghi chú vào [a11y.md](./a11y.md).
+4. **Đổi tên chrome nội bộ** → `components.spec` của adapter vẫn phải bao phủ `DragButton` / `DragHeader` / `DragCard` / `DragSidebarToggle` (không phải public export).
 
-## SemVer note
+## Ghi chú SemVer
 
-Docs-only and test-only changes are **patch** on the current published line (`<!-- docs-ver:draggable.line -->1.x.x<!-- /docs-ver:draggable.line -->`). Changing documented a11y/store behavior needs a SemVer decision — see [README checklist](../README.md#checklist-semver--breaking-change).
+Các thay đổi chỉ liên quan đến tài liệu và test là **patch** trên dòng đã phát hành hiện tại (`<!-- docs-ver:draggable.line -->1.x.x<!-- /docs-ver:draggable.line -->`). Việc thay đổi hành vi a11y/store đã tài liệu hóa cần một quyết định SemVer — xem [danh sách kiểm tra README](../README.md#checklist-semver--breaking-change).
 
-Next minor prep: [releases/v1.2.md](./releases/v1.2.md). Release flow: `npm run draggable:release` (`scripts/release-group.js`).
+Chuẩn bị bản minor tiếp theo: [releases/v1.2.md](./releases/v1.2.md). Quy trình phát hành: `npm run draggable:release` (`scripts/release-group.js`).

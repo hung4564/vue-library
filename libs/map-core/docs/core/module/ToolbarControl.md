@@ -1,43 +1,43 @@
 # ToolbarControl
 
-## Usecase
+## Mục đích sử dụng
 
-- Host control buttons that opt into `controlLayout="toolbar"`.
-- On mobile (`≤640px`), drive `Map` `buttonInMobile` modes `toolbar` and `menu` (fan-out + overflow).
+- Chứa các nút control chọn dùng `controlLayout="toolbar"`.
+- Trên di động (`≤640px`), điều khiển các chế độ `buttonInMobile` của `Map` là `toolbar` và `menu` (xòe theo góc + xử lý tràn).
 
-Mount **one** `<ToolbarControl />` in the map slot whenever you use `buttonInMobile="toolbar"` or `"menu"`, or when any control sets `controlLayout="toolbar"`.
+Hãy mount **một** `<ToolbarControl />` trong slot của bản đồ bất cứ khi nào bạn dùng `buttonInMobile="toolbar"` hoặc `"menu"`, hoặc khi có bất kỳ control nào đặt `controlLayout="toolbar"`.
 
 ## Props
 
 <!--@include: ./props.md-->
 
-and
+và
 
-| Prop         | Description                                  | Type     | Required | Default |
-| ------------ | -------------------------------------------- | -------- | -------- | ------- |
-| `maxVisible` | Override auto overflow band count (advanced) | `number` | `false`  | auto    |
+| Prop         | Mô tả                                           | Kiểu     | Bắt buộc | Mặc định |
+| ------------ | ----------------------------------------------- | -------- | -------- | -------- |
+| `maxVisible` | Ghi đè số lượng dải hiển thị tự động (nâng cao) | `number` | `false`  | tự động  |
 
-`ToolbarControl` itself uses `controlLayout="button"` so it is never hidden by mobile promotion.
+Bản thân `ToolbarControl` sử dụng `controlLayout="button"` nên nó không bao giờ bị ẩn bởi cơ chế nâng cấp trên thiết bị di động.
 
-## Mobile `buttonInMobile`
+## Chế độ di động `buttonInMobile`
 
-Set on `<Map>` (see [props](./props.md)):
+Thiết lập trên `<Map>` (xem [props](./props.md)):
 
-| Value     | Behavior                                                                               |
-| --------- | -------------------------------------------------------------------------------------- |
-| `button`  | Corner `#btn` unchanged (default)                                                      |
-| `toolbar` | Promote eligible controls into one horizontal toolbar host                             |
-| `menu`    | Hide per-control corner `#btn`; fan out clusters by `position` into four corner stacks |
+| Giá trị   | Hành vi                                                                               |
+| --------- | ------------------------------------------------------------------------------------- |
+| `button`  | Giữ nguyên `#btn` ở góc (mặc định)                                                    |
+| `toolbar` | Chuyển các control đủ điều kiện vào một host thanh công cụ ngang duy nhất             |
+| `menu`    | Ẩn `#btn` ở góc của từng control; xòe các cụm theo `position` vào bốn ngăn xếp ở góc |
 
-### Menu mode details
+### Chi tiết chế độ Menu
 
-- Keep each control’s cluster intact (`row` / `column`); overflow **outside-in** per corner.
-- Vertical edge budget shares unused half-space with the opposite stack; reserve same-edge `controlLayout="button"` chrome (e.g. MouseCoordinates).
-- Corner More reuses `.map-toolbar-overflow` (pinned inward of the button column).
+- Giữ nguyên cụm của từng control (`row` / `column`); xử lý tràn **từ ngoài vào trong** theo từng góc.
+- Ngân sách chiều dọc theo cạnh chia sẻ phần không gian một nửa chưa sử dụng với ngăn xếp đối diện; chừa chỗ cho khung `controlLayout="button"` trên cùng cạnh (ví dụ MouseCoordinates).
+- Nút More ở góc tái sử dụng `.map-toolbar-overflow` (neo vào phía trong của cột nút).
 
-Demo: `/#/mobile-menu` (`button` / `toolbar` / `menu`); toolbar opt-in: `/#/toolbar`.
+Demo: `/#/mobile-menu` (`button` / `toolbar` / `menu`); bật toolbar thủ công: `/#/toolbar`.
 
-## Usage
+## Cách sử dụng
 
 ### Vue
 

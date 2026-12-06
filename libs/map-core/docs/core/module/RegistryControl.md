@@ -1,28 +1,28 @@
 # RegistryControl
 
-Inspector for controls registered on the map through `UniversalRegistry`. Lists ids, panel kind, open state, and props; search; detail tabs for **Props** (JSON + run action), **Layout** (button chrome), and **Panel** (open/close + offsets).
+Trình kiểm tra các control đã đăng ký trên bản đồ thông qua `UniversalRegistry`. Liệt kê các id, loại panel, trạng thái mở và props; hỗ trợ tìm kiếm; các tab chi tiết cho **Props** (JSON + chạy action), **Layout** (khung nút) và **Panel** (mở/đóng + tọa độ offset).
 
-## Usecase
+## Mục đích sử dụng
 
-- Debug which ModuleContainer controls are mounted.
-- Filter the list by id, title, panel kind, or action type.
-- Drive `openControl` / `closeControl` / `setControlPosition` / `setControlLayout` / `runControlAction` from the UI.
+- Debug xem những control dùng ModuleContainer nào đang được mount.
+- Lọc danh sách theo id, tiêu đề, loại panel hoặc loại action.
+- Điều khiển `openControl` / `closeControl` / `setControlPosition` / `setControlLayout` / `runControlAction` trực tiếp từ giao diện.
 
 ## Props
 
 <!--@include: ./props.md-->
 
-and
+và
 
-| Prop   | Description              | Type      | Required | Default Value |
-| ------ | ------------------------ | --------- | -------- | ------------- |
-| `show` | Open the panel initially | `boolean` | `false`  | `false`       |
+| Prop   | Mô tả                    | Kiểu      | Bắt buộc | Giá trị mặc định |
+| ------ | ------------------------ | --------- | -------- | ---------------- |
+| `show` | Mở sẵn panel lúc ban đầu | `boolean` | `false`  | `false`          |
 
-## Events
+## Sự kiện
 
-None.
+Không có.
 
-## Usage
+## Cách sử dụng
 
 ### Vue
 
@@ -50,4 +50,4 @@ import '@hungpvq/react-map-core/style.css';
 </Map>;
 ```
 
-API details: [UniversalRegistry controls](../registry-controls.md).
+Chi tiết API: [UniversalRegistry controls](../registry-controls.md).

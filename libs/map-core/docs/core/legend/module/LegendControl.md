@@ -1,9 +1,9 @@
 # MapLegend Control
 
-## Usecase
+## Trường hợp sử dụng
 
-- Display dynamic legend based on visible layers and symbology.
-- Provide contextual guidance for map colors, lines, and symbols.
+- Hiển thị chú giải động dựa trên các layer đang bật và hệ thống ký hiệu (symbology).
+- Cung cấp hướng dẫn theo ngữ cảnh cho màu sắc, đường nét và ký hiệu trên bản đồ.
 
 ## Props
 
@@ -11,11 +11,11 @@
 
 ## Slots
 
-| Name      | Description                |
-| --------- | -------------------------- |
-| `default` | Custom legend content slot |
+| Tên       | Mô tả                              |
+| --------- | ---------------------------------- |
+| `default` | Slot nội dung chú giải tùy chỉnh   |
 
-## Usage
+## Cách sử dụng
 
 ### Vue
 

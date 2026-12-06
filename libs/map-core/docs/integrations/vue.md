@@ -69,7 +69,7 @@ const { zoom, center, bearing } = useMapState('my-map-id');
 ```vue
 <template>
   <div class="map-container">
-    <Map :map-id="mapId" :options="initialOptions" @load="onMapReady">
+    <Map :map-id="mapId" :init-options="initialOptions" @mapLoaded="onMapReady">
       <!-- 1. Thanh công cụ góc trên phải -->
       <ZoomControl position="top-right" />
       <HomeControl position="top-right" />

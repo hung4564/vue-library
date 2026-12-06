@@ -1,17 +1,17 @@
-# Error handling
+# Xử lý lỗi
 
-Centralized errors live in **`@hungpvq/map-core`**. Vue / React adapters do **not** re-export `errorHandler` (and do not ship a separate `handleError` helper).
+Cơ chế xử lý lỗi tập trung nằm trong **`@hungpvq/map-core`**. Các adapter Vue / React **không** re-export `errorHandler` (và không cung cấp hàm `handleError` riêng).
 
-## Default behavior
+## Hành vi mặc định
 
-The singleton `errorHandler` already logs through `@hungpvq/shared-log` (`map:core` → `ErrorHandler`):
+Singleton `errorHandler` đã ghi log sẵn thông qua `@hungpvq/shared-log` (`map:core` → `ErrorHandler`):
 
-- **Development** — `logError` (structured error log)
-- **Production** — `logToService` (default warn that no external service is wired)
+- **Development** — `logError` (ghi log lỗi có cấu trúc)
+- **Production** — `logToService` (mặc định cảnh báo rằng chưa có dịch vụ bên ngoài nào được nối)
 
-`isDevelopment` is detected from Vite `import.meta.env` / `NODE_ENV`.
+`isDevelopment` được phát hiện từ Vite `import.meta.env` / `NODE_ENV`.
 
-## Usage
+## Cách sử dụng
 
 ```ts
 import { errorHandler, MapError, MapInitializationError } from '@hungpvq/map-core';
@@ -19,30 +19,30 @@ import { errorHandler, MapError, MapInitializationError } from '@hungpvq/map-cor
 errorHandler.handle(new Error('Something went wrong'), { mapId: 'map-1' });
 
 const off = errorHandler.onError((error: MapError) => {
-  // Devtools Errors tab, toasts, etc.
+  // Tab Errors của Devtools, toasts, v.v.
 });
 ```
 
-Map shell (`useMapInstance`) already calls `errorHandler.handle` on init / map failures.
+Map shell (`useMapInstance`) đã tự động gọi `errorHandler.handle` khi khởi tạo hoặc bản đồ gặp sự cố.
 
-## Optional app configuration
+## Cấu hình ứng dụng tùy chọn
 
-Override logging (e.g. Sentry) without replacing the singleton:
+Ghi đè việc ghi log (ví dụ gửi lên Sentry) mà không cần thay thế singleton:
 
 ```ts
 import { errorHandler } from '@hungpvq/map-core';
 
 errorHandler.configure({
   logToService: (error) => {
-    // Send to your tracking service
+    // Gửi tới dịch vụ theo dõi lỗi của bạn
   },
 });
 ```
 
-Or create a custom `MapErrorHandler` instance if you need an isolated handler (advanced).
+Hoặc tạo một instance `MapErrorHandler` tùy chỉnh nếu bạn cần một trình xử lý tách biệt (nâng cao).
 
 ## Devtools
 
-[`vue-map-devtools` / `react-map-devtools`](./devtools.md) subscribe to the same `errorHandler` for the Errors tab.
+[`vue-map-devtools` / `react-map-devtools`](./devtools.md) đăng ký lắng nghe cùng `errorHandler` này cho tab Errors.
 
-See also [Stable API](./stable-api.md) · [Map store](./map-store.md) · package README ErrorHandler section.
+Xem thêm [Stable API](./stable-api.md) · [Map store](./map-store.md) · mục ErrorHandler trong README của gói.

@@ -1,8 +1,8 @@
 # CSS tokens
 
-Theme the shared chrome without forking CSS. Prefer `--draggable-*`; map apps can keep setting `--map-*` (used as fallback).
+Tùy biến giao diện dùng chung mà không cần fork CSS. Nên ưu tiên `--draggable-*`; các ứng dụng bản đồ vẫn có thể tiếp tục đặt `--map-*` (được dùng làm giá trị dự phòng).
 
-| Token                            | Fallback                   | Default                 |
+| Token                            | Dự phòng (Fallback)        | Mặc định                |
 | -------------------------------- | -------------------------- | ----------------------- |
 | `--draggable-card-bg`            | `--map-card-bg`            | `rgba(32, 43, 54, 0.9)` |
 | `--draggable-card-highlight-bg`  | `--map-card-highlight-bg`  | `rgba(26, 115, 232)`    |
@@ -21,7 +21,7 @@ Theme the shared chrome without forking CSS. Prefer `--draggable-*`; map apps ca
 
 ## Variant: `plain`
 
-Set `variant="plain"` on `DraggableContainer` to add class `draggable-variant-plain` on the root. Cards become transparent/inherit (no GIS chrome borders/shadows).
+Đặt `variant="plain"` trên `DraggableContainer` để thêm class `draggable-variant-plain` vào phần tử gốc. Các card sẽ trở nên trong suốt/kế thừa (không có viền/bóng đổ kiểu GIS chrome).
 
 ```vue
 <DraggableContainer variant="plain" />
@@ -31,7 +31,7 @@ Set `variant="plain"` on `DraggableContainer` to add class `draggable-variant-pl
 <DraggableContainer variant="plain" />
 ```
 
-## Example tokens
+## Ví dụ về tokens
 
 ```css
 :root {

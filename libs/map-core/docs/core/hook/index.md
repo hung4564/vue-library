@@ -1,10 +1,10 @@
 # Core Hooks
 
-The core hooks provide essential functionality for interacting with maps and managing component state.
+Các core hook cung cấp những chức năng thiết yếu để tương tác với bản đồ và quản lý state của component.
 
 ## useMap
 
-The `useMap` hook provides access to the map instance and container properties for a specific map ID.
+Hook `useMap` cung cấp quyền truy cập vào instance bản đồ và các thuộc tính container cho một `mapId` cụ thể.
 
 ### Vue
 
@@ -44,18 +44,18 @@ function FlyToButton() {
 }
 ```
 
-### useMap Return Values
+### Giá trị trả về của useMap
 
-| Property               | Type                                           | Description                                       |
-| ---------------------- | ---------------------------------------------- | ------------------------------------------------- |
-| `callMap()`            | `(callback: (map: MapSimple) => void) => void` | Function that executes callback with map instance |
-| `mapId`                | `string` (React) / `Ref<string>` (Vue)         | Map ID                                            |
-| `dragId`               | `string` (React) / `Ref<string>` (Vue)         | Draggable container host ID                       |
-| `moduleContainerProps` | `object`                                       | Props for ModuleContainer positioning             |
+| Thuộc tính             | Kiểu dữ liệu                                   | Mô tả                                       |
+| ---------------------- | ---------------------------------------------- | ------------------------------------------- |
+| `callMap()`            | `(callback: (map: MapSimple) => void) => void` | Hàm thực thi callback với instance bản đồ   |
+| `mapId`                | `string` (React) / `Ref<string>` (Vue)         | ID bản đồ                                   |
+| `dragId`               | `string` (React) / `Ref<string>` (Vue)         | ID host của container có thể kéo thả        |
+| `moduleContainerProps` | `object`                                       | Các props dùng để định vị ModuleContainer   |
 
 ## useShow
 
-The `useShow` hook provides visibility state management for map controls.
+Hook `useShow` cung cấp khả năng quản lý trạng thái hiển thị cho các control trên bản đồ.
 
 ### Vue
 
@@ -97,16 +97,16 @@ function Panel() {
 }
 ```
 
-### useShow Return Values
+### Giá trị trả về của useShow
 
-| Framework | Return                           | Description                                                                  |
-| --------- | -------------------------------- | ---------------------------------------------------------------------------- |
-| Vue       | `{ isShow, toggle, show, hide }` | Reactive visibility helpers                                                  |
-| React     | `[show, toggleShow]`             | `useState`-style tuple; `toggleShow()` flips, `toggleShow(true\|false)` sets |
+| Framework | Giá trị trả về                   | Mô tả                                                                                    |
+| --------- | -------------------------------- | ---------------------------------------------------------------------------------------- |
+| Vue       | `{ isShow, toggle, show, hide }` | Các hàm hỗ trợ trạng thái hiển thị reactive                                              |
+| React     | `[show, toggleShow]`             | Tuple kiểu `useState`; `toggleShow()` đảo trạng thái, `toggleShow(true\|false)` đặt giá trị |
 
-## Hook Usage Examples
+## Ví dụ sử dụng Hook
 
-### Advanced Map Control with Hooks
+### Điều khiển bản đồ nâng cao với Hooks
 
 #### Vue
 
@@ -122,7 +122,7 @@ const { isShow, toggle } = useShow();
 watch(mapIdRef, (id) => {
   if (id) {
     callMap((map: MapSimple) => {
-      // Add custom layers, sources, etc.
+      // Thêm các layer, source tùy chỉnh, v.v.
     });
   }
 });
@@ -166,7 +166,7 @@ function AdvancedControls() {
   useEffect(() => {
     if (!mapId) return;
     callMap(() => {
-      // Map ready
+      // Bản đồ đã sẵn sàng
     });
   }, [mapId, callMap]);
 
@@ -194,7 +194,7 @@ function AdvancedControls() {
 }
 ```
 
-### Hook with Multiple Maps
+### Sử dụng Hook với nhiều bản đồ
 
 #### Vue
 
@@ -251,10 +251,10 @@ function SyncMapsButton() {
 }
 ```
 
-## Best Practices
+## Thực hành tốt nhất (Best Practices)
 
-1. **Always check map existence** before calling map methods
-2. **Pass a stable `mapId`** (string prop / context)
-3. **Combine hooks** for complex functionality rather than creating monolithic hooks
-4. **Clean up listeners** when components unmount
-5. **Use derived state** (`useMemo` / `computed`) for values computed from hook state
+1. **Luôn kiểm tra sự tồn tại của bản đồ** trước khi gọi các phương thức của bản đồ
+2. **Truyền `mapId` ổn định** (string prop / context)
+3. **Kết hợp các hook** cho những chức năng phức tạp thay vì tạo một hook nguyên khối
+4. **Dọn dẹp các listener** khi component unmount
+5. **Sử dụng state dẫn xuất (derived state)** (`useMemo` / `computed`) cho các giá trị được tính toán từ state của hook

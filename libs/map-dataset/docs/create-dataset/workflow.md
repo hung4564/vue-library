@@ -1,8 +1,8 @@
 # Workflow
 
-Pipeline chain execution and validation for dataset CRUD operations via **`@hungpvq/map-dataset`**.
+Chuỗi thực thi pipeline và kiểm tra hợp lệ (validation) cho các thao tác CRUD của dataset thông qua **`@hungpvq/map-dataset`**.
 
-Dataset parts hold workflow configurations and chain definitions. Execution is triggered during DataManagement lifecycle actions (`create`, `update`, `delete`, or custom actions), supporting step-by-step validation, interactive prompt modals, confirmation dialogs, map-draw geometry enrichment, and abort semantics.
+Các dataset part nắm giữ cấu hình workflow và định nghĩa chain. Quá trình thực thi được kích hoạt trong vòng đời hành động của DataManagement (`create`, `update`, `delete`, hoặc hành động tùy chỉnh), hỗ trợ validate từng bước, hộp thoại nhập liệu tương tác, hộp thoại xác nhận, bổ sung dữ liệu từ map-draw và cơ chế hủy bỏ (abort).
 
 **Import:**
 ```ts
@@ -25,9 +25,9 @@ import {
 
 ---
 
-## Attach a Part
+## Gắn một Workflow Part
 
-To attach a workflow part to a dataset tree:
+Để gắn một workflow part vào cây dataset:
 
 ```ts
 import { createRootDataset } from '@hungpvq/map-dataset';
@@ -37,7 +37,7 @@ import {
   DataWorkflow,
 } from '@hungpvq/map-dataset/workflow';
 
-// 1. Build scenario chains
+// 1. Xây dựng các chuỗi kịch bản
 const createChain = createWorkflowChain<PlaceRecord>()
   .enrich((record) => ({
     ...record,
@@ -51,9 +51,9 @@ const createChain = createWorkflowChain<PlaceRecord>()
     return true;
   })
   .prompt(async (ctx) => {
-    // Open UI modal dialog (Vue / React)
+    // Mở hộp thoại modal UI (Vue / React)
     const confirmedRecord = await openPromptDialog(ctx);
-    return confirmedRecord; // null or false aborts the chain
+    return confirmedRecord; // null hoặc false sẽ hủy chuỗi
   });
 
 const deleteChain = createWorkflowChain<PlaceRecord>()
@@ -61,7 +61,7 @@ const deleteChain = createWorkflowChain<PlaceRecord>()
     return window.confirm(`Bạn có chắc muốn xóa "${ctx.record.name}"?`);
   });
 
-// 2. Wrap into DataWorkflow
+// 2. Bọc vào DataWorkflow
 const workflow = new DataWorkflow<PlaceRecord>({
   scenarios: [
     { matcher: 'create', chain: createChain },
@@ -69,38 +69,38 @@ const workflow = new DataWorkflow<PlaceRecord>({
   ],
 });
 
-// 3. Attach workflow part to dataset
+// 3. Gắn workflow part vào dataset
 const dataset = createRootDataset('Places Dataset');
 dataset.add(createDatasetPartWorkflow('places-workflow', workflow));
 ```
 
-### Pre-built Factory Helpers
+### Các Factory Helper dựng sẵn
 
-| Factory                                          | Role                                                                            |
-| ------------------------------------------------ | ------------------------------------------------------------------------------- |
-| `createDatasetPartWorkflow(name, workflow)`       | Generic factory wrapping any `DataWorkflow` instance into a dataset leaf part.  |
-| `createSimpleWorkflowPart(name, { validate })`   | Convenient helper with validator functions, no modal prompts.                   |
-| `createPromptModalWorkflowPart(name, options)`   | Pre-configured workflow with `onPrompt` dialog callback and optional validators.|
-| `createPassThroughWorkflowPart(name?)`           | Pass-through pipeline that executes CRUD actions immediately without gating.    |
+| Factory                                          | Vai trò                                                                            |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| `createDatasetPartWorkflow(name, workflow)`      | Factory tổng quát bọc bất kỳ instance `DataWorkflow` nào thành leaf part.          |
+| `createSimpleWorkflowPart(name, { validate })`   | Helper tiện lợi chỉ dùng hàm kiểm tra hợp lệ, không bật modal prompt.              |
+| `createPromptModalWorkflowPart(name, options)`   | Workflow dựng sẵn với callback hộp thoại `onPrompt` và các validator tùy chọn.     |
+| `createPassThroughWorkflowPart(name?)`           | Pipeline cho qua thẳng, thực thi CRUD ngay lập tức không chặn.                     |
 
 ---
 
-## Workflow Architecture
+## Kiến trúc Workflow
 
 ```mermaid
 flowchart TD
-    Trigger["Action Trigger (UI / Map-Draw / API)"] --> Context["Create WorkflowContext<br/>{ action, record, source, isNew, mapId }"]
+    Trigger["Kích hoạt hành động (UI / Map-Draw / API)"] --> Context["Tạo WorkflowContext<br/>{ action, record, source, isNew, mapId }"]
     Context --> Matcher{"Scenario Matcher"}
     
     Matcher -->|"match: 'create' & source: 'draw'"| DrawChain["Draw WorkflowChain"]
     Matcher -->|"match: 'create' & source: 'modal'"| ModalChain["Form WorkflowChain"]
     Matcher -->|"match: 'delete'"| DeleteChain["Confirm WorkflowChain"]
-    Matcher -->|"no match"| DefaultChain["Default / Fallback Chain"]
+    Matcher -->|"không khớp"| DefaultChain["Chuỗi mặc định / Fallback"]
 
-    subgraph Pipeline ["WorkflowChain Execution"]
-        Step1["Step 1: Enrich (Defaults, Timestamps)"] --> Step2["Step 2: Validate (Rules / Schemas)"]
-        Step2 --> Step3["Step 3: Prompt / Confirm (UI Dialog)"]
-        Step3 --> Step4["Step 4: Side Effects / Audit"]
+    subgraph Pipeline ["Thực thi WorkflowChain"]
+        Step1["Bước 1: Enrich (Mặc định, Timestamps)"] --> Step2["Bước 2: Validate (Quy tắc / Schema)"]
+        Step2 --> Step3["Bước 3: Prompt / Confirm (Hộp thoại UI)"]
+        Step3 --> Step4["Bước 4: Side Effects / Audit"]
     end
 
     DrawChain --> Pipeline
@@ -108,64 +108,64 @@ flowchart TD
     DeleteChain --> Pipeline
     DefaultChain --> Pipeline
 
-    Pipeline -->|"Abort (null / false / throw)"| Aborted["Chain Aborted (No Mutation)"]
-    Pipeline -->|"Success (final record)"| StoreCommit["Persist to StorageAdapter & Update Map"]
+    Pipeline -->|"Hủy (null / false / throw)"| Aborted["Chuỗi bị hủy (Không thay đổi dữ liệu)"]
+    Pipeline -->|"Thành công (bản ghi cuối)"| StoreCommit["Lưu vào StorageAdapter & Cập nhật bản đồ"]
 ```
 
 ---
 
-## WorkflowChain API
+## API của `WorkflowChain`
 
-`WorkflowChain<T>` executes an ordered pipeline of steps. Each step receives `(record, context)` and can transform the record, validate data, prompt users, or abort the entire process.
+`WorkflowChain<T>` thực thi tuần tự một pipeline gồm các bước. Mỗi bước nhận `(record, context)` và có thể biến đổi bản ghi, validate dữ liệu, hỏi người dùng, hoặc hủy toàn bộ tiến trình.
 
 ```ts
 const chain = new WorkflowChain<MyRecord>();
 ```
 
-### Methods
+### Các phương thức
 
-| Method                                      | Description                                                                                                   |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `pipe(step: WorkflowStep<T>)`               | Appends an arbitrary asynchronous or synchronous step function.                                               |
-| `validate(validator: WorkflowValidator<T>)`| Validates data. Return `true` if valid, or a `string`/`string[]` error message to abort with `Error`.        |
-| `prompt(prompter)`                          | Prompts user with interactive UI. Return modified record to proceed, or return `null`/`false` to abort.       |
-| `confirm(confirmer)`                        | Simple confirmation check. Return `true` to proceed, or `false`/`null` to abort.                              |
-| `enrich(enricher)`                          | Enriches/transforms fields (e.g. inject UUIDs, coordinates, default status, updated timestamps).              |
-| `sideEffect(fn)`                            | Runs asynchronous side-effects (logging, analytics, mitt event triggers) without modifying the record.       |
-| `fallback(handler)`                         | Adds an error recovery fallback step if previous steps throw an exception.                                    |
-| `execute(initialRecord, context)`           | Executes the entire pipeline sequentially. Returns `Promise<Partial<T> \| null>`.                             |
+| Phương thức                                 | Mô tả                                                                                                           |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `pipe(step: WorkflowStep<T>)`               | Thêm một hàm bước bất đồng bộ hoặc đồng bộ bất kỳ.                                                              |
+| `validate(validator: WorkflowValidator<T>)` | Kiểm tra hợp lệ. Trả về `true` nếu hợp lệ, hoặc `string`/`string[]` thông báo lỗi để hủy kèm `Error`.           |
+| `prompt(prompter)`                          | Mở UI tương tác hỏi người dùng. Trả về bản ghi đã sửa để tiếp tục, hoặc `null`/`false` để hủy.                 |
+| `confirm(confirmer)`                        | Kiểm tra xác nhận đơn giản. Trả về `true` để tiếp tục, hoặc `false`/`null` để hủy.                             |
+| `enrich(enricher)`                          | Làm giàu/biến đổi trường (vd: chèn UUID, tọa độ, trạng thái mặc định, timestamp cập nhật).                     |
+| `sideEffect(fn)`                            | Chạy tác vụ phụ bất đồng bộ (log, analytics, phát sự kiện mitt) mà không sửa bản ghi.                           |
+| `fallback(handler)`                         | Thêm bước phục hồi lỗi nếu các bước trước đó ném ngoại lệ.                                                     |
+| `execute(initialRecord, context)`           | Thực thi tuần tự toàn bộ pipeline. Trả về `Promise<Partial<T> \| null>`.                                        |
 
-### Step Return Semantics
+### Ý nghĩa giá trị trả về của mỗi bước
 
-- **`Partial<T>`**: Merges the returned properties into the working record and proceeds to the next step.
-- **`void` / `undefined` / `true`**: Proceeds to the next step with the record unchanged.
-- **`null` / `false`**: Immediately aborts the chain (clean user cancellation, no error thrown).
-- **Throws `Error`**: Aborts execution and raises an error to be handled by the caller or UI error notifications.
+- **`Partial<T>`**: Gộp các thuộc tính trả về vào bản ghi đang xử lý và đi tiếp bước kế.
+- **`void` / `undefined` / `true`**: Đi tiếp bước kế với bản ghi giữ nguyên.
+- **`null` / `false`**: Hủy chuỗi ngay lập tức (người dùng chủ động hủy, không ném lỗi).
+- **Ném `Error`**: Dừng thực thi và chuyển lỗi ra cho caller hoặc thông báo lỗi UI xử lý.
 
 ---
 
-## Scenario Routing with DataWorkflow
+## Định tuyến kịch bản với `DataWorkflow`
 
-A single dataset often requires different workflow rules depending on the action and triggering source. For instance:
-- Creating a place from **Map Drawing** already has coordinates; it only needs name and category input.
-- Creating a place from a **Toolbar Modal** needs manual coordinate entry.
-- **Deleting** needs a confirmation dialog.
-- **Updating** skips creation timestamps and validates existing IDs.
+Một dataset thường cần các quy tắc workflow khác nhau tùy vào hành động và nguồn kích hoạt. Ví dụ:
+- Tạo địa điểm từ **Vẽ trên bản đồ** đã có sẵn tọa độ; chỉ cần nhập tên và danh mục.
+- Tạo địa điểm từ **Modal trên Toolbar** cần nhập tọa độ thủ công.
+- **Xóa** cần hộp thoại xác nhận.
+- **Cập nhật** bỏ qua timestamp tạo mới và kiểm tra ID hiện có.
 
-### Scenario Matching Options
+### Các kiểu khớp kịch bản (`Scenario Matching`)
 
-`WorkflowScenarioMatcher<T>` supports 3 matching styles:
+`WorkflowScenarioMatcher<T>` hỗ trợ 3 kiểu khớp:
 
 ```ts
 const workflow = new DataWorkflow<PlaceRecord>({
   scenarios: [
-    // 1. Match by action keyword
+    // 1. Khớp theo tên action
     {
       matcher: 'delete',
       chain: deleteConfirmChain,
     },
 
-    // 2. Match by action + source object
+    // 2. Khớp theo object action + source
     {
       matcher: { action: 'create', source: 'draw' },
       chain: createFromDrawChain,
@@ -175,7 +175,7 @@ const workflow = new DataWorkflow<PlaceRecord>({
       chain: createFromModalChain,
     },
 
-    // 3. Match by custom predicate function
+    // 3. Khớp theo hàm predicate tùy chỉnh
     {
       matcher: (ctx) => ctx.action === 'update' && ctx.record.isVIP === true,
       chain: vipUpdateChain,
@@ -187,11 +187,11 @@ const workflow = new DataWorkflow<PlaceRecord>({
 
 ---
 
-## Interactive UI Prompt Dialog Integration
+## Tích hợp hộp thoại Prompt tương tác
 
-When a step calls `prompt()`, it usually opens a modal dialog in Vue or React.
+Khi một bước gọi `prompt()`, thông thường nó sẽ mở hộp thoại modal trong Vue hoặc React.
 
-### Context Properties (`WorkflowContext<T>`)
+### Các thuộc tính Context (`WorkflowContext<T>`)
 
 ```ts
 export type WorkflowContext<T> = {
@@ -200,12 +200,12 @@ export type WorkflowContext<T> = {
   isNew: boolean;
   mapId?: string;
   datasetName?: string;
-  source?: string; // 'draw' | 'modal' | 'batch' | etc.
+  source?: string; // 'draw' | 'modal' | 'batch' v.v.
   [key: string]: unknown;
 };
 ```
 
-### Vue 3 Dialog Example
+### Ví dụ hộp thoại Vue 3
 
 ```vue
 <!-- WorkflowPromptDialog.vue -->
@@ -223,7 +223,7 @@ const props = defineProps<{
 
 const emit = defineEmits(['update:modelValue', 'confirm', 'cancel']);
 
-// useMap resolves mapId and dragId automatically
+// useMap tự động phân giải mapId và dragId
 const { dragId } = useMap(props);
 const effectiveContainerId = computed(() => props.containerId || dragId.value);
 </script>
@@ -238,7 +238,7 @@ const effectiveContainerId = computed(() => props.containerId || dragId.value);
       <span>{{ context?.action === 'delete' ? 'Xác Nhận Xóa' : 'Nhập Thông Tin' }}</span>
     </template>
     <template #default>
-      <!-- Form inputs -->
+      <!-- Các ô nhập form -->
     </template>
   </DraggableItemModal>
 </template>
@@ -246,9 +246,9 @@ const effectiveContainerId = computed(() => props.containerId || dragId.value);
 
 ---
 
-## Tree Auto-Discovery
+## Tự động tìm kiếm trên cây (Tree Auto-Discovery)
 
-When `DataManagementComponent` runs `create()`, `update()`, or `delete()`, it automatically looks up any sibling or descendant `DataWorkflowPart` in the dataset hierarchy:
+Khi `DataManagementComponent` chạy `create()`, `update()`, hoặc `delete()`, nó tự động tìm bất kỳ `DataWorkflowPart` anh em hoặc con cháu nào trong cây phân cấp dataset:
 
 ```ts
 import { findSiblingOrNearestLeaf } from '@hungpvq/map-dataset';
@@ -266,9 +266,9 @@ if (workflowPart) {
     mapId,
     source,
   });
-  if (result === null) return; // User cancelled
+  if (result === null) return; // Người dùng đã hủy
 }
 ```
 
 > [!TIP]
-> You can place `createDatasetPartWorkflow` at the root dataset or inside a specific child group. All leaf components under that subtree will automatically inherit and utilize the defined workflow chains.
+> Bạn có thể đặt `createDatasetPartWorkflow` ở dataset gốc hoặc bên trong một nhóm con cụ thể. Mọi leaf component bên dưới cây con đó sẽ tự động kế thừa và sử dụng các chuỗi workflow đã định nghĩa.

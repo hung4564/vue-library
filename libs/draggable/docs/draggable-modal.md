@@ -4,60 +4,60 @@ category: Component
 
 # DraggableItemModal
 
-## Overview
+## Tổng quan
 
-`DraggableItemModal` is a centered dialog with an optional mask overlay. The dialog can be dragged and resized inside the container and always stays on top of other draggable items (including drawer layout layers). When multiple modals are open, **later-opened modals stack above earlier ones**.
+`DraggableItemModal` là một hộp thoại căn giữa đi kèm lớp phủ nền (mask overlay) tùy chọn. Hộp thoại có thể kéo và thay đổi kích thước bên trong container và luôn nằm trên các draggable item khác (bao gồm cả các drawer layout layer). Khi nhiều modal cùng mở, **modal mở sau sẽ xếp chồng lên trên modal mở trước**.
 
 ## Props
 
-| Prop             | Description                                        | Type      | Required | Default Value |
-| ---------------- | -------------------------------------------------- | --------- | -------- | ------------- |
-| `id`             | Stable item id for store commands / remount.       | `string`  | false    | auto UUID     |
-| `title`          | Title displayed in the modal header.               | `string`  | false    | -             |
-| `show`           | Controls the visibility of the modal.              | `boolean` | false    | false         |
-| `width`          | Width of the modal.                                | `number`  | false    | 480           |
-| `height`         | Height of the modal.                               | `number`  | false    | 320           |
-| `top`            | Distance from the top of the container.            | `number`  | false    | -             |
-| `left`           | Distance from the left of the container.           | `number`  | false    | -             |
-| `bottom`         | Distance from the bottom of the container.         | `number`  | false    | -             |
-| `right`          | Distance from the right of the container.          | `number`  | false    | -             |
-| `center`         | Center the modal both horizontally and vertically. | `boolean` | false    | true          |
-| `centerX`        | Center the modal horizontally.                     | `boolean` | false    | true          |
-| `centerY`        | Center the modal vertically.                       | `boolean` | false    | true          |
-| `mask`           | Shows the dimmed overlay behind the modal.         | `boolean` | false    | true          |
-| `maskClosable`   | Closes the modal when the mask is clicked.         | `boolean` | false    | true          |
-| `draggable`      | Allows dragging the modal by the header handle.    | `boolean` | false    | true          |
-| `resizable`      | Allows resizing the modal.                         | `boolean` | false    | true          |
-| `disabledHeader` | Hides the header section.                          | `boolean` | false    | false         |
-| `disabledClose`  | Hides the close button.                            | `boolean` | false    | false         |
-| `highlightMs`    | How long highlight stays on (ms).                  | `number`  | false    | `5000`        |
-| `containerId`    | ID of the parent container (for teleporting).      | `string`  | false    | -             |
+| Prop             | Mô tả                                               | Kiểu      | Bắt buộc | Giá trị mặc định |
+| ---------------- | --------------------------------------------------- | --------- | -------- | ---------------- |
+| `id`             | `id` ổn định của item cho store commands / remount. | `string`  | false    | UUID tự động     |
+| `title`          | Tiêu đề hiển thị trên header của modal.             | `string`  | false    | -                |
+| `show`           | Điều khiển trạng thái hiển thị của modal.           | `boolean` | false    | false            |
+| `width`          | Chiều rộng của modal.                               | `number`  | false    | 480              |
+| `height`         | Chiều cao của modal.                                | `number`  | false    | 320              |
+| `top`            | Khoảng cách từ cạnh trên của container.             | `number`  | false    | -                |
+| `left`           | Khoảng cách từ cạnh trái của container.             | `number`  | false    | -                |
+| `bottom`         | Khoảng cách từ cạnh dưới của container.             | `number`  | false    | -                |
+| `right`          | Khoảng cách từ cạnh phải của container.             | `number`  | false    | -                |
+| `center`         | Căn giữa modal theo cả chiều ngang và chiều dọc.    | `boolean` | false    | true             |
+| `centerX`        | Căn giữa modal theo chiều ngang.                    | `boolean` | false    | true             |
+| `centerY`        | Căn giữa modal theo chiều dọc.                      | `boolean` | false    | true             |
+| `mask`           | Hiển thị lớp phủ tối màu phía sau modal.            | `boolean` | false    | true             |
+| `maskClosable`   | Đóng modal khi click vào lớp phủ nền.               | `boolean` | false    | true             |
+| `draggable`      | Cho phép kéo modal bằng thanh header.               | `boolean` | false    | true             |
+| `resizable`      | Cho phép thay đổi kích thước modal.                 | `boolean` | false    | true             |
+| `disabledHeader` | Ẩn phần header.                                     | `boolean` | false    | false            |
+| `disabledClose`  | Ẩn nút đóng.                                        | `boolean` | false    | false            |
+| `highlightMs`    | Thời gian duy trì hiệu ứng highlight (ms).          | `number`  | false    | `5000`           |
+| `containerId`    | ID của container cha (dùng khi teleport).           | `string`  | false    | -                |
 
-## Events
+## Sự kiện (Events)
 
-| Name            | Description                                                     |
-| --------------- | --------------------------------------------------------------- |
-| `close`         | Emitted when the modal is closed. Payload: `()`                 |
-| `update:show`   | Emitted when the visibility changes. Payload: `(value:boolean)` |
-| `update:bounds` | Emitted on drag/resize stop. Payload: `{x,y,width,height}`      |
+| Tên             | Mô tả                                                                   |
+| --------------- | ----------------------------------------------------------------------- |
+| `close`         | Phát ra khi modal bị đóng. Payload: `()`                                |
+| `update:show`   | Phát ra khi trạng thái hiển thị thay đổi. Payload: `(value:boolean)`    |
+| `update:bounds` | Phát ra khi dừng kéo/thay đổi kích thước. Payload: `{x,y,width,height}` |
 
-React: use `onUpdateShow` / `onClose` / `onBoundsChange` instead of Vue `update:*` / `close` events.
+React: sử dụng `onUpdateShow` / `onClose` / `onBoundsChange` thay cho các sự kiện `update:*` / `close` của Vue.
 
-A11y: root uses `role="dialog"`, `aria-modal`, Esc closes, focus moves into the dialog and Tab is trapped.
+A11y: phần tử gốc dùng `role="dialog"`, `aria-modal`, Esc để đóng, focus di chuyển vào bên trong hộp thoại và Tab bị giữ bên trong.
 
 ## Slots
 
-Header layout: `[ pre-title ] [ title | after-title ] …… spacer …… [ extra-btn ]`. Full contract: [header-slots.md](./header-slots.md).
+Bố cục header: `[ pre-title ] [ title | after-title ] …… spacer …… [ extra-btn ]`. Đặc tả đầy đủ: [header-slots.md](./header-slots.md).
 
-| Vue           | React        | Description                                                |
-| ------------- | ------------ | ---------------------------------------------------------- |
-| `default`     | `children`   | Content of the modal.                                      |
-| `pre-title`   | `preTitle`   | Before the title group.                                    |
-| `title`       | `title`      | Title text or custom title node (`ReactNode` \| `string`). |
-| `after-title` | `afterTitle` | Immediately after title (before spacer).                   |
-| `extra-btn`   | `extraBtn`   | Trailing header actions after the spacer.                  |
+| Vue           | React        | Mô tả                                                                  |
+| ------------- | ------------ | ---------------------------------------------------------------------- |
+| `default`     | `children`   | Nội dung của modal.                                                    |
+| `pre-title`   | `preTitle`   | Phía trước nhóm tiêu đề.                                               |
+| `title`       | `title`      | Văn bản tiêu đề hoặc node tiêu đề tùy chỉnh (`ReactNode` \| `string`). |
+| `after-title` | `afterTitle` | Ngay sau tiêu đề (trước spacer).                                       |
+| `extra-btn`   | `extraBtn`   | Các nút thao tác cuối header sau spacer.                               |
 
-## Usage
+## Cách sử dụng
 
 ### Vue
 
@@ -104,6 +104,6 @@ export function Example() {
 }
 ```
 
-## Accessibility
+## Khả năng truy cập (Accessibility)
 
-Modal dialog: `aria-modal`, Tab trap, Escape, focus restore, sibling inert. See [a11y.md](./a11y.md).
+Modal dialog: `aria-modal`, Tab trap, Escape, khôi phục focus, đặt `inert` cho các phần tử anh em. Xem [a11y.md](./a11y.md).

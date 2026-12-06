@@ -4,60 +4,60 @@ category: Component
 
 # DraggableItemPopup
 
-## Overview
+## Tổng quan
 
-`DraggableItemPopup` provides a draggable popup window that can be positioned anywhere within the container. It is suitable for dialogs, notifications, or any floating content that needs to be moved by the user.
+`DraggableItemPopup` cung cấp một cửa sổ popup có thể kéo và đặt ở bất kỳ đâu trong container. Component này phù hợp cho các hộp thoại, thông báo, hoặc bất kỳ nội dung nổi nào cần người dùng di chuyển.
 
 ## Props
 
-| Prop             | Description                                        | Type      | Required | Default Value |
-| ---------------- | -------------------------------------------------- | --------- | -------- | ------------- |
-| `id`             | Stable item id for store commands / remount.       | `string`  | false    | auto UUID     |
-| `title`          | Title displayed in the popup header.               | `string`  | false    | -             |
-| `disabledExpand` | Disables the expand/collapse feature.              | `boolean` | false    | false         |
-| `disabledHeader` | Hides the header section.                          | `boolean` | false    | false         |
-| `disabledClose`  | Hides the close button.                            | `boolean` | false    | false         |
-| `disabledOrder`  | Disables drag ordering with other items.           | `boolean` | false    | false         |
-| `highlightMs`    | How long highlight stays on (ms).                  | `number`  | false    | `5000`        |
-| `containerId`    | ID of the parent container (for teleporting).      | `string`  | false    | -             |
-| `show`           | Controls the visibility of the popup.              | `boolean` | false    | false         |
-| `expand`         | Whether the popup is expanded.                     | `boolean` | false    | false         |
-| `width`          | Width of the popup.                                | `number`  | false    | 200           |
-| `height`         | Height of the popup.                               | `number`  | false    | 200           |
-| `top`            | Distance from the top of the container.            | `number`  | false    | -             |
-| `left`           | Distance from the left of the container.           | `number`  | false    | -             |
-| `bottom`         | Distance from the bottom of the container.         | `number`  | false    | -             |
-| `right`          | Distance from the right of the container.          | `number`  | false    | -             |
-| `centerX`        | Center the popup horizontally.                     | `boolean` | false    | false         |
-| `centerY`        | Center the popup vertically.                       | `boolean` | false    | false         |
-| `center`         | Center the popup both horizontally and vertically. | `boolean` | false    | false         |
+| Prop             | Mô tả                                               | Kiểu      | Bắt buộc | Giá trị mặc định |
+| ---------------- | --------------------------------------------------- | --------- | -------- | ---------------- |
+| `id`             | `id` ổn định của item cho store commands / remount. | `string`  | false    | UUID tự động     |
+| `title`          | Tiêu đề hiển thị trên header của popup.             | `string`  | false    | -                |
+| `disabledExpand` | Vô hiệu hóa tính năng mở rộng/thu gọn.              | `boolean` | false    | false            |
+| `disabledHeader` | Ẩn phần header.                                     | `boolean` | false    | false            |
+| `disabledClose`  | Ẩn nút đóng.                                        | `boolean` | false    | false            |
+| `disabledOrder`  | Vô hiệu hóa sắp xếp thứ tự kéo với các item khác.   | `boolean` | false    | false            |
+| `highlightMs`    | Thời gian duy trì hiệu ứng highlight (ms).          | `number`  | false    | `5000`           |
+| `containerId`    | ID của container cha (dùng khi teleport).           | `string`  | false    | -                |
+| `show`           | Điều khiển trạng thái hiển thị của popup.           | `boolean` | false    | false            |
+| `expand`         | Trạng thái mở rộng của popup.                       | `boolean` | false    | false            |
+| `width`          | Chiều rộng của popup.                               | `number`  | false    | 200              |
+| `height`         | Chiều cao của popup.                                | `number`  | false    | 200              |
+| `top`            | Khoảng cách từ cạnh trên của container.             | `number`  | false    | -                |
+| `left`           | Khoảng cách từ cạnh trái của container.             | `number`  | false    | -                |
+| `bottom`         | Khoảng cách từ cạnh dưới của container.             | `number`  | false    | -                |
+| `right`          | Khoảng cách từ cạnh phải của container.             | `number`  | false    | -                |
+| `centerX`        | Căn giữa popup theo chiều ngang.                    | `boolean` | false    | false            |
+| `centerY`        | Căn giữa popup theo chiều dọc.                      | `boolean` | false    | false            |
+| `center`         | Căn giữa popup theo cả chiều ngang và chiều dọc.    | `boolean` | false    | false            |
 
-## Events
+## Sự kiện (Events)
 
-| Name            | Description                                                       |
-| --------------- | ----------------------------------------------------------------- |
-| `update:expand` | Emitted when the expand state changes. Payload: `(value:boolean)` |
-| `close`         | Emitted when the popup is closed. Payload: `()`                   |
-| `update:show`   | Emitted when the visibility changes. Payload: `(value:boolean)`   |
-| `update:bounds` | Emitted on drag/resize stop. Payload: `{x,y,width,height}`        |
+| Tên             | Mô tả                                                                   |
+| --------------- | ----------------------------------------------------------------------- |
+| `update:expand` | Phát ra khi trạng thái mở rộng thay đổi. Payload: `(value:boolean)`     |
+| `close`         | Phát ra khi popup bị đóng. Payload: `()`                                |
+| `update:show`   | Phát ra khi trạng thái hiển thị thay đổi. Payload: `(value:boolean)`    |
+| `update:bounds` | Phát ra khi dừng kéo/thay đổi kích thước. Payload: `{x,y,width,height}` |
 
-React: use `onUpdateShow` / `onUpdateExpand` / `onClose` / `onBoundsChange`.
+React: sử dụng `onUpdateShow` / `onUpdateExpand` / `onClose` / `onBoundsChange`.
 
-Prefer `v-model:show` (Vue) or controlled `show` + `onUpdateShow` (React) so store-driven open/close stays in sync.
+Nên ưu tiên `v-model:show` (Vue) hoặc `show` dạng controlled + `onUpdateShow` (React) để việc đóng/mở từ store luôn đồng bộ.
 
 ## Slots
 
-Header layout: `[ pre-title ] [ title | after-title ] …… spacer …… [ extra-btn ]`. Full contract: [header-slots.md](./header-slots.md).
+Bố cục header: `[ pre-title ] [ title | after-title ] …… spacer …… [ extra-btn ]`. Đặc tả đầy đủ: [header-slots.md](./header-slots.md).
 
-| Vue           | React        | Description                                                |
-| ------------- | ------------ | ---------------------------------------------------------- |
-| `default`     | `children`   | Content of the popup.                                      |
-| `pre-title`   | `preTitle`   | Before the title group.                                    |
-| `title`       | `title`      | Title text or custom title node (`ReactNode` \| `string`). |
-| `after-title` | `afterTitle` | Immediately after title (before spacer).                   |
-| `extra-btn`   | `extraBtn`   | Trailing header actions after the spacer.                  |
+| Vue           | React        | Mô tả                                                                  |
+| ------------- | ------------ | ---------------------------------------------------------------------- |
+| `default`     | `children`   | Nội dung của popup.                                                    |
+| `pre-title`   | `preTitle`   | Phía trước nhóm tiêu đề.                                               |
+| `title`       | `title`      | Văn bản tiêu đề hoặc node tiêu đề tùy chỉnh (`ReactNode` \| `string`). |
+| `after-title` | `afterTitle` | Ngay sau tiêu đề (trước spacer).                                       |
+| `extra-btn`   | `extraBtn`   | Các nút thao tác cuối header sau spacer.                               |
 
-## Usage
+## Cách sử dụng
 
 ### Vue
 
@@ -105,6 +105,6 @@ export function Example() {
 }
 ```
 
-## Accessibility
+## Khả năng truy cập (Accessibility)
 
-Non-modal `role="dialog"` + `aria-labelledby`; Escape closes when focus is inside the panel; expand uses `aria-expanded`. Icon-only chrome is labelled. Keyboard drag/resize is out of scope. See [a11y.md](./a11y.md).
+Non-modal `role="dialog"` + `aria-labelledby`; Escape đóng khi focus nằm bên trong panel; nút mở rộng dùng `aria-expanded`. Các nút chỉ có biểu tượng đều có nhãn. Kéo/thay đổi kích thước bằng bàn phím nằm ngoài phạm vi hỗ trợ. Xem [a11y.md](./a11y.md).

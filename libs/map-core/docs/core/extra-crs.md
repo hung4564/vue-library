@@ -10,11 +10,11 @@
 
 #### Slots
 
-| Name      | Description |
-| --------- | ----------- |
-| `default` | id:string   |
+| Tên       | Mô tả     |
+| --------- | --------- |
+| `default` | id:string |
 
-#### Usage
+#### Cách sử dụng
 
 ##### Vue
 
@@ -44,11 +44,11 @@ import '@hungpvq/react-map-core/style.css';
 
 ---
 
-## How to Use Store, Hook, and Add a CRS
+## Cách sử dụng Store, Hook và thêm CRS
 
-### 1. Using the Store
+### 1. Sử dụng Store
 
-The CRS store manages the list of available coordinate reference systems (CRS) and the current selection for each map instance.
+CRS store quản lý danh sách các hệ quy chiếu tọa độ (CRS) khả dụng và lựa chọn hiện tại cho từng instance bản đồ.
 
 **Import:**
 
@@ -60,21 +60,21 @@ import { useMapCrsStore } from '@hungpvq/vue-map-core';
 import { useMapCrsStore } from '@hungpvq/react-map-core';
 ```
 
-**Example:**
+**Ví dụ:**
 
 ```ts
 const store = useMapCrsStore(mapId);
-// Get current CRS
+// Lấy CRS hiện tại
 console.info(store.crs);
-// Get all CRS items
+// Lấy tất cả các mục CRS
 console.info(store.items);
-// Set current CRS
+// Đặt CRS hiện tại
 store.crs = '4326';
 ```
 
-### 2. Using the Hook
+### 2. Sử dụng Hook
 
-Hooks provide a reactive way to work with CRS items and the current CRS.
+Các hook cung cấp cách tiếp cận reactive để làm việc với danh sách CRS và CRS hiện tại.
 
 **Import:**
 
@@ -86,18 +86,18 @@ import { useMapCrsItems, useMapCrsCurrent } from '@hungpvq/vue-map-core';
 import { useMapCrsItems, useMapCrsCurrent } from '@hungpvq/react-map-core';
 ```
 
-**Usage:**
+**Cách dùng:**
 
 ```ts
-// Work with the list of CRS
+// Làm việc với danh sách CRS
 const { items, setItems } = useMapCrsItems(mapId);
-// Work with the current CRS
+// Làm việc với CRS hiện tại
 const { item, setItem, isCrsDegree } = useMapCrsCurrent(mapId);
 
-// Set the current CRS by EPSG code
+// Đặt CRS hiện tại theo mã EPSG
 setItem('4326');
 
-// Add a new CRS to the list
+// Thêm một CRS mới vào danh sách
 setItems([
   ...(Array.isArray(items) ? items : items.value),
   {
@@ -109,11 +109,11 @@ setItems([
 ]);
 ```
 
-### 3. Adding a New CRS
+### 3. Thêm một CRS mới
 
-To add a new CRS, simply push a new CRS object to the items array and update the store using `setItems`.
+Để thêm một CRS mới, chỉ cần thêm một đối tượng CRS mới vào mảng items và cập nhật store bằng `setItems`.
 
-**Example:**
+**Ví dụ:**
 
 ```ts
 const newCrs = {
@@ -127,8 +127,8 @@ setItems([...(Array.isArray(items) ? items : items.value), newCrs]);
 
 ---
 
-#### Summary
+#### Tóm tắt
 
-- Use `useMapCrsStore` for direct access to the CRS store (current CRS, CRS list).
-- Use `useMapCrsItems` and `useMapCrsCurrent` hooks for reactive CRS management in components.
-- Add a new CRS by updating the items array with `setItems`.
+- Dùng `useMapCrsStore` để truy cập trực tiếp vào CRS store (CRS hiện tại, danh sách CRS).
+- Dùng các hook `useMapCrsItems` và `useMapCrsCurrent` để quản lý CRS dạng reactive trong component.
+- Thêm CRS mới bằng cách cập nhật mảng items với `setItems`.

@@ -1,29 +1,29 @@
-# Stable change notes (consumers)
+# Ghi chú thay đổi Stable (dành cho ứng dụng sử dụng)
 
-Short notes for app authors following `@hungpvq` map **Stable** surfaces. Package `CHANGELOG.md` files are produced by release tooling — do not treat this page as a substitute for SemVer release notes.
+Ghi chú ngắn cho tác giả ứng dụng theo dõi các bề mặt **Stable** của bộ `@hungpvq` map. Các tệp `CHANGELOG.md` của gói được tạo bởi công cụ phát hành — không xem trang này là sự thay thế cho release notes theo SemVer.
 
-## How to use this page
+## Cách sử dụng trang này
 
-- After upgrading a map group version, skim here for **additive** Stable behaviors that may not be obvious from the changelog alone.
-- Breaking removals still require a **major** and the SemVer checklist in [`libs/map-core/README.md`](https://github.com/hung4564/vue-library/blob/main/libs/map-core/README.md#checklist-semver--breaking-change).
-- Canonical allowlists: [Stable API](./stable-api.md).
+- Sau khi nâng cấp phiên bản nhóm gói map, hãy xem lướt qua trang này để nắm các hành vi Stable **bổ sung thêm** có thể chưa rõ ràng nếu chỉ đọc changelog.
+- Các thay đổi xóa bỏ gây phá vỡ (breaking) vẫn yêu cầu tăng phiên bản **major** và tuân thủ danh sách kiểm tra SemVer tại [`libs/map-core/README.md`](https://github.com/hung4564/vue-library/blob/main/libs/map-core/README.md#checklist-semver--breaking-change).
+- Danh sách cho phép chuẩn: [Stable API](./stable-api.md).
 
-## Recent local hardening (docs / DX)
+## Các cải thiện gần đây (tài liệu / DX)
 
-| Area              | Note                                                                                                                                                                                                                     |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Attribute table   | Optional column **contains** text filter; **number** / **date** filter ops; **column visibility** toggles (`@hungpvq/map-dataset/attribute-table` helpers + Vue/React toolbar). Additive on the attribute-table subpath. |
-| LayerControl      | Tree keyboard / ARIA (`role="tree"` / `treeitem`); `/` still focuses layer search.                                                                                                                                       |
-| Identify result   | Polite `aria-live` on the result region (Vue/React Identify result chrome).                                                                                                                                              |
-| Draw toolbar      | `role="toolbar"`; Esc cancels while drawing when focus is in draw chrome (Vue/React DrawControl).                                                                                                                        |
-| InputSelect (Vue) | `TItem` / `TValue` generics so `{ value, text }[]` items work with string-union `v-model`.                                                                                                                               |
-| Story telling     | React demo `#/story-telling` / `#/story-telling-gps` shares the chapter action engine with Vue (parity).                                                                                                                 |
-| Demos             | Focused routes `#/print`, `#/crs`, `#/devtools`, `#/theme`. Kitchen-sink guide lists key controls.                                                                                                                       |
-| Dist smoke        | `npm run map:smoke:dist` checks map package dist outputs / declared exports (core, dataset, draw, vue/react adapters).                                                                                                   |
+| Khu vực           | Ghi chú                                                                                                                                                                                                                          |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bảng thuộc tính   | Bộ lọc văn bản **contains** tùy chọn theo cột; toán tử lọc **số** / **ngày**; bật/tắt **hiển thị cột** (các helper tại `@hungpvq/map-dataset/attribute-table` + thanh công cụ Vue/React). Bổ sung thêm trên subpath attribute-table. |
+| LayerControl      | Hỗ trợ bàn phím / ARIA dạng cây (`role="tree"` / `treeitem`); phím `/` vẫn focus vào ô tìm kiếm layer.                                                                                                                           |
+| Kết quả Identify  | Thuộc tính `aria-live` mức polite trên vùng hiển thị kết quả (khung kết quả Identify của Vue/React).                                                                                                                              |
+| Thanh công cụ Draw| `role="toolbar"`; nhấn Esc để hủy khi đang vẽ nếu focus đang nằm trong khung Draw (DrawControl của Vue/React).                                                                                                                   |
+| InputSelect (Vue) | Hỗ trợ generic `TItem` / `TValue` để mảng `{ value, text }[]` hoạt động với `v-model` kiểu string-union.                                                                                                                        |
+| Story telling     | Demo React `#/story-telling` / `#/story-telling-gps` dùng chung engine hành động theo chương với Vue (tương đồng tính năng).                                                                                                      |
+| Demo              | Các route tập trung: `#/print`, `#/crs`, `#/devtools`, `#/theme`. Hướng dẫn kitchen-sink liệt kê các control chính.                                                                                                              |
+| Kiểm tra dist     | `npm run map:smoke:dist` kiểm tra đầu ra dist / các export đã khai báo của các gói bản đồ (core, dataset, draw, vue/react adapters).                                                                                              |
 
-## Related
+## Liên quan
 
-- [Minimal starter](./minimal-starter.md)
-- [Install from npm](./install-from-npm.md)
-- [Error handling](./error-handling.md)
-- [Peers and bundle](./peers-and-bundle.md)
+- [Khởi tạo tối giản](./minimal-starter.md)
+- [Cài đặt từ npm](./install-from-npm.md)
+- [Xử lý lỗi](./error-handling.md)
+- [Peers và dung lượng bundle](./peers-and-bundle.md)

@@ -34,8 +34,8 @@ Trong ví dụ này, ta hiển thị bản đồ, bật các control mặc đị
   <div class="map-wrapper">
     <Map
       :map-id="mapId"
-      :options="mapOptions"
-      @load="onMapLoaded"
+      :init-options="mapOptions"
+      @mapLoaded="onMapLoaded"
     >
       <!-- Các nút điều khiển chuẩn -->
       <ZoomControl />
@@ -91,10 +91,9 @@ const onMapLoaded = async (map: MapSimple) => {
     ],
   };
 
-  const dataset = await createGeoJsonDataset({
-    id: 'sample-lake-layer',
+  const dataset = createGeoJsonDataset({
     name: 'Hồ Hoàn Kiếm',
-    data: sampleGeojson,
+    geojson: sampleGeojson,
     color: '#0284c7',
   });
 
@@ -171,10 +170,9 @@ export const App: React.FC = () => {
       ],
     };
 
-    const dataset = await createGeoJsonDataset({
-      id: 'hcm-marker',
+    const dataset = createGeoJsonDataset({
       name: 'Điểm đánh dấu Sài Gòn',
-      data: geojsonData,
+      geojson: geojsonData,
       color: '#ef4444',
     });
 
@@ -185,11 +183,11 @@ export const App: React.FC = () => {
     <div style={{ width: '100vw', height: '100vh', position: 'relative' }}>
       <Map
         mapId={mapId}
-        options={{
+        initOptions={{
           center: [106.7009, 10.7769],
           zoom: 13,
         }}
-        onLoad={handleMapLoad}
+        onMapLoaded={handleMapLoad}
       >
         <ZoomControl />
         <HomeControl />
@@ -210,12 +208,10 @@ Nếu bạn xây dựng ứng dụng với Web Components hoặc JavaScript thu�
 
 ```ts
 import maplibregl from 'maplibre-gl';
-import { 
-  MapInitializer, 
-  registerMapAccessor, 
-  getMap 
+import {
+  MapInitializer,
+  registerMapAccessor,
 } from '@hungpvq/map-core';
-import { createGeoJsonDataset } from '@hungpvq/map-dataset/geojson';
 import '@hungpvq/map-core/style.css';
 
 async function initVanillaMap() {
@@ -241,23 +237,29 @@ async function initVanillaMap() {
   // 4. Đăng ký accessor vào hệ thống Store dùng chung
   registerMapAccessor(mapId, () => map);
 
-  map.on('load', async () => {
+  map.on('load', () => {
     console.log('MapLibre thuần đã khởi tạo xong!');
 
-    // 5. Thêm dữ liệu GeoJSON
-    const dataset = await createGeoJsonDataset({
-      id: 'vanilla-geojson',
-      name: 'Dữ liệu thuần',
+    // 5. Thêm nguồn và layer GeoJSON trực tiếp trên MapLibre
+    map.addSource('vanilla-geojson', {
+      type: 'geojson',
       data: {
         type: 'FeatureCollection',
-        features: [],
+        features: [
+          {
+            type: 'Feature',
+            properties: { name: 'Hà Nội' },
+            geometry: { type: 'Point', coordinates: [105.85, 21.03] },
+          },
+        ],
       },
     });
-
-    // Dataset có phương thức addToMap gắn trực tiếp vào MapLibre
-    if (dataset && typeof (dataset as any).addToMap === 'function') {
-      (dataset as any).addToMap(map);
-    }
+    map.addLayer({
+      id: 'vanilla-geojson-point',
+      type: 'circle',
+      source: 'vanilla-geojson',
+      paint: { 'circle-radius': 6, 'circle-color': '#0284c7' },
+    });
   });
 }
 

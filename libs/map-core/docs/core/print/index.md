@@ -1,14 +1,14 @@
 # Map Print
 
-> Vue.js library for printing maps with customizable options
+> Thư viện Vue.js để in bản đồ với các tùy chọn có thể tùy chỉnh
 
-## 🚀 Introduction
+## 🚀 Giới thiệu
 
-Map Print is a Vue.js library that provides components for printing maps with customizable options. The library supports printing maps in different formats, custom layouts, and advanced printing options.
+Map Print là thư viện Vue.js cung cấp các component để in bản đồ với các tùy chọn có thể tùy chỉnh. Thư viện hỗ trợ in bản đồ ở nhiều định dạng khác nhau, bố cục tùy chỉnh và các tùy chọn in nâng cao.
 
-## 📦 Installation
+## 📦 Cài đặt
 
-Print functionality is now part of `@hungpvq/vue-map-core` / `@hungpvq/react-map-core`. No separate installation needed.
+Chức năng Print hiện là một phần của `@hungpvq/vue-map-core` / `@hungpvq/react-map-core`. Không cần cài đặt riêng.
 
 ### Vue
 
@@ -30,27 +30,27 @@ npm install @hungpvq/react-map-core
 yarn add @hungpvq/react-map-core
 ```
 
-## 🎯 Features
+## 🎯 Tính năng
 
-- ✅ **Print controls** - Easy-to-use print controls
-- ✅ **Custom layouts** - Customizable print layouts
-- ✅ **Multiple formats** - Support for various print formats
-- ✅ **Print preview** - Preview before printing
-- ✅ **Advanced options** - Advanced printing settings
-- ✅ **Export support** - Export to PDF and images
-- ✅ **Crop + DPR** - Export honors printable-area crop and `devicePixelRatio` (capped)
-- ✅ **Clipboard image** - `copyImageDataUrl` / InfoControl “Copy image”
-- ✅ **TypeScript support** - Full TypeScript support
-- ✅ **Vue 3 Composition API** - Modern Vue 3 Composition API
+- ✅ **Print controls** - Các nút điều khiển in dễ sử dụng
+- ✅ **Bố cục tùy chỉnh** - Tùy chỉnh bố cục bản in
+- ✅ **Nhiều định dạng** - Hỗ trợ nhiều định dạng in khác nhau
+- ✅ **Xem trước khi in** - Xem trước bản in trước khi xuất
+- ✅ **Tùy chọn nâng cao** - Các thiết lập in nâng cao
+- ✅ **Hỗ trợ xuất tệp** - Xuất ra PDF và hình ảnh
+- ✅ **Cắt vùng + DPR** - Xuất tệp tuân theo vùng cắt in được và `devicePixelRatio` (có giới hạn trần)
+- ✅ **Hình ảnh Clipboard** - `copyImageDataUrl` / InfoControl “Copy image”
+- ✅ **Hỗ trợ TypeScript** - Hỗ trợ đầy đủ TypeScript
+- ✅ **Vue 3 Composition API** - Sử dụng Vue 3 Composition API hiện đại
 
-## Export notes
+## Ghi chú xuất tệp
 
-- Snapshots wait for map idle and loaded tiles through `waitMapIdleAndTiles`.
-- Print utilities support optional watermark text and DPI-aware export sizing.
+- Ảnh chụp bản đồ chờ bản đồ ở trạng thái nghỉ (idle) và các tile đã tải xong thông qua `waitMapIdleAndTiles`.
+- Các tiện ích in hỗ trợ văn bản watermark tùy chọn và kích thước xuất có nhận biết DPI.
 
-## 🚀 Basic Usage
+## 🚀 Cách sử dụng cơ bản
 
-### Basic Print Control
+### Print Control cơ bản
 
 #### Vue
 
@@ -87,22 +87,22 @@ function onMapLoaded(map: any) {
 </Map>;
 ```
 
-## 🤝 Contributing
+## 🤝 Đóng góp
 
-All contributions are welcome! Please:
+Mọi đóng góp đều được hoan nghênh! Vui lòng thực hiện:
 
-1. Fork the repository
-2. Create a feature branch
-3. Commit your changes
-4. Push to the branch
-5. Create a Pull Request
+1. Fork kho lưu trữ
+2. Tạo một nhánh tính năng (feature branch)
+3. Commit các thay đổi của bạn
+4. Push lên nhánh đó
+5. Tạo một Pull Request
 
-## 📄 License
+## 📄 Giấy phép
 
-MIT License
+Giấy phép MIT
 
-## 🔗 Links
+## 🔗 Liên kết
 
-- **[GitHub Repository](https://github.com/hung4564/vue-library)**
-- **[Documentation](/)**
-- **[Issues](https://github.com/hung4564/vue-library/issues)**
+- **[Kho lưu trữ GitHub](https://github.com/hung4564/vue-library)**
+- **[Tài liệu](/)**
+- **[Báo lỗi / Issues](https://github.com/hung4564/vue-library/issues)**

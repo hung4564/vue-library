@@ -15,24 +15,24 @@ const { add: addContextMenu, remove: removeContextMenu } = useEventMap(
 
 ## Model
 
-**Import event models directly from `@hungpvq/map-core`:**
+**Import trực tiếp các event model từ `@hungpvq/map-core`:**
 
 ```ts
 import { EventClick, EventContextMenu, EventBboxRanger, EventMouseMove } from '@hungpvq/map-core/event';
 ```
 
-- `EventClick` - Click event handler
-- `EventContextMenu` - Right-click / `contextmenu` handler. Uses `event_map_type: 'contextmenu'`, so it can run together with `EventClick` (`click`). `ActionControl` (already mounted by `Map`) attaches both.
-- `EventBboxRanger` - Bounding box selection handler
-- `EventMouseMove` - Mouse move event handler
+- `EventClick` - Trình xử lý sự kiện click
+- `EventContextMenu` - Trình xử lý chuột phải / `contextmenu`. Sử dụng `event_map_type: 'contextmenu'`, nên có thể chạy song song với `EventClick` (`click`). `ActionControl` (đã được `Map` mount sẵn) tự động gắn cả hai.
+- `EventBboxRanger` - Trình xử lý chọn vùng bounding box
+- `EventMouseMove` - Trình xử lý sự kiện di chuyển chuột
 
 ---
 
-## How to Use Store, Hook, and Events
+## Cách sử dụng Store, Hook và Events
 
-### 1. Using the Store
+### 1. Sử dụng Store
 
-The event store manages the state of events for each map instance. You can access the store to get or set the current event, or to manage the list of events.
+Event store quản lý trạng thái các sự kiện cho từng instance bản đồ. Bạn có thể truy cập store để lấy/đặt sự kiện hiện tại hoặc quản lý danh sách các sự kiện.
 
 **Import:**
 
@@ -40,19 +40,19 @@ The event store manages the state of events for each map instance. You can acces
 import { useMapEventStore } from '@hungpvq/vue-map-core';
 ```
 
-**Example:**
+**Ví dụ:**
 
 ```ts
 const store = useMapEventStore(mapId);
-// Access current event
+// Truy cập sự kiện hiện tại
 console.info(store.current);
-// Access all event items
+// Truy cập tất cả các mục sự kiện
 console.info(store.items);
 ```
 
-### 2. Using the Hook (`useEventMap`)
+### 2. Sử dụng Hook (`useEventMap`)
 
-The `useEventMap` hook provides a convenient way to add, remove, and check the status of events on a map.
+Hook `useEventMap` cung cấp cách thuận tiện để thêm, xóa và kiểm tra trạng thái của các sự kiện trên bản đồ.
 
 **Import:**
 
@@ -61,24 +61,24 @@ import { useEventMap } from '@hungpvq/vue-map-core';
 import { EventClick, EventContextMenu } from '@hungpvq/map-core/event';
 ```
 
-**Usage:**
+**Cách dùng:**
 
 ```ts
 const { add: addEventClick, remove: removeEventClick, isActive } = useEventMap(mapId, new EventClick().setHandler(onMapClick));
 
-// Add the event to the map
+// Thêm sự kiện vào bản đồ
 addEventClick();
 
-// Remove the event from the map
+// Xóa sự kiện khỏi bản đồ
 removeEventClick();
 
-// Check if the event is currently active
+// Kiểm tra xem sự kiện hiện có đang active không
 console.info(isActive.value);
 ```
 
-### 3. Available Events
+### 3. Các Event có sẵn
 
-You can use several built-in event models provided by the library:
+Bạn có thể sử dụng nhiều event model tích hợp sẵn do thư viện cung cấp:
 
 **Import:**
 
@@ -86,20 +86,20 @@ You can use several built-in event models provided by the library:
 import { EventClick, EventContextMenu, EventBboxRanger, EventMouseMove } from '@hungpvq/map-core/event';
 ```
 
-**Available Events:**
+**Các Event có sẵn:**
 
-- `EventClick` - Click event handler
-- `EventContextMenu` - Right-click / `contextmenu` handler
-- `EventBboxRanger` - Bounding box selection handler
-- `EventMouseMove` - Mouse move event handler
+- `EventClick` - Trình xử lý sự kiện click
+- `EventContextMenu` - Trình xử lý chuột phải / `contextmenu`
+- `EventBboxRanger` - Trình xử lý chọn vùng bounding box
+- `EventMouseMove` - Trình xử lý sự kiện di chuyển chuột
 
-Each event can be instantiated and assigned a handler function using `.setHandler(fn)`.
+Mỗi sự kiện đều có thể được khởi tạo và gán hàm xử lý bằng `.setHandler(fn)`.
 
-### 4. Creating a Custom Event
+### 4. Tạo một Custom Event
 
-You can create your own custom event by extending the base event class or by following the event interface.
+Bạn có thể tự tạo sự kiện tùy chỉnh bằng cách kế thừa lớp event cơ sở hoặc tuân theo interface event.
 
-**Example:**
+**Ví dụ:**
 
 ```ts
 import { IEvent } from '@hungpvq/map-core/event';
@@ -116,11 +116,11 @@ class CustomEvent implements IEvent {
   }
 }
 
-// Usage with the hook
+// Sử dụng với hook
 const { add, remove } = useEventMap(
   mapId,
   new CustomEvent().setHandler((e) => {
-    // Custom event logic here
+    // Logic sự kiện tùy chỉnh tại đây
     console.info('Custom event triggered', e);
   }),
 );
@@ -130,9 +130,9 @@ add();
 
 ---
 
-#### Summary
+#### Tóm tắt
 
-- Use `useMapEventStore` for direct access to the event store (current event, event list).
-- Use `useEventMap` for adding, removing, and checking the status of events in a component-friendly way.
-- Use built-in events like `EventClick`, `EventContextMenu`, `EventBboxRanger`, and `EventMouseMove` from `@hungpvq/map-core` for common interactions.
-- Create custom events by implementing the `IEvent` interface or extending a base event class, and register them with the hook.
+- Dùng `useMapEventStore` để truy cập trực tiếp event store (sự kiện hiện tại, danh sách sự kiện).
+- Dùng `useEventMap` để thêm, xóa và kiểm tra trạng thái sự kiện một cách thân thiện với component.
+- Dùng các sự kiện tích hợp sẵn như `EventClick`, `EventContextMenu`, `EventBboxRanger`, và `EventMouseMove` từ `@hungpvq/map-core` cho các tương tác phổ biến.
+- Tạo sự kiện tùy chỉnh bằng cách implement interface `IEvent` hoặc kế thừa lớp event cơ sở, sau đó đăng ký với hook.

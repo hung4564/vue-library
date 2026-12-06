@@ -1,29 +1,29 @@
 # InfoControl
 
-Map view inspector: center, zoom, pitch, bearing, projection, and bounds. Click the toolbar button to open the panel.
+Trình kiểm tra góc nhìn bản đồ: center, zoom, pitch, bearing, projection và bounds. Bấm vào nút trên toolbar để mở panel.
 
-## Usecase
+## Mục đích sử dụng
 
-- Read the current map camera and copy values for debugging or sharing.
-- Capture a PNG screenshot of the current view (camera icon), or **copy image** to the clipboard.
-- Toggle **DMS** vs decimal for the center row; **Paste go to** accepts the same coordinate text as GotoControl.
+- Đọc thông số camera hiện tại của bản đồ và sao chép giá trị để debug hoặc chia sẻ.
+- Chụp ảnh màn hình PNG của góc nhìn hiện tại (biểu tượng máy ảnh), hoặc **sao chép ảnh** vào clipboard.
+- Chuyển đổi giữa **DMS** và thập phân cho dòng tâm bản đồ; **Dán để đi tới** chấp nhận định dạng văn bản tọa độ giống như GotoControl.
 
 ## Props
 
 <!--@include: ./props.md-->
 
-and
+và
 
-| Prop       | Description              | Type      | Required | Default Value |
-| ---------- | ------------------------ | --------- | -------- | ------------- |
-| `show`     | Open the panel initially | `boolean` | `false`  | `false`       |
-| `fileName` | Screenshot file name     | `string`  | `false`  | `'map'`       |
+| Prop       | Mô tả                       | Kiểu      | Bắt buộc | Giá trị mặc định |
+| ---------- | --------------------------- | --------- | -------- | ---------------- |
+| `show`     | Mở sẵn panel lúc ban đầu    | `boolean` | `false`  | `false`          |
+| `fileName` | Tên tệp ảnh chụp màn hình   | `string`  | `false`  | `'map'`          |
 
-## Events
+## Sự kiện
 
-None. Copy uses the clipboard. Screenshot downloads a PNG.
+Không có. Sao chép sử dụng clipboard. Chụp ảnh màn hình sẽ tải xuống một tệp PNG.
 
-## Usage
+## Cách sử dụng
 
 ### Vue
 

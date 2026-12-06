@@ -1,25 +1,25 @@
 # ModuleContainer
 
-## Usecase
+## Mục đích sử dụng
 
-- Wrap custom controls with consistent draggable/toggleable behavior.
-- Standardize control chrome (button, header) across modules.
+- Bao bọc các custom control với hành vi kéo thả và đóng/mở nhất quán.
+- Chuẩn hóa khung giao diện control (nút bấm, tiêu đề) giữa các module.
 
 ## Props
 
 <!--@include: ./props.md-->
 
-## Events
+## Sự kiện
 
 ## Slots
 
-| Name         | Description                                                                                                                                                                                             |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `btn`        | Control chrome inside `.btn-module-container` (flex `order` applies here)                                                                                                                               |
-| `btnOutside` | Same corner Teleport target as `btn`, but **sibling outside** `.btn-module-container` — use for absolute panels that must pin to the map corner host (e.g. toolbar/menu More). React: `btnOutside` prop |
-| `draggable`  |                                                                                                                                                                                                         |
+| Tên          | Mô tả                                                                                                                                                                                                    |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `btn`        | Khung giao diện control bên trong `.btn-module-container` (CSS flex `order` áp dụng tại đây)                                                                                                            |
+| `btnOutside` | Cùng đích Teleport ở góc như `btn`, nhưng là **phần tử anh em bên ngoài** `.btn-module-container` — dùng cho các panel absolute cần neo vào host góc bản đồ (ví dụ nút More của toolbar/menu). React: prop `btnOutside` |
+| `draggable`  |                                                                                                                                                                                                          |
 
-## Usage
+## Cách sử dụng
 
 ### Vue
 

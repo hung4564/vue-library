@@ -1,8 +1,8 @@
 # Draw Bridge
 
-Spatial bridge connecting interactive map drawing tools (**`@hungpvq/map-draw`**) to **`@hungpvq/map-dataset`** data management.
+Cầu nối không gian kết nối các công cụ vẽ bản đồ tương tác (**`@hungpvq/map-draw`**) với hệ thống quản lý dữ liệu **`@hungpvq/map-dataset`**.
 
-The Draw Bridge adapts the `MapDrawAction` contract from `@hungpvq/map-draw` to a dataset's `DataManagementComponent` without introducing a hard dependency between the two libraries. It routes map interactions—drawing points, polylines, or polygons, modifying vertices, and selecting features—directly into the dataset's workflow chains, validation steps, and data stores.
+Draw Bridge điều chỉnh hợp đồng `MapDrawAction` từ `@hungpvq/map-draw` sang `DataManagementComponent` của một dataset mà không tạo ra sự phụ thuộc cứng giữa hai thư viện. Nó định tuyến các tương tác trên bản đồ—vẽ điểm, đường polyline hoặc đa giác polygon, chỉnh sửa đỉnh, và chọn feature—trực tiếp vào các chuỗi workflow, bước kiểm tra hợp lệ và các data store của dataset.
 
 **Import:**
 ```ts
@@ -15,27 +15,27 @@ import { createDataManagementDrawBridge } from '@hungpvq/demo-map-datasets';
 
 ---
 
-## Architecture & Data Flow
+## Kiến trúc & Luồng dữ liệu
 
 ```mermaid
 flowchart LR
-    User["User draws on Map<br/>(Point, Line, Polygon)"] --> DrawTool["MapDrawControl / Tool<br/>(@hungpvq/map-draw)"]
+    User["Người dùng vẽ trên Bản đồ<br/>(Point, Line, Polygon)"] --> DrawTool["MapDrawControl / Tool<br/>(@hungpvq/map-draw)"]
     DrawTool --> Bridge["DataManagementDrawBridge<br/>(createDataManagementDrawBridge)"]
 
-    subgraph DataManagementPipeline ["DataManagement Pipeline"]
+    subgraph DataManagementPipeline ["Pipeline DataManagement"]
         Bridge -->|"addFeature(feature)"| ToRecord["toRecord(feature)"]
         ToRecord --> Workflow["WorkflowChain ('create', source: 'draw')"]
-        Workflow -->|"Validate & Prompt"| Store["StorageAdapter (Local / Remote)"]
+        Workflow -->|"Kiểm tra & Hỏi"| Store["StorageAdapter (Local / Remote)"]
         Store -->|"Commit"| Sync["syncToSiblingSource()"]
     end
 
-    Sync -->|"Live GeoJSON Update"| MapSource["MapLibre Sibling Source"]
-    MapSource -->|"Rerender"| User
+    Sync -->|"Cập nhật GeoJSON trực tiếp"| MapSource["MapLibre Sibling Source"]
+    MapSource -->|"Render lại"| User
 ```
 
 ---
 
-## Creating a Draw Bridge
+## Tạo một Draw Bridge
 
 ```ts
 import {
@@ -47,7 +47,7 @@ import { createDatasetPartDataManagement } from '@hungpvq/map-dataset/data-manag
 import { createDataManagementDrawBridge } from '@hungpvq/demo-map-datasets';
 import type { Feature } from 'geojson';
 
-// 1. Create dataset with GeoJSON source & layers
+// 1. Tạo dataset với GeoJSON source & các layer
 const dataset = createRootDataset('Tree Inventory');
 const source = createDatasetPartGeojsonSourceComponent('trees-src', {
   type: 'geojson',
@@ -62,11 +62,11 @@ layer.dependsOn = [source.id];
 dataset.add(source);
 dataset.add(layer);
 
-// 2. Add DataManagement leaf
+// 2. Thêm DataManagement leaf
 const dm = createDatasetPartDataManagement('trees-dm');
 dataset.add(dm);
 
-// 3. Create Draw Bridge
+// 3. Tạo Draw Bridge
 const drawBridge = createDataManagementDrawBridge(dm, {
   toRecord: (feature: Feature) => ({
     id: feature.id as string,
@@ -92,15 +92,15 @@ const drawBridge = createDataManagementDrawBridge(dm, {
 
 ---
 
-## Integration with Map-Draw
+## Tích hợp với Map-Draw
 
-The bridge object satisfies the contract expected by drawing controls and modules in `@hungpvq/map-draw`:
+Đối tượng bridge thỏa mãn hợp đồng mà các điều khiển và module vẽ trong `@hungpvq/map-draw` mong đợi:
 
 ```ts
 import { MapDrawModule } from '@hungpvq/vue-map-draw';
-// or: import { MapDrawModule } from '@hungpvq/react-map-draw';
+// hoặc: import { MapDrawModule } from '@hungpvq/react-map-draw';
 
-// Bind bridge to map-draw actions:
+// Gắn bridge vào các thao tác map-draw:
 const drawActions = {
   selectFeature: (props, ctx) => drawBridge.selectFeature(props, ctx),
   addFeature: (feature, ctx) => drawBridge.addFeature(feature, ctx),
@@ -110,84 +110,84 @@ const drawActions = {
 };
 ```
 
-### Methods in `DataManagementDrawBridge<T>`
+### Các phương thức trong `DataManagementDrawBridge<T>`
 
-| Method                                  | Description                                                                                                   |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `selectFeature({ point }, context)`     | Hit-tests a map click coordinate `[lng, lat]` against existing dataset features within `tolerancePx` bounds. |
-| `addFeature(feature, context)`          | Converts drawn `Feature` to a record and executes the dataset's `create` workflow with `source: 'draw'`.     |
-| `updateFeature(feature, context)`       | Updates geometry and properties of an existing record via the `update` workflow.                              |
-| `deleteFeature(feature, context)`       | Deletes the specified feature and triggers the `delete` workflow.                                            |
-| `redraw(mapId)`                         | Explicitly synchronizes the sibling GeoJSON map source to match the latest store state.                      |
+| Phương thức                             | Mô tả                                                                                                           |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `selectFeature({ point }, context)`     | Kiểm tra va chạm tọa độ click bản đồ `[lng, lat]` với các feature hiện có trong dataset trong phạm vi `tolerancePx`. |
+| `addFeature(feature, context)`          | Chuyển đổi `Feature` vừa vẽ thành bản ghi và thực thi workflow `create` của dataset với `source: 'draw'`.       |
+| `updateFeature(feature, context)`       | Cập nhật hình học và thuộc tính của bản ghi hiện có thông qua workflow `update`.                                |
+| `deleteFeature(feature, context)`       | Xóa feature được chỉ định và kích hoạt workflow `delete`.                                                       |
+| `redraw(mapId)`                         | Đồng bộ hóa tường minh GeoJSON map source cùng cấp để khớp với trạng thái store mới nhất.                       |
 
 ---
 
-## Configuration Options
+## Tùy chọn cấu hình
 
 `DataManagementDrawBridgeOptions<T>`:
 
-| Option             | Type                               | Default              | Description                                                                        |
-| ------------------ | ---------------------------------- | -------------------- | ---------------------------------------------------------------------------------- |
-| `targetDataset`    | `IDataset`                         | `dm.dataset`         | Target dataset node to search for sibling GeoJSON sources, layers, and identify.   |
-| `toRecord`         | `(feature: Feature) => Partial<T>` | Default mapper       | Maps a GeoJSON `Feature` to a typed data record. Extracts coordinates into fields. |
-| `toFeature`        | `(record: T) => Feature`           | Default mapper       | Maps a typed data record back to a GeoJSON `Feature` for map rendering.            |
-| `tolerancePx`      | `number`                           | `12`                 | Pixel click tolerance when hit-testing features during `selectFeature`.            |
+| Tùy chọn        | Kiểu                               | Mặc định         | Mô tả                                                                              |
+| --------------- | ---------------------------------- | ---------------- | ---------------------------------------------------------------------------------- |
+| `targetDataset` | `IDataset`                         | `dm.dataset`     | Node dataset mục tiêu để tìm kiếm GeoJSON source, layer và identify cùng cấp.      |
+| `toRecord`      | `(feature: Feature) => Partial<T>` | Mapper mặc định  | Ánh xạ GeoJSON `Feature` sang bản ghi dữ liệu có kiểu. Trích xuất tọa độ vào các trường. |
+| `toFeature`     | `(record: T) => Feature`           | Mapper mặc định  | Ánh xạ bản ghi dữ liệu có kiểu ngược lại thành GeoJSON `Feature` để render bản đồ. |
+| `tolerancePx`   | `number`                           | `12`             | Dung sai pixel khi click để kiểm tra va chạm feature trong `selectFeature`.        |
 
 ---
 
-## Identify Dataset Integration for Feature Selection
+## Tích hợp Identify Dataset để chọn Feature
 
-When selecting features for editing (`select`) or deleting (`delete`) on the map, `DataManagementDrawBridge` automatically delegates to the attached **`IdentifyComponent`** (`IIdentifyView`):
+Khi chọn feature để chỉnh sửa (`select`) hoặc xóa (`delete`) trên bản đồ, `DataManagementDrawBridge` tự động ủy quyền cho **`IdentifyComponent`** (`IIdentifyView`) được đính kèm:
 
 ```mermaid
 flowchart TD
-    Click["User clicks coordinate [lng, lat]"] --> Bridge["drawBridge.selectFeature()"]
-    Bridge --> AutoDetect{"IdentifyComponent present in dataset tree?"}
+    Click["Người dùng click tọa độ [lng, lat]"] --> Bridge["drawBridge.selectFeature()"]
+    Bridge --> AutoDetect{"IdentifyComponent có trong cây dataset?"}
     
-    AutoDetect -->|"Yes (findSiblingOrNearestLeaf)"| IdentifyPath["Call handleMultiIdentify([identifyView], mapId, screen)"]
-    IdentifyPath --> Hit{"Features hit?"}
-    Hit -->|"Yes"| FetchRec["Query dm.get(hitId) & return toFeature(rec)"]
-    Hit -->|"No"| None["Return undefined (No feature selected)"]
+    AutoDetect -->|"Có (findSiblingOrNearestLeaf)"| IdentifyPath["Gọi handleMultiIdentify([identifyView], mapId, screen)"]
+    IdentifyPath --> Hit{"Trúng feature nào không?"}
+    Hit -->|"Có"| FetchRec["Truy vấn dm.get(hitId) & trả về toFeature(rec)"]
+    Hit -->|"Không"| None["Trả về undefined (Không chọn feature nào)"]
     
-    AutoDetect -->|"No"| None
+    AutoDetect -->|"Không"| None
 ```
 
-1. **Auto-Discovery**: The bridge queries `findSiblingOrNearestLeaf(targetDataset, d => d.type === 'identify')`.
-2. **Unified Hit-Testing**: By delegating to `IdentifyComponent.getFeatures(mapId, bbox)`, Draw respects the dataset's layer hierarchy, display configuration, and ID mappings without duplicating layer query logic.
-3. **Data Record Resolution**: Once identified, the hit feature's ID is retrieved from the dataset's `DataManagementComponent`, ensuring the full typed record (including rich non-spatial attributes) is populated for editing.
+1. **Tự động phát hiện**: Bridge truy vấn `findSiblingOrNearestLeaf(targetDataset, d => d.type === 'identify')`.
+2. **Kiểm tra va chạm thống nhất**: Bằng cách ủy quyền cho `IdentifyComponent.getFeatures(mapId, bbox)`, Draw tôn trọng cấu trúc phân cấp layer, cấu hình hiển thị và ánh xạ ID của dataset mà không cần lặp lại logic truy vấn layer.
+3. **Phân giải bản ghi dữ liệu**: Sau khi nhận diện, ID của feature trúng đích được lấy từ `DataManagementComponent` của dataset, đảm bảo bản ghi đầy đủ có kiểu (bao gồm cả các thuộc tính phi không gian phong phú) được nạp sẵn sàng để chỉnh sửa.
 
 ---
 
-## Workflow Context Flag (`source: 'draw'`)
+## Cờ ngữ cảnh Workflow (`source: 'draw'`)
 
-When an action originates from map drawing, the bridge sets `source: 'draw'` in the execution context:
+Khi một hành động bắt nguồn từ việc vẽ trên bản đồ, bridge đặt `source: 'draw'` trong ngữ cảnh thực thi:
 
 ```ts
 export type WorkflowContext<T> = {
   action: 'create' | 'update' | 'delete';
   record: Partial<T>;
   isNew: boolean;
-  source: 'draw'; // Flag indicating origin from map drawing
+  source: 'draw'; // Cờ cho biết nguồn gốc từ việc vẽ trên bản đồ
   mapId: string;
 };
 ```
 
-This allows your `WorkflowChain` scenario router to distinguish between drawing on the map versus submitting a manual form modal:
+Điều này cho phép bộ định tuyến kịch bản `WorkflowChain` của bạn phân biệt giữa việc vẽ trên bản đồ so với việc gửi biểu mẫu modal thủ công:
 
 ```ts
 const workflow = new DataWorkflow<PlaceRecord>({
   scenarios: [
     {
-      // Creation triggered by drawing on the map: coordinates already exist
+      // Tạo mới được kích hoạt bằng cách vẽ trên bản đồ: đã có sẵn tọa độ
       matcher: { action: 'create', source: 'draw' },
       chain: createWorkflowChain<PlaceRecord>()
         .prompt(async (ctx) => {
-          // Open simplified prompt: only prompt for Name and Category
+          // Mở hộp thoại hỏi rút gọn: chỉ hỏi Tên và Danh mục
           return await openSimplePromptDialog(ctx);
         }),
     },
     {
-      // Creation triggered from top toolbar: requires manual coordinate input
+      // Tạo mới được kích hoạt từ thanh công cụ trên cùng: yêu cầu nhập tọa độ thủ công
       matcher: { action: 'create', source: 'modal' },
       chain: createWorkflowChain<PlaceRecord>()
         .prompt(async (ctx) => {
@@ -199,4 +199,4 @@ const workflow = new DataWorkflow<PlaceRecord>({
 ```
 
 > [!TIP]
-> If a user cancels the prompt modal after drawing a shape on the map, the workflow chain returns `null`, and the Draw Bridge cleanly cancels the shape without altering the dataset.
+> Nếu người dùng hủy modal nhập liệu sau khi vẽ một hình trên bản đồ, chuỗi workflow sẽ trả về `null`, và Draw Bridge sẽ hủy bỏ hình vẽ một cách gọn gàng mà không làm thay đổi dataset.

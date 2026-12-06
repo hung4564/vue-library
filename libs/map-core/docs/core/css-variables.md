@@ -1,19 +1,19 @@
-# CSS Variables Reference
+# Tham chiếu CSS Variables
 
-All CSS variables in the map library use the `--map-` prefix for consistent scoping and to prevent naming conflicts. The variables follow a hierarchical structure: **Global Theme** -> **Component Specific Mapping**.
+Tất cả các biến CSS trong thư viện bản đồ đều dùng tiền tố `--map-` để cô lập phạm vi nhất quán và tránh xung đột tên. Các biến tuân theo cấu trúc phân cấp: **Global Theme** -> **Ánh xạ theo từng Component**.
 
-## 🎨 Global Theme (Common Colors)
+## 🎨 Global Theme (Màu sắc chung)
 
-Use these variables to customize the look and feel of the entire map library.
+Sử dụng các biến này để tùy chỉnh giao diện của toàn bộ thư viện bản đồ.
 
 ```css
 :root {
-  /* Brand / Primary — chrome, active icons, navigation emphasis */
+  /* Brand / Primary — chrome, icon đang active, nhấn mạnh điều hướng */
   --map-primary-color: #004e98;
   --map-primary-hover-color: #003a72;
   --map-on-primary-color: #ffffff;
 
-  /* Accent — CTA fills (`filled` / `tonal`), status-active, card highlights */
+  /* Accent — nền CTA (`filled` / `tonal`), trạng thái active, highlight card */
   --map-accent-color: #1a73e8;
 
   /* Surfaces & Backgrounds */
@@ -38,18 +38,18 @@ Use these variables to customize the look and feel of the entire map library.
 }
 ```
 
-### Primary vs accent
+### Primary và accent
 
-| Token                       | Role                                                                                                               | Light default |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------- |
-| `--map-primary-color`       | Brand / chrome: active toolbar icons (`--map-button-active-color`), nav emphasis                                   | `#004e98`     |
-| `--map-primary-hover-color` | Hover for primary surfaces                                                                                         | `#003a72`     |
-| `--map-on-primary-color`    | Foreground on solid primary/accent fills (e.g. `variant="filled"` label)                                           | `#ffffff`     |
-| `--map-accent-color`        | CTA and interactive accent: `MapControlButton` `filled`/`tonal`, `--map-status-active-color`, card highlight tints | `#1a73e8`     |
+| Token                       | Vai trò                                                                                                            | Mặc định (Light) |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------ | ---------------- |
+| `--map-primary-color`       | Brand / chrome: icon thanh công cụ đang active (`--map-button-active-color`), nhấn mạnh điều hướng                | `#004e98`        |
+| `--map-primary-hover-color` | Hover cho các bề mặt primary                                                                                       | `#003a72`        |
+| `--map-on-primary-color`    | Màu chữ/icon trên nền primary/accent đặc (ví dụ nhãn `variant="filled"`)                                           | `#ffffff`        |
+| `--map-accent-color`        | CTA và điểm nhấn tương tác: `MapControlButton` `filled`/`tonal`, `--map-status-active-color`, màu highlight card   | `#1a73e8`        |
 
-Override both when rebranding; overriding only `--map-primary-color` leaves CTA buttons on the default accent. Themes set both in [`themes.css`](../../core/src/style/themes.css) (e.g. `.map-theme-light`).
+Hãy ghi đè cả hai khi đổi nhận diện thương hiệu; nếu chỉ ghi đè `--map-primary-color` thì các nút CTA vẫn giữ màu accent mặc định. Các theme thiết lập cả hai trong [`themes.css`](../../core/src/style/themes.css) (ví dụ `.map-theme-light`).
 
-GeoLocateControl also uses `--map-geolocate-dot-color` and `--map-geolocate-accuracy-color` (per theme).
+GeoLocateControl cũng sử dụng `--map-geolocate-dot-color` và `--map-geolocate-accuracy-color` (theo từng theme).
 
 ```css
 :root {
@@ -58,54 +58,54 @@ GeoLocateControl also uses `--map-geolocate-dot-color` and `--map-geolocate-accu
 }
 ```
 
-## 🧩 Component Specific Mapping
+## 🧩 Ánh xạ theo từng Component
 
-Below is the list of specific variables for each component and their default values (which usually point back to the Global Theme).
+Dưới đây là danh sách các biến riêng cho từng component và giá trị mặc định của chúng (thường trỏ ngược về Global Theme).
 
 ### Core - MapControlButton
 
-Stable root: `MapControlButton` (Vue/React map-core), composed from `@hungpvq/*-ui-core` `BaseButton` + `Icon`.
+Root ổn định: `MapControlButton` (Vue/React map-core), được cấu thành từ `BaseButton` + `Icon` của `@hungpvq/*-ui-core`.
 
-**`variant`:** `icon` (default, circular toolbar) · `plain` (transparent icon) · `text` · `tonal` · `outlined` · `filled` (primary CTA; label uses `--map-on-primary-color`).
+**`variant`:** `icon` (mặc định, thanh công cụ dạng tròn) · `plain` (icon trong suốt) · `text` · `tonal` · `outlined` · `filled` (CTA chính; nhãn dùng `--map-on-primary-color`).
 
-**`size`:** `small` (24px) · `medium` (32px, default) · `large` (40px), or a numeric px value. Applies to **every** variant (`icon`/`plain` → square hit box; label variants → `min-height` + horizontal padding + font).
+**`size`:** `small` (24px) · `medium` (32px, mặc định) · `large` (40px), hoặc giá trị số tính bằng px. Áp dụng cho **mọi** variant (`icon`/`plain` → vùng bấm hình vuông; các variant có nhãn → `min-height` + padding ngang + font).
 
 ```vue
 <MapControlButton variant="plain" size="small" />
 <MapControlButton variant="filled" size="large">Save</MapControlButton>
 ```
 
-CSS classes: `map-control-button--{variant}`, `map-control-button--size-{small|medium|large}`.
+Các class CSS: `map-control-button--{variant}`, `map-control-button--size-{small|medium|large}`.
 
-| Token / class                 | Role                                        | Default                                       |
-| ----------------------------- | ------------------------------------------- | --------------------------------------------- |
-| `--map-button-size`           | Label-variant min-height; set by size class | `32px` (`medium`)                             |
-| `--map-button-pad-x`          | Label-variant horizontal padding            | `12px`                                        |
-| `--map-button-font-size`      | Label-variant font size                     | `12px`                                        |
-| `--map-button-bg`             | Icon chrome background                      | `var(--map-surface-color, #ffffff)`           |
-| `--map-button-active-color`   | Active icon color                           | `var(--map-primary-color, #004e98)`           |
-| `--map-button-hover-bg`       | Default hover fill                          | `var(--map-hover-color, #f5f5f5)`             |
-| `--map-button-disabled-color` | Disabled icon color                         | `var(--map-disabled-color, rgba(0,0,0,0.25))` |
-| `--map-on-primary-color`      | `filled` label on accent                    | `var(--map-text-inverse, #fff)`               |
+| Token / class                 | Vai trò                                            | Mặc định                                      |
+| ----------------------------- | -------------------------------------------------- | --------------------------------------------- |
+| `--map-button-size`           | min-height cho variant có nhãn; đặt theo class size | `32px` (`medium`)                             |
+| `--map-button-pad-x`          | Padding ngang cho variant có nhãn                  | `12px`                                        |
+| `--map-button-font-size`      | Cỡ chữ cho variant có nhãn                         | `12px`                                        |
+| `--map-button-bg`             | Nền cho nút dạng icon                              | `var(--map-surface-color, #ffffff)`           |
+| `--map-button-active-color`   | Màu icon khi active                                | `var(--map-primary-color, #004e98)`           |
+| `--map-button-hover-bg`       | Màu nền mặc định khi hover                         | `var(--map-hover-color, #f5f5f5)`             |
+| `--map-button-disabled-color` | Màu icon khi bị vô hiệu hóa                        | `var(--map-disabled-color, rgba(0,0,0,0.25))` |
+| `--map-on-primary-color`      | Nhãn `filled` trên nền accent                      | `var(--map-text-inverse, #fff)`               |
 
-Guidance: dense lists (layer rows) → `size="small"`; header / toolbar beside draggable chrome → `medium` (matches 32×32 `hungpvq-draggable-button`). Size/variant helpers: `@hungpvq/map-core` (`resolveMapButtonSizePx`, `MAP_BUTTON_VARIANTS`, …).
+Hướng dẫn: danh sách dày đặc (các hàng layer) → `size="small"`; header / thanh công cụ cạnh chrome kéo thả → `medium` (khớp với `hungpvq-draggable-button` 32×32). Các helper về size/variant: `@hungpvq/map-core` (`resolveMapButtonSizePx`, `MAP_BUTTON_VARIANTS`, …).
 
 ### Core - CopyButton
 
-`CopyButton` lives on `@hungpvq/vue-ui-core` / `@hungpvq/react-ui-core` (not map-core). Clipboard copy with short icon/title feedback — **no toast**.
+`CopyButton` nằm trong `@hungpvq/vue-ui-core` / `@hungpvq/react-ui-core` (không nằm trong map-core). Sao chép vào clipboard kèm phản hồi ngắn bằng icon/title — **không dùng toast**.
 
-Success: `mdiContentCopy` → `mdiCheck`, title → `copiedTitle` (“Copied”), then revert (~1.5s).
+Khi thành công: `mdiContentCopy` → `mdiCheck`, title → `copiedTitle` (“Copied”), sau đó trở lại bình thường (~1.5s).
 
-| Prop          | Default             | Notes                          |
-| ------------- | ------------------- | ------------------------------ |
-| `value`       | `''`                | Text written to clipboard      |
-| `title`       | `'Copy'`            | Idle tooltip / aria-label      |
-| `copiedTitle` | `'Copied'`          | Feedback tooltip / aria-label  |
-| `variant`     | `'plain'`           | Same tokens as `BaseButton`    |
-| `size`        | `'small'`           | Same tokens as `BaseButton`    |
-| `iconSize`    | `14`                | SvgIcon / @mdi/react size (px) |
-| `labeled`     | `false`             | Also show title text           |
-| `disabled`    | auto when empty/`—` | Or force via prop              |
+| Prop          | Mặc định            | Ghi chú                              |
+| ------------- | ------------------- | ------------------------------------ |
+| `value`       | `''`                | Văn bản được ghi vào clipboard       |
+| `title`       | `'Copy'`            | Tooltip / aria-label khi chờ         |
+| `copiedTitle` | `'Copied'`          | Tooltip / aria-label phản hồi        |
+| `variant`     | `'plain'`           | Cùng các token như `BaseButton`      |
+| `size`        | `'small'`           | Cùng các token như `BaseButton`      |
+| `iconSize`    | `14`                | Kích thước SvgIcon / @mdi/react (px) |
+| `labeled`     | `false`             | Hiển thị thêm văn bản title          |
+| `disabled`    | tự động khi rỗng/`—` | Hoặc ép buộc qua prop               |
 
 ```vue
 <CopyButton :value="row.value" :title="trans('map.info-control.copy')" :copied-title="trans('map.info-control.copied')" />
@@ -119,29 +119,29 @@ Success: `mdiContentCopy` → `mdiCheck`, title → `copiedTitle` (“Copied”)
 />
 ```
 
-**Rule:** do **not** hand-roll a map-core copy wrapper. Low-level `copyText` / `createCopyFeedback` remain Stable on `@hungpvq/map-core` for non-button flows (menus, programmatic copy).
+**Quy tắc:** **không** tự viết lại một copy wrapper riêng trong map-core. Các hàm mức thấp `copyText` / `createCopyFeedback` vẫn là Stable trên `@hungpvq/map-core` cho các luồng không dùng nút bấm (menu, sao chép bằng code).
 
 ### Core - General (Map/Card)
 
-- `--map-card-bg`: themed translucent overlays (light = near-white; vibrant/ocean/forest/sunset = tinted panels; dark/slate = dark overlays)
-- `--map-card-text`: follows theme text
-- `--map-card-highlight-bg`: accent / primary highlight
+- `--map-card-bg`: lớp phủ bán trong suốt theo theme (light = gần trắng; vibrant/ocean/forest/sunset = panel pha màu; dark/slate = lớp phủ tối)
+- `--map-card-text`: theo màu chữ của theme
+- `--map-card-highlight-bg`: màu nhấn accent / primary
 
-Named classes: `map-theme-light`, `map-theme-dark`, `map-theme-vibrant`, `map-theme-ocean`, `map-theme-forest`, `map-theme-sunset`, `map-theme-slate`.
+Các class đặt tên sẵn: `map-theme-light`, `map-theme-dark`, `map-theme-vibrant`, `map-theme-ocean`, `map-theme-forest`, `map-theme-sunset`, `map-theme-slate`.
 
-| Theme     | Feel                             |
-| --------- | -------------------------------- |
-| `light`   | Neutral white + blue             |
-| `dark`    | Charcoal + sky blue              |
-| `vibrant` | Lavender panels + purple/magenta |
-| `ocean`   | Aqua panels + teal/cyan          |
-| `forest`  | Sage panels + green              |
-| `sunset`  | Peach panels + coral/amber       |
-| `slate`   | Steel dark + cyan accent         |
+| Theme     | Phong cách                        |
+| --------- | --------------------------------- |
+| `light`   | Trắng trung tính + xanh dương     |
+| `dark`    | Than chì + xanh da trời           |
+| `vibrant` | Panel oải hương + tím/hồng cánh sen |
+| `ocean`   | Panel xanh nước biển + xanh ngọc/cyan |
+| `forest`  | Panel xô thơm + xanh lá           |
+| `sunset`  | Panel màu đào + san hô/hổ phách   |
+| `slate`   | Tối màu thép + điểm nhấn cyan     |
 
-Draggable overlays alias these as `--card-background-color` / `--card-color`. Apply a theme class on `html` (or use [`ThemeControl`](./module/ThemeControl.md) / `bootstrapMapTheme()`).
+Các lớp phủ kéo thả (draggable) ánh xạ các biến này thành `--card-background-color` / `--card-color`. Áp dụng class theme lên thẻ `html` (hoặc dùng [`ThemeControl`](./module/ThemeControl.md) / `bootstrapMapTheme()`).
 
-When `prefers-contrast: more` is active, `html` also gets `map-theme-contrast` (stronger `--map-border-color` / focus outlines). See [`themes.css`](../../core/src/style/themes.css).
+Khi `prefers-contrast: more` được bật, `html` cũng nhận thêm `map-theme-contrast` (`--map-border-color` / viền focus đậm hơn). Xem [`themes.css`](../../core/src/style/themes.css).
 
 ### Measurement - MeasurementControl
 
@@ -149,7 +149,7 @@ When `prefers-contrast: more` is active, `html` also gets `map-theme-contrast` (
 
 ### Dataset - LayerList / Menu
 
-- `--map-layer-menu-bg`: `#ecf0f1` (Specific light grey)
+- `--map-layer-menu-bg`: `#ecf0f1` (Xám nhạt đặc trưng)
 - `--map-layer-menu-text`: `var(--map-text-primary, #333)`
 - `--map-layer-menu-hover-bg`: `var(--map-primary-color, #004e98)`
 - `--map-layer-menu-hover-text`: `var(--map-text-inverse, #fff)`
@@ -170,10 +170,10 @@ When `prefers-contrast: more` is active, `html` also gets `map-theme-contrast` (
 - `--map-inspect-text`: `var(--map-text-primary, #333)`
 - `--map-inspect-border`: `var(--map-border-color, #ccc)`
 
-### Draw - DrawControl (Advanced)
+### Draw - DrawControl (Nâng cao)
 
-- `primaryColor`: Initializer primary color for drawing layers.
-- `activeColor`: Initializer active/selected color for drawing layers.
+- `primaryColor`: Màu chính khởi tạo cho các layer vẽ.
+- `activeColor`: Màu active/được chọn khởi tạo cho các layer vẽ.
 
 ### Draw - DrawToolbar
 
@@ -185,20 +185,20 @@ When `prefers-contrast: more` is active, `html` also gets `map-theme-contrast` (
 - `--map-basemap-active-color`: `var(--map-primary-color, #1a73e8)`
 - `--map-basemap-tag-bg`: `var(--map-primary-color, #1a73e8)`
 
-## 🎨 Standard Themes Usage
+## 🎨 Sử dụng Theme chuẩn
 
-Theme tokens ship in `@hungpvq/map-core` (`src/style/themes.css`, pulled in via package `style.css`). Prefer **`bootstrapMapTheme` / `ThemeControl`** over hand-importing the CSS file.
+Các token theme được đóng gói trong `@hungpvq/map-core` (`src/style/themes.css`, được kéo vào qua `style.css` của gói). Hãy ưu tiên **`bootstrapMapTheme` / `ThemeControl`** thay vì tự tay import file CSS đó.
 
-### How to use:
+### Cách sử dụng:
 
-1. **Import map-core styles** (includes theme tokens) in your entry file:
+1. **Import styles của map-core** (bao gồm các token theme) trong file entry của bạn:
 
 ```typescript
 import '@hungpvq/map-core/style.css';
-// + framework adapter CSS as needed, e.g. '@hungpvq/vue-map-core/style.css'
+// + CSS của framework adapter nếu cần, ví dụ '@hungpvq/vue-map-core/style.css'
 ```
 
-2. **Bootstrap or use ThemeControl** (process-global on `html` by default):
+2. **Khởi tạo hoặc dùng ThemeControl** (mặc định áp dụng toàn cục trên `html`):
 
 ```typescript
 import { bootstrapMapTheme } from '@hungpvq/map-core/theme';
@@ -206,7 +206,7 @@ import { bootstrapMapTheme } from '@hungpvq/map-core/theme';
 bootstrapMapTheme('auto');
 ```
 
-3. **Optional:** apply a class to a parent for a one-off chrome override (see [ThemeControl — per-map](./module/ThemeControl.md#optional-per-map-theme-override-advanced)):
+3. **Tùy chọn:** áp dụng class lên thẻ cha để ghi đè giao diện cục bộ một lần (xem [ThemeControl — ghi đè theo từng bản đồ](./module/ThemeControl.md#optional-per-map-theme-override-advanced)):
 
 ```html
 <!-- Dark Theme -->
@@ -215,32 +215,32 @@ bootstrapMapTheme('auto');
 
 ## 📦 Box model (`box-sizing`)
 
-Map UI packages set `box-sizing: border-box` on their own roots so host apps **do not** need a Tailwind-style global:
+Các gói giao diện bản đồ đặt sẵn `box-sizing: border-box` trên root của chính chúng để ứng dụng chủ **không** cần một rule toàn cục kiểu Tailwind:
 
 ```css
 *, *::before, *::after { box-sizing: border-box; border-width: 0; … }
 ```
 
-| Package CSS                                    | Covers                                                                                          |
+| Package CSS                                    | Phạm vi bao phủ                                                                                 |
 | ---------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `@hungpvq/map-core/style.css`                  | `.map-container` (+ descendants), `.module__container`, `.map-context-menu`, `.map-error-toast` |
+| `@hungpvq/map-core/style.css`                  | `.map-container` (+ phần tử con), `.module__container`, `.map-context-menu`, `.map-error-toast` |
 | `@hungpvq/draggable` / `*-draggable/style.css` | Popup / modal / drawer / float / sidebar / card / context-menu portals                          |
-| `@hungpvq/map-debug/style.css`                 | Floating Devtools shell + viewers                                                               |
+| `@hungpvq/map-debug/style.css`                 | Khung Devtools nổi + các trình xem                                                              |
 
-Without border-box, patterns like `width: 100%` + horizontal padding (e.g. layer-detail rows in `.table-show-info`) overflow parents with `overflow: auto` and show an unwanted scrollbar.
+Nếu không có `border-box`, các bố cục như `width: 100%` + padding ngang (ví dụ các hàng chi tiết layer trong `.table-show-info`) sẽ bị tràn phần tử cha có `overflow: auto` và hiện thanh cuộn không mong muốn.
 
-Do **not** rely on `border-width: 0` from a host reset — map components set borders explicitly.
+**Không** dựa vào `border-width: 0` từ reset của ứng dụng chủ — các component bản đồ tự thiết lập viền một cách tường minh.
 
-## 🚀 Manual Customization
+## 🚀 Tùy chỉnh thủ công
 
 ```css
-/* Override colors globally */
+/* Ghi đè màu sắc toàn cục */
 :root {
   --map-primary-color: #ff5722;
   --map-text-primary: #212121;
 }
 
-/* Dark Mode support */
+/* Hỗ trợ Dark Mode */
 [data-theme='dark'] {
   --map-surface-color: #1e1e1e;
   --map-text-primary: #e0e0e0;

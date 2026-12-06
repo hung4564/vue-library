@@ -1,38 +1,38 @@
 # BaseMap Control
 
-## Usecase
+## Trường hợp sử dụng
 
-- Allow end users to switch base layers (streets/satellite/dark) quickly.
-- Preconfigure a curated list of base maps for consistency across apps.
+- Cho phép người dùng cuối chuyển đổi nhanh các lớp nền (đường phố/vệ tinh/tối).
+- Cấu hình sẵn danh sách bản đồ nền được tuyển chọn để đồng nhất giữa các ứng dụng.
 
 ## Props
 
 <!--@include: ../../module/props.md-->
 
-and
+và
 
-| Prop              | Description                                                                                                     | Type      | Required | Default Value     |
-| ----------------- | --------------------------------------------------------------------------------------------------------------- | --------- | -------- | ----------------- |
-| `title`           |                                                                                                                 | `string`  | `false`  | ``                |
-| `defaultBaseMap`  |                                                                                                                 | `string`  | `false`  | `Open Street Map` |
-| `controlIcon`     |                                                                                                                 | `string`  | `false`  | ``                |
-| `baseMaps`        | BaseMapItem[]                                                                                                   | `array`   | `false`  | ``                |
-| `showOpacity`     | Show opacity slider in the settings popup                                                                       | `boolean` | `false`  | `false`           |
-| `allowAddBasemap` | Show an **Add** tile in the basemap grid (opens URL form). Custom tiles show a remove control on the thumbnail. | `boolean` | `false`  | `false`           |
+| Prop              | Mô tả                                                                                                                        | Kiểu dữ liệu | Bắt buộc | Giá trị mặc định  |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------ | -------- | ----------------- |
+| `title`           |                                                                                                                              | `string`     | `false`  | ``                |
+| `defaultBaseMap`  |                                                                                                                              | `string`     | `false`  | `Open Street Map` |
+| `controlIcon`     |                                                                                                                              | `string`     | `false`  | ``                |
+| `baseMaps`        | BaseMapItem[]                                                                                                                | `array`      | `false`  | ``                |
+| `showOpacity`     | Hiển thị thanh trượt độ mờ (opacity) trong popup cài đặt                                                                     | `boolean`    | `false`  | `false`           |
+| `allowAddBasemap` | Hiển thị ô **Add** trong lưới bản đồ nền (mở form nhập URL). Các ô tùy chỉnh sẽ hiển thị nút xóa trên ảnh thu nhỏ.            | `boolean`    | `false`  | `false`           |
 
 ## Slots
 
-| Name      | Description |
-| --------- | ----------- |
-| `default` | id:string   |
+| Tên       | Mô tả     |
+| --------- | --------- |
+| `default` | id:string |
 
 ## Events
 
-| Event            | Payload   | Description                |
-| ---------------- | --------- | -------------------------- |
-| `basemap-change` | `Basemap` | Fired when basemap changes |
+| Event            | Payload   | Mô tả                              |
+| ---------------- | --------- | ---------------------------------- |
+| `basemap-change` | `Basemap` | Được kích hoạt khi bản đồ nền thay đổi |
 
-## Usage
+## Cách sử dụng
 
 ### Vue
 

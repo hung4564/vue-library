@@ -1,8 +1,8 @@
 # Source
 
-Data source for MapLibre layers. Put the source node **before** the layer node on the same parent (or set `layer.dependsOn`).
+Nguồn dữ liệu cho các layer MapLibre. Đặt node source **trước** node layer trên cùng dataset cha (hoặc đặt `layer.dependsOn`).
 
-**Events:** none.
+**Sự kiện:** không có.
 
 ## GeoJSON
 
@@ -21,22 +21,22 @@ const source = createDatasetPartGeojsonSourceComponent(
       },
     ],
   },
-  { generateId: true }, // optional: promoteId | generateId
+  { generateId: true }, // tùy chọn: promoteId | generateId
 );
 ```
 
-| Argument             | Type          | Role                                 |
-| -------------------- | ------------- | ------------------------------------ |
-| `name`               | `string`      | Source id on the map                 |
-| `data`               | GeoJSON / URL | `GeoJSONSourceSpecification['data']` |
-| `options.promoteId`  | `string`      | Feature id from a property           |
-| `options.generateId` | `boolean`     | Let MapLibre generate ids            |
+| Tham số              | Kiểu          | Vai trò                               |
+| -------------------- | ------------- | ------------------------------------- |
+| `name`               | `string`      | Id của source trên bản đồ             |
+| `data`               | GeoJSON / URL | `GeoJSONSourceSpecification['data']`  |
+| `options.promoteId`  | `string`      | Lấy feature id từ một property        |
+| `options.generateId` | `boolean`     | Để MapLibre tự sinh id                |
 
-After add: `source.updateData(map, nextGeoJSON)` to replace features.
+Sau khi thêm vào bản đồ: gọi `source.updateData(map, nextGeoJSON)` để thay thế dữ liệu feature.
 
-**`createGeoJsonDataset`:** stamps every feature with `properties._id` (`GEOJSON_FEATURE_ID_KEY` / `ensureGeojsonFeatureIds`) when no id exists, and sets source `promoteId: '_id'` so MapLibre `feature.id` matches Identify ↔ AttributeTable after zoom. Prefer this over `generateId` when you need table select / highlight sync. Manual sources should pass `promoteId: '_id'` (or your business id field) the same way.
+**`createGeoJsonDataset`:** tự gắn `properties._id` (`GEOJSON_FEATURE_ID_KEY` / `ensureGeojsonFeatureIds`) cho mọi feature chưa có id, và đặt `promoteId: '_id'` cho source để `feature.id` trong MapLibre khớp giữa Identify ↔ AttributeTable sau khi zoom. Hãy ưu tiên cách này thay cho `generateId` khi cần đồng bộ chọn dòng / highlight bảng thuộc tính. Khi tạo source thủ công cũng nên truyền `promoteId: '_id'` (hoặc trường id nghiệp vụ của bạn) tương tự.
 
-When the list has **Export** / **Attribute table** menus (opt-in via `addMenu`, or from `createGeoJsonDataset`), Export downloads this source as GeoJSON / KML / CSV / Shapefile and Attribute table lists feature properties. See [Export](./export.md) and [Attribute table](./attribute-table.md).
+Khi danh sách có menu **Export** / **Attribute table** (tự thêm qua `addMenu`, hoặc có sẵn từ `createGeoJsonDataset`), Export sẽ tải source này về dạng GeoJSON / KML / CSV / Shapefile và Attribute table sẽ liệt kê thuộc tính các feature. Xem [Export](./export.md) và [Attribute table](./attribute-table.md).
 
 ## Raster tiles
 
@@ -53,7 +53,7 @@ const raster = createDatasetPartRasterSourceComponent('raster-source', {
 });
 ```
 
-Second argument is a MapLibre `RasterSourceSpecification`.
+Tham số thứ hai là `RasterSourceSpecification` của MapLibre.
 
 ## Vector tiles
 
@@ -69,7 +69,7 @@ const vector = createDatasetPartVectorTileComponent('vector-source', {
 });
 ```
 
-Second argument is a partial `VectorSourceSpecification` (`type: 'vector'` is set for you).
+Tham số thứ hai là một phần của `VectorSourceSpecification` (`type: 'vector'` được tự động gán).
 
 ### Dataset builder
 
@@ -86,13 +86,13 @@ const dataset = createVectorTileDataset({
 });
 ```
 
-For MBTiles / PMTiles opened via CreateControl, `tiles` uses **`mbtilesLocalTilesUrl(id)`** → `mbtiles-local://…` or **`pmtilesLocalTilesUrl(id)`** → `pmtiles-local://…` after `openMbtilesArchive` / `openPmtilesUrl` / `openPmtilesFile` (worker id `vectortile` + `ensureVectorTileProtocols` → MapLibre `addProtocol`). **Open prefers the vector-tile worker**; main-thread fallback when the worker cannot start. Protocol `get-tile` uses the in-process registry when present, otherwise RPCs to the worker. Vector archives: **one source-layer** → flat list; **two or more** → one parent GroupSubList (master checkbox) with each selected `source-layer` as a SubList. Raster archives use `createRasterUrlDataset` with the same protocol URL.
+Với MBTiles / PMTiles mở qua CreateControl, `tiles` dùng **`mbtilesLocalTilesUrl(id)`** → `mbtiles-local://…` hoặc **`pmtilesLocalTilesUrl(id)`** → `pmtiles-local://…` sau khi gọi `openMbtilesArchive` / `openPmtilesUrl` / `openPmtilesFile` (worker id `vectortile` + `ensureVectorTileProtocols` → MapLibre `addProtocol`). **Ưu tiên mở qua vector-tile worker**; tự động fallback về main-thread nếu worker không khởi động được. Giao thức `get-tile` dùng registry trong process nếu có, ngược lại gọi RPC tới worker. Kho lưu trữ vector: **1 source-layer** → danh sách phẳng; **≥ 2** → 1 GroupSubList cha (checkbox tổng) với từng `source-layer` được chọn làm SubList. Kho lưu trữ raster dùng `createRasterUrlDataset` với cùng URL giao thức đó.
 
-For **TileJSON** (`LAYER_TYPES.tilejson` / `ConfigTilejsonHelper`), CreateControl fetches the document URL (`loadCreateControlTileJsonFromUrl`), resolves relative `tiles[]` templates (keeps `{z}/{x}/{y}`), and creates via `createVectorTileDataset` with those HTTP(S) templates (no archive protocol). Sample list: `TILEJSON_SAMPLES` — [MapLibre demotiles tiles.json](https://demotiles.maplibre.org/tiles/tiles.json).
+Với **TileJSON** (`LAYER_TYPES.tilejson` / `ConfigTilejsonHelper`), CreateControl tải tài liệu từ URL (`loadCreateControlTileJsonFromUrl`), phân giải các template `tiles[]` tương đối (giữ `{z}/{x}/{y}`), và tạo qua `createVectorTileDataset` với các HTTP(S) template đó (không dùng archive protocol). Danh sách mẫu: `TILEJSON_SAMPLES` — [MapLibre demotiles tiles.json](https://demotiles.maplibre.org/tiles/tiles.json).
 
-For **FileGDB** (`LAYER_TYPES.filegdb` / `ConfigFilegdbHelper`), CreateControl accepts a `.gdb.zip` / `*_gdb.zip` or a `.gdb` folder (optional peer `gdal3.js`), drops non-spatial tables, converts each drawable feature class to GeoJSON, then creates via `createGeoJsonLayersDataset` (MBTiles-like GroupSubList; source-layer checkboxes with feature count / geometry / fields chips; no style/color UI; always auto paint + per-class chart colors; parent/child fill bound). Helpers: `summarizeFileGdbLayerMeta`, `createControlGeojsonPreviewPatch(..., layers)`.
+Với **FileGDB** (`LAYER_TYPES.filegdb` / `ConfigFilegdbHelper`), CreateControl nhận `.gdb.zip` / `*_gdb.zip` hoặc thư mục `.gdb` (optional peer `gdal3.js`), bỏ qua các bảng phi không gian, chuyển từng feature class vẽ được sang GeoJSON, rồi tạo qua `createGeoJsonLayersDataset` (GroupSubList giống MBTiles; checkbox theo source-layer kèm chip số lượng feature / geometry / fields; không có UI chỉnh style/màu; luôn tự động tô màu theo bảng màu từng lớp; hỗ trợ fill bound ở cha/con). Helper: `summarizeFileGdbLayerMeta`, `createControlGeojsonPreviewPatch(..., layers)`.
 
-## With a layer
+## Kết hợp với Layer
 
 ```ts
 const layer = createMultiMapboxLayerComponent('layer', [new LayerSimpleMapboxBuild().setStyleType('point').setColor('#ff6b6b').build()]);

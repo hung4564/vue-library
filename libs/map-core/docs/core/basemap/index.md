@@ -1,12 +1,12 @@
-# Map Basemap docs
+# Tài liệu Map Basemap
 
-> Vue.js library for managing and switching between different base map types
+> Thư viện Vue.js để quản lý và chuyển đổi giữa các loại bản đồ nền (basemap) khác nhau
 
-## 🚀 Introduction
+## 🚀 Giới thiệu
 
-Map Basemap is a Vue.js library that provides components for managing and switching between different base map types. The library supports various base map types including satellite, street, terrain, and custom maps.
+Map Basemap là một thư viện Vue.js cung cấp các component để quản lý và chuyển đổi giữa các loại bản đồ nền khác nhau. Thư viện hỗ trợ nhiều loại bản đồ nền bao gồm bản đồ vệ tinh, đường phố, địa hình và bản đồ tùy chỉnh.
 
-## 📦 Installation
+## 📦 Cài đặt
 
 ### Vue
 
@@ -20,25 +20,25 @@ npm install @hungpvq/vue-map-core
 npm install @hungpvq/react-map-core
 ```
 
-## 🎯 Features
+## 🎯 Tính năng
 
-- ✅ **Multiple basemaps** - Support for various base map types
-- ✅ **Basemap controls** - Easy switching between base maps
-- ✅ **Custom basemaps** - Add your own custom base maps
-- ✅ **Basemap cards** - Visual base map selection cards
-- ✅ **Basemap tags** - Categorize base maps with tags
-- ✅ **Responsive design** - Mobile-friendly interface
-- ✅ **TypeScript support** - Full TypeScript support
-- ✅ **Vue 3 Composition API** - Modern Vue 3 Composition API
-- ✅ **React** - Components and hooks via `@hungpvq/react-map-core`
+- ✅ **Nhiều bản đồ nền** - Hỗ trợ nhiều loại bản đồ nền khác nhau
+- ✅ **Basemap controls** - Chuyển đổi dễ dàng giữa các bản đồ nền
+- ✅ **Bản đồ nền tùy chỉnh** - Thêm bản đồ nền tùy chỉnh của riêng bạn
+- ✅ **Thẻ bản đồ nền (Basemap cards)** - Thẻ chọn bản đồ nền trực quan
+- ✅ **Thẻ tag bản đồ nền (Basemap tags)** - Phân loại bản đồ nền bằng các tag
+- ✅ **Thiết kế responsive** - Giao diện thân thiện với thiết bị di động
+- ✅ **Hỗ trợ TypeScript** - Hỗ trợ đầy đủ TypeScript
+- ✅ **Vue 3 Composition API** - Sử dụng Vue 3 Composition API hiện đại
+- ✅ **React** - Các component và hook thông qua `@hungpvq/react-map-core`
 
-## 🚀 Usage
+## 🚀 Cách sử dụng
 
 <!--@include: ./examples/simple.md -->
 <!--@include: ./examples/custom.md -->
 <!--@include: ./examples/hook.md -->
 
-### With Map Core
+### Kết hợp với Map Core
 
 #### Vue
 
@@ -48,11 +48,11 @@ npm install @hungpvq/react-map-core
     :mapId="mapId"
     @mapLoaded="onMapLoaded"
   >
-    <!-- Core controls -->
+    <!-- Các control lõi -->
     <ZoomControl position="top-right" />
     <HomeControl position="top-right" />
 
-    <!-- Basemap controls -->
+    <!-- Các control bản đồ nền -->
     <BaseMapControl position="bottom-left" />
     <BaseMapTagControl position="bottom-left" />
   </Map>
@@ -85,7 +85,7 @@ function App() {
 }
 ```
 
-### With Dataset Management
+### Kết hợp với quản lý Dataset
 
 #### Vue
 

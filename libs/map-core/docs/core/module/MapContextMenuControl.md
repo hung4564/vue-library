@@ -1,47 +1,47 @@
 # MapContextMenuControl
 
-Right-click the map to open a context menu: coordinates, copy GeoJSON, center / zoom, Quick analysis, Google Maps / Earth.
+Nhấp chuột phải lên bản đồ để mở menu ngữ cảnh: tọa độ, sao chép GeoJSON, căn giữa / phóng to, Phân tích nhanh (Quick analysis), Google Maps / Earth.
 
-Uses `EventContextMenu` (same pattern as `EventClick`) through `useEventMap`. Needs `ActionControl` on the map (already mounted by `Map`).
+Sử dụng `EventContextMenu` (cùng mẫu với `EventClick`) thông qua `useEventMap`. Cần có `ActionControl` trên bản đồ (đã được `Map` mount sẵn).
 
-## Usecase
+## Mục đích sử dụng
 
-- Inspect a clicked point (lat, lng).
-- Copy a GeoJSON Point, center or zoom the map, open Google Maps / Earth.
-- Turn items on/off, or add your own with `createMapMenuBuilder()` / `createMenuBuilder()`.
+- Kiểm tra điểm vừa nhấp (lat, lng).
+- Sao chép một điểm GeoJSON Point, căn giữa hoặc thu phóng bản đồ, mở Google Maps / Earth.
+- Bật/tắt các mục, hoặc tự thêm mục của riêng bạn với `createMapMenuBuilder()` / `createMenuBuilder()`.
 
 ## Props
 
 <!--@include: ./props.md-->
 
-and
+và
 
-| Prop         | Description                                                                     | Type                     | Required | Default       |
-| ------------ | ------------------------------------------------------------------------------- | ------------------------ | -------- | ------------- |
-| `items`      | Full menu (skips built-ins). Same shape as `createMenuBuilder().item().build()` | `MapContextMenuItem[]`   | `false`  | built-in list |
-| `include`    | Only these built-in ids                                                         | `MapContextMenuItemId[]` | `false`  | all           |
-| `exclude`    | Hide these built-in ids                                                         | `MapContextMenuItemId[]` | `false`  | `[]`          |
-| `extra`      | Appended items                                                                  | `MapContextMenuItem[]`   | `false`  | `[]`          |
-| `prepend`    | Prepended items                                                                 | `MapContextMenuItem[]`   | `false`  | `[]`          |
-| `showCoords` | Show lat,lng header (click to copy)                                             | `boolean`                | `false`  | `true`        |
-| `enabled`    | Listen to right-click                                                           | `boolean`                | `false`  | `true`        |
-| `zoomDelta`  | Zoom step for **Zoom in here**                                                  | `number`                 | `false`  | `2`           |
+| Prop         | Mô tả                                                                             | Kiểu                     | Bắt buộc | Mặc định          |
+| ------------ | --------------------------------------------------------------------------------- | ------------------------ | -------- | ----------------- |
+| `items`      | Toàn bộ menu (bỏ qua các mục tích hợp sẵn). Cùng cấu trúc `createMenuBuilder().item().build()` | `MapContextMenuItem[]`   | `false`  | danh sách mặc định |
+| `include`    | Chỉ giữ các id tích hợp sẵn này                                                   | `MapContextMenuItemId[]` | `false`  | tất cả            |
+| `exclude`    | Ẩn các id tích hợp sẵn này                                                        | `MapContextMenuItemId[]` | `false`  | `[]`              |
+| `extra`      | Các mục nối thêm vào cuối                                                         | `MapContextMenuItem[]`   | `false`  | `[]`              |
+| `prepend`    | Các mục chèn thêm vào đầu                                                         | `MapContextMenuItem[]`   | `false`  | `[]`              |
+| `showCoords` | Hiển thị phần đầu lat,lng (bấm để sao chép)                                       | `boolean`                | `false`  | `true`            |
+| `enabled`    | Lắng nghe sự kiện chuột phải                                                      | `boolean`                | `false`  | `true`            |
+| `zoomDelta`  | Bước zoom cho **Zoom in here**                                                    | `number`                 | `false`  | `2`               |
 
-Built-in ids: `copy-geojson`, `center-here`, `zoom-in-here`, `quick-analysis`, `identify-here`, `add-geojson-here`, `copy-coords`, `copy-wkt`, `google-maps`, `google-earth`. Extra add-layer items use their own ids (default `buffer-500m`, `buffer-1000m`, `buffer-5000m`).
+Các id tích hợp sẵn: `copy-geojson`, `center-here`, `zoom-in-here`, `quick-analysis`, `identify-here`, `add-geojson-here`, `copy-coords`, `copy-wkt`, `google-maps`, `google-earth`. Các mục thêm layer bổ sung dùng id riêng (mặc định `buffer-500m`, `buffer-1000m`, `buffer-5000m`).
 
-**Identify features** (under Quick analysis) is added only when [`IdentifyControl`](/map/dataset/module/IdentifyControl) is mounted. Clicking it runs the same query and opens that panel.
+**Identify features** (nằm dưới Quick analysis) chỉ được thêm khi [`IdentifyControl`](/map/dataset/module/IdentifyControl) được mount. Bấm vào mục này sẽ chạy truy vấn tương ứng và mở panel đó.
 
-**Add GeoJSON here** items (under Quick analysis) are added only when [`LayerControl`](/map/dataset/module/LayerControl) is mounted: **Buffer 500 m here**, **Buffer 1 km here**, **Buffer 5 km here**. Exclude the group with `add-geojson-here`, or a single item with its id (`buffer-500m`).
+Các mục **Add GeoJSON here** (nằm dưới Quick analysis) chỉ được thêm khi [`LayerControl`](/map/dataset/module/LayerControl) được mount: **Buffer 500 m here**, **Buffer 1 km here**, **Buffer 5 km here**. Loại trừ cả nhóm bằng `add-geojson-here`, hoặc từng mục bằng id của nó (`buffer-500m`).
 
-## Events
+## Sự kiện
 
-| Name                            | Payload                                             |
+| Tên                             | Payload                                             |
 | ------------------------------- | --------------------------------------------------- |
 | Vue `open` / React `onOpen`     | `MapContextMenuTarget` (`lngLat`, `point`, `mapId`) |
 | Vue `close` / React `onClose`   | —                                                   |
 | Vue `select` / React `onSelect` | `{ item, target }`                                  |
 
-## Usage
+## Cách sử dụng
 
 ### Vue
 
@@ -58,7 +58,7 @@ import '@hungpvq/vue-map-core/style.css';
 </template>
 ```
 
-Hide some items, add one with `createMenuBuilder` (or `createMapMenuBuilder` / `createMapContextMenuBuilder`):
+Ẩn bớt một số mục, thêm mục mới bằng `createMenuBuilder` (hoặc `createMapMenuBuilder` / `createMapContextMenuBuilder`):
 
 ```ts
 import { createMenuBuilder, createMapContextMenuBuilder } from '@hungpvq/map-dataset/menu';
@@ -92,7 +92,7 @@ const fromCore = createMapMenuBuilder()
 <MapContextMenuControl :exclude="['copy-geojson']" :extra="[extra, also, fromCore]" />
 ```
 
-Without a menu UI, listen yourself:
+Tự lắng nghe mà không dùng giao diện menu:
 
 ```ts
 import { EventContextMenu } from '@hungpvq/map-core/event';

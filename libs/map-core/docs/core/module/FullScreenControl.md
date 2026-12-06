@@ -1,31 +1,31 @@
 # FullScreenControl
 
-## Usecase
+## Mục đích sử dụng
 
-- Present the map in full screen for demos or dashboards.
-- Improve focus on the map by hiding surrounding layout when needed.
+- Trình bày bản đồ toàn màn hình cho các bản demo hoặc dashboard.
+- Tăng độ tập trung vào bản đồ bằng cách ẩn phần bố cục xung quanh khi cần.
 
-Uses shared helpers with **webkit/moz** prefixes for Safari / older Firefox. Prefer `isMapRootFullscreen` / `isDocumentFullscreen(doc, root)` when the active element should be the map root (not any page fullscreen).
+Sử dụng các helper dùng chung có tiền tố **webkit/moz** cho Safari / Firefox cũ. Ưu tiên `isMapRootFullscreen` / `isDocumentFullscreen(doc, root)` khi phần tử đang hoạt động phải là gốc bản đồ (không phải bất kỳ chế độ toàn màn hình nào của trang).
 
 ## Props
 
 <!--@include: ./props.md-->
 
-and
+và
 
-| Prop   | Description | Type         | Required | Default Value |
-| ------ | ----------- | ------------ | -------- | ------------- |
-| `type` |             | `body`,`map` | `false`  | `body`        |
+| Prop   | Mô tả | Kiểu         | Bắt buộc | Giá trị mặc định |
+| ------ | ----- | ------------ | -------- | ---------------- |
+| `type` |       | `body`,`map` | `false`  | `body`           |
 
-## Events
+## Sự kiện
 
 ## Slots
 
-| Name      | Description |
-| --------- | ----------- |
-| `default` | id:string   |
+| Tên       | Mô tả     |
+| --------- | --------- |
+| `default` | id:string |
 
-## Usage
+## Cách sử dụng
 
 ### Vue
 

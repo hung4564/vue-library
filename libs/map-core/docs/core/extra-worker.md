@@ -1,19 +1,19 @@
-# Worker monitor
+# Trình theo dõi Worker
 
-`WorkerMonitor` is a framework-agnostic registry in `@hungpvq/map-core`. Any web worker client can **connect**, then report **status**, **progress**, **logs**, and **errors**. `WorkerControl` (Vue / React) lists every registered worker. When several are registered, pick one from the list (search + busy-first) to inspect it.
+`WorkerMonitor` là một registry độc lập với framework trong `@hungpvq/map-core`. Bất kỳ web worker client nào cũng có thể **kết nối**, sau đó báo cáo **trạng thái**, **tiến độ**, **logs**, và **lỗi**. `WorkerControl` (Vue / React) liệt kê mọi worker đã đăng ký. Khi có nhiều worker được đăng ký, hãy chọn một worker từ danh sách (tìm kiếm + ưu tiên đang bận) để kiểm tra.
 
-WorkerControl UI busy/loading is delayed via Stable `createWorkerUiDelayState` (see [WorkerControl](./module/WorkerControl.md)) so sub-200ms tasks do not flicker the status badge or progress chrome.
+Trạng thái bận/đang tải của giao diện WorkerControl được làm trễ thông qua Stable `createWorkerUiDelayState` (xem [WorkerControl](./module/WorkerControl.md)) để các tác vụ dưới 200ms không làm nhấp nháy huy hiệu trạng thái hay thanh tiến độ.
 
-Cancel a running task with `WorkerMonitor.abortTask(workerId, taskId)` (or `abortWorkerMonitorTask`) — posts an abort envelope; `post(..., { signal })` also aborts when the `AbortSignal` fires. Workers built with `runWorkerMonitor` honor `ctx.throwIfAborted()`.
+Hủy một tác vụ đang chạy bằng `WorkerMonitor.abortTask(workerId, taskId)` (hoặc `abortWorkerMonitorTask`) — gửi một gói tin abort; `post(..., { signal })` cũng hủy khi `AbortSignal` kích hoạt. Các worker xây dựng với `runWorkerMonitor` tuân thủ `ctx.throwIfAborted()`.
 
-The GIS parse / CRS worker in `@hungpvq/map-dataset` is already wired (`id: 'geojson'`).
-Vector-tile archive open / tile fetch for CreateControl uses worker `id: 'vectortile'` (see `@hungpvq/map-dataset/vector-tile`).
+GIS parse / CRS worker trong `@hungpvq/map-dataset` đã được nối sẵn (`id: 'geojson'`).
+Việc mở kho lưu trữ vector-tile / tải tile cho CreateControl sử dụng worker `id: 'vectortile'` (xem `@hungpvq/map-dataset/vector-tile`).
 
-Live demo (sum-range task + `WorkerControl`): Vue `#/worker-sample/`, React `#/worker-sample` — see `apps/vue/demo-map/src/workers/` and `apps/react/demo-map/src/workers/`.
+Demo trực tuyến (tác vụ tính tổng khoảng + `WorkerControl`): Vue `#/worker-sample/`, React `#/worker-sample` — xem `apps/vue/demo-map/src/workers/` và `apps/react/demo-map/src/workers/`.
 
-## Connect a worker (main thread)
+## Kết nối một worker (main thread)
 
-Prefer Stable `connectWorkerMonitor` (do not rely on `WorkerMonitor.connect` alone — it is wired by a side-effect that tree-shaking can drop):
+Ưu tiên dùng Stable `connectWorkerMonitor` (không chỉ dựa vào `WorkerMonitor.connect` — nó được gắn qua side-effect mà tree-shaking có thể loại bỏ):
 
 ```ts
 import { connectWorkerMonitor } from '@hungpvq/map-core';
@@ -49,13 +49,13 @@ export async function runHeavyTask(payload: unknown) {
 }
 ```
 
-`connectWorkerMonitor` registers the worker, lazily creates the `Worker`, applies monitor envelopes from `postMessage`, tracks pending tasks, and wraps `runMonitoredTask` (optional main-thread fallback). `WorkerMonitor.connect` is an alias assigned when the client module loads.
+`connectWorkerMonitor` đăng ký worker, khởi tạo `Worker` theo kiểu lazy, áp dụng các gói tin theo dõi từ `postMessage`, theo dõi các tác vụ đang chờ, và bọc `runMonitoredTask` (tùy chọn fallback về main-thread). `WorkerMonitor.connect` là một alias được gán khi module client được tải.
 
-You can still call `runMonitoredTask` / `handle.startTask` manually if you need a custom client.
+Bạn vẫn có thể gọi thủ công `runMonitoredTask` / `handle.startTask` nếu cần một client tùy chỉnh.
 
-## Bind inside the worker thread
+## Gắn kết bên trong worker thread
 
-Use the **worker-only** package entry — it does not load CSS/DOM from the main `@hungpvq/map-core` barrel:
+Sử dụng entry **chỉ dành cho worker** — nó không tải CSS/DOM từ barrel `@hungpvq/map-core` chính:
 
 ```ts
 import { runWorkerMonitor } from '@hungpvq/map-core/worker';
@@ -71,25 +71,25 @@ runWorkerMonitor(
 );
 ```
 
-Published as `exports["./worker"]` → `worker.js` (built separately from `index.js`). In this monorepo, `tsconfig` maps `@hungpvq/map-core/worker` to `in-worker.ts`.
+Được phát hành dưới dạng `exports["./worker"]` → `worker.js` (build tách biệt khỏi `index.js`). Trong monorepo này, `tsconfig` ánh xạ `@hungpvq/map-core/worker` tới `in-worker.ts`.
 
 `ctx`:
 
-| API                                     | Role                                               |
-| --------------------------------------- | -------------------------------------------------- |
-| `ctx.taskId`                            | Same as `message.id`                               |
-| `ctx.log(message, { level? })`          | Log **with** `taskId`                              |
-| `ctx.report(current, total?, message?)` | Throttled progress (~80ms; always sends when done) |
+| API                                     | Vai trò                                                    |
+| --------------------------------------- | ---------------------------------------------------------- |
+| `ctx.taskId`                            | Giống với `message.id`                                     |
+| `ctx.log(message, { level? })`          | Ghi log **kèm** `taskId`                                   |
+| `ctx.report(current, total?, message?)` | Tiến độ có điều tiết (~80ms; luôn gửi khi hoàn tất)        |
 
-Runtime also:
+Runtime cũng sẽ:
 
-- Forwards `console.*` as **worker-level** logs (**no** `taskId`)
-- Posts `{type} start` / `done` / `error` with `taskId`
-- Replies `{ id, ok: true, ...result }` or `{ id, ok: false, error }`
+- Chuyển tiếp `console.*` thành log **cấp worker** (**không** có `taskId`)
+- Gửi `{type} start` / `done` / `error` kèm `taskId`
+- Trả lời `{ id, ok: true, ...result }` hoặc `{ id, ok: false, error }`
 
-## Progress / log envelopes
+## Gói tin tiến độ / log
 
-Still available if you post manually. The main-thread `onmessage` handler (inside `connect`) calls `applyWorkerMonitorMessage` **before** treating the event as a task result.
+Vẫn khả dụng nếu bạn post thủ công. Trình xử lý `onmessage` ở main-thread (bên trong `connect`) gọi `applyWorkerMonitorMessage` **trước** khi coi sự kiện là kết quả tác vụ.
 
 ```ts
 self.postMessage({
@@ -112,7 +112,7 @@ self.postMessage({
 });
 ```
 
-## Inspect without the control
+## Kiểm tra không cần control
 
 ```ts
 import { WorkerMonitor } from '@hungpvq/map-core';
@@ -124,24 +124,24 @@ const stop = WorkerMonitor.subscribe(() => {
 });
 ```
 
-| API                                                        | Role                                                              |
-| ---------------------------------------------------------- | ----------------------------------------------------------------- |
-| `connectWorkerMonitor({ id, name, createWorker, … })`      | Register + wire a Worker instance (`WorkerMonitor.connect` alias) |
-| `client.post` / `client.runTask` / `client.terminate`      | Talk to the worker                                                |
-| `runWorkerMonitor(handler, options?)`                      | Bind inside the worker thread                                     |
-| `register(id, { name })`                                   | Create or reuse a handle only                                     |
-| `handle.startTask / setProgress / completeTask / failTask` | Manual lifecycle                                                  |
-| `handle.setStatus / setLastError`                          | Runtime state of the Worker instance                              |
-| `runMonitoredTask(id, type, primary, fallback?)`           | Wrap one job + optional main-thread fallback                      |
-| `applyWorkerMonitorMessage(id, data)`                      | Apply progress **or** log `postMessage`                           |
-| `handle.log({ level, message, taskId })`                   | Append a log line on the main thread                              |
-| `clearHistory(id?)`                                        | Clear logs/history for one worker, or all if omitted              |
-| `subscribe(listener)`                                      | UI updates                                                        |
+| API                                                        | Vai trò                                                              |
+| ---------------------------------------------------------- | -------------------------------------------------------------------- |
+| `connectWorkerMonitor({ id, name, createWorker, … })`      | Đăng ký + nối một Worker instance (alias `WorkerMonitor.connect`)    |
+| `client.post` / `client.runTask` / `client.terminate`      | Giao tiếp với worker                                                 |
+| `runWorkerMonitor(handler, options?)`                      | Gắn kết bên trong worker thread                                      |
+| `register(id, { name })`                                   | Chỉ tạo hoặc tái sử dụng một handle                                  |
+| `handle.startTask / setProgress / completeTask / failTask` | Vòng đời thủ công                                                    |
+| `handle.setStatus / setLastError`                          | Trạng thái runtime của Worker instance                               |
+| `runMonitoredTask(id, type, primary, fallback?)`           | Bọc một công việc + tùy chọn fallback trên main-thread               |
+| `applyWorkerMonitorMessage(id, data)`                      | Áp dụng `postMessage` tiến độ **hoặc** log                           |
+| `handle.log({ level, message, taskId })`                   | Nối thêm một dòng log trên main thread                               |
+| `clearHistory(id?)`                                        | Xóa log/lịch sử cho một worker, hoặc tất cả nếu bỏ trống             |
+| `subscribe(listener)`                                      | Cập nhật giao diện                                                   |
 
-`WorkerControl` shows:
+`WorkerControl` hiển thị:
 
-- **Task log** — live lines for the **running** task only (`taskId` while pending)
-- **Worker log** — committed history (worker-level lines without `taskId`, plus a task’s lines **after** it finishes and is flushed)
-- **Recent tasks** — last **5** finished tasks (older tasks and their logs are removed from memory), each with a compact log snippet
+- **Task log** — các dòng trực tiếp chỉ dành cho tác vụ **đang chạy** (`taskId` khi đang chờ)
+- **Worker log** — lịch sử đã ghi nhận (các dòng cấp worker không có `taskId`, cộng với các dòng của tác vụ **sau khi** nó hoàn tất và được xả ra)
+- **Recent tasks** — **5** tác vụ hoàn tất gần nhất (các tác vụ cũ hơn và log của chúng được xóa khỏi bộ nhớ), mỗi tác vụ kèm một đoạn log thu gọn
 
-Map control: [WorkerControl](./module/WorkerControl.md). GeoJSON Vite setup: [GeoJSON worker](/map/dataset/worker).
+Map control: [WorkerControl](./module/WorkerControl.md). Cấu hình GeoJSON Vite: [GeoJSON worker](/map/dataset/worker).

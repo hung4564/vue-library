@@ -1,30 +1,30 @@
 # HomeControl
 
-## Usecase
+## Mục đích sử dụng
 
-- Reset view to a predefined center/zoom for consistent navigation.
-- Provide a “back to extent” button after user pans/zooms around.
+- Đặt lại góc nhìn về tâm/mức zoom định sẵn để điều hướng nhất quán.
+- Cung cấp nút “quay về vùng bao ban đầu” sau khi người dùng kéo/phóng to thu nhỏ bản đồ.
 
 ## Props
 
 <!--@include: ./props.md-->
 
-and
+và
 
-| Prop     | Description | Type              | Required | Default Value |
-| -------- | ----------- | ----------------- | -------- | ------------- |
-| `zoom`   |             | `number`          | `false`  | -             |
-| `center` |             | `[number,number]` | `false`  | -             |
+| Prop     | Mô tả | Kiểu              | Bắt buộc | Giá trị mặc định |
+| -------- | ----- | ----------------- | -------- | ---------------- |
+| `zoom`   |       | `number`          | `false`  | -                |
+| `center` |       | `[number,number]` | `false`  | -                |
 
-## Events
+## Sự kiện
 
 ## Slots
 
-| Name      | Description |
-| --------- | ----------- |
-| `default` | id:string   |
+| Tên       | Mô tả     |
+| --------- | --------- |
+| `default` | id:string |
 
-## Usage
+## Cách sử dụng
 
 ### Vue
 

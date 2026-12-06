@@ -1,14 +1,14 @@
 # Map Legend
 
-> Vue.js library for displaying and customizing map legends for Mapbox-based maps
+> Thư viện Vue.js để hiển thị và tùy chỉnh chú giải (legend) cho bản đồ nền tảng Mapbox
 
-## 🚀 Introduction
+## 🚀 Giới thiệu
 
-Map Legend is a Vue.js library that provides flexible, customizable components for displaying map legends in Mapbox-powered applications. It supports a variety of legend types, dynamic updates, and seamless integration with your map layers and styles.
+Map Legend là thư viện Vue.js cung cấp các component linh hoạt, có thể tùy chỉnh để hiển thị chú giải bản đồ trong các ứng dụng dùng Mapbox. Thư viện hỗ trợ nhiều loại chú giải khác nhau, cập nhật động và tích hợp mượt mà với các layer và style của bản đồ.
 
-## 📦 Installation
+## 📦 Cài đặt
 
-Legend functionality is now part of `@hungpvq/vue-map-core` / `@hungpvq/react-map-core`. No separate installation needed.
+Chức năng Legend hiện là một phần của `@hungpvq/vue-map-core` / `@hungpvq/react-map-core`. Không cần cài đặt riêng.
 
 ### Vue
 
@@ -30,19 +30,19 @@ npm install @hungpvq/react-map-core
 yarn add @hungpvq/react-map-core
 ```
 
-## 🎯 Features
+## 🎯 Tính năng
 
-- ✅ **Multiple legend types** – Supports symbol, gradient, and categorical legends
-- ✅ **Dynamic updates** – Automatically reflects changes in map layers/styles
-- ✅ **Custom legend items** – Add your own legend entries and icons
-- ✅ **Legend controls** – Show/hide, expand/collapse, and position legends
-- ✅ **Responsive design** – Mobile-friendly and adaptive layouts
-- ✅ **TypeScript support** – Full TypeScript support
-- ✅ **Vue 3 Composition API** – Modern Vue 3 Composition API
+- ✅ **Nhiều loại chú giải** – Hỗ trợ chú giải dạng ký hiệu (symbol), dải màu (gradient) và phân loại (categorical)
+- ✅ **Cập nhật động** – Tự động phản ánh các thay đổi trong layer/style của bản đồ
+- ✅ **Mục chú giải tùy chỉnh** – Thêm các mục chú giải và biểu tượng của riêng bạn
+- ✅ **Legend controls** – Hiện/ẩn, mở rộng/thu gọn và đặt vị trí cho chú giải
+- ✅ **Thiết kế responsive** – Thân thiện với thiết bị di động và bố cục thích ứng
+- ✅ **Hỗ trợ TypeScript** – Hỗ trợ đầy đủ TypeScript
+- ✅ **Vue 3 Composition API** – Sử dụng Vue 3 Composition API hiện đại
 
-## 🚀 Usage
+## 🚀 Cách sử dụng
 
-### Basic Legend Control
+### Legend Control cơ bản
 
 #### Vue
 
@@ -79,9 +79,9 @@ function onMapLoaded(map: any) {
 </Map>;
 ```
 
-## 🚀 Usage
+## 🚀 Cách sử dụng
 
-### With Map Core
+### Kết hợp với Map Core
 
 #### Vue
 
@@ -91,7 +91,7 @@ function onMapLoaded(map: any) {
     :mapId="mapId"
     @mapLoaded="onMapLoaded"
   >
-    <!-- Core controls -->
+    <!-- Các control lõi -->
     <ZoomControl position="top-right" />
     <HomeControl position="top-right" />
 
@@ -122,7 +122,7 @@ import '@hungpvq/react-map-core/style.css';
 </Map>;
 ```
 
-### With Layer Management
+### Kết hợp với quản lý Layer
 
 #### Vue
 
@@ -137,7 +137,7 @@ import '@hungpvq/react-map-core/style.css';
       show
     >
       <template #endList="{ mapId }">
-        <!-- MapLegendCard is not available, use LegendControl instead -->
+        <!-- MapLegendCard không khả dụng, hãy sử dụng LegendControl thay thế -->
       </template>
     </LayerControl>
     <LegendControl position="bottom-right" />
@@ -174,6 +174,6 @@ import '@hungpvq/react-map-dataset/style.css';
 
 ---
 
-## 📖 License
+## 📖 Giấy phép
 
 MIT

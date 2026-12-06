@@ -1,87 +1,87 @@
 # Layer Control
 
-Editable layer list: create, group, reorder, delete, run menus. Click a group name (or the pencil) to rename it.
+Danh sách layer có thể chỉnh sửa: tạo, nhóm, sắp xếp lại, xóa, chạy menu. Nhấp vào tên nhóm (hoặc biểu tượng cây bút) để đổi tên nhóm.
 
 ## Props
 
 <!--@include: ../../core/module/props.md-->
 
-| Prop                   | Type                       | Default   | Effect                                               |
+| Prop                   | Kiểu                       | Mặc định  | Tác dụng                                             |
 | ---------------------- | -------------------------- | --------- | ---------------------------------------------------- |
-| `show`                 | `boolean`                  | —         | Open the panel                                       |
-| `disabledCreate`       | `boolean`                  | `false`   | Hide create-layer                                    |
-| `disabledCreateGroup`  | `boolean`                  | `false`   | Hide create-group **and** hide Add to group in ⋮     |
-| `disabledDeleteAll`    | `boolean`                  | `false`   | Hide delete-all                                      |
-| `disabledMove`         | `boolean`                  | `false`   | Hide Move up/down in ⋮                               |
-| `menuContext`          | `object \| (() => object)` | —         | Bag for `setHidden` / `setDisabled`                  |
-| `globalVisibilityMode` | `'override' \| 'sync'`     | `'sync'`  | Header eye: mask map only vs sync every layer `show` |
-| `createLayerTypes`     | `LayerType[]`              | all types | Allowlist for nested CreateControl type select       |
+| `show`                 | `boolean`                  | —         | Mở panel                                             |
+| `disabledCreate`       | `boolean`                  | `false`   | Ẩn nút tạo layer (create-layer)                      |
+| `disabledCreateGroup`  | `boolean`                  | `false`   | Ẩn tạo nhóm **và** ẩn Add to group trong ⋮           |
+| `disabledDeleteAll`    | `boolean`                  | `false`   | Ẩn nút xóa tất cả (delete-all)                       |
+| `disabledMove`         | `boolean`                  | `false`   | Ẩn Move up/down trong ⋮                              |
+| `menuContext`          | `object \| (() => object)` | —         | Đối tượng dữ liệu cho `setHidden` / `setDisabled`    |
+| `globalVisibilityMode` | `'override' \| 'sync'`     | `'sync'`  | Con mắt ở header: chỉ che trên bản đồ hay đồng bộ `show` của mọi layer |
+| `createLayerTypes`     | `LayerType[]`              | mọi loại  | Danh sách cho phép cho ô chọn loại của CreateControl lồng bên trong |
 
-`menuContext` is merged with `readonly`, `disabledMove`, `disabledCreateGroup` and any parent `provideMenuConditionContext` / `MenuConditionProvider`. See [Menus](../create-dataset/with-helper-menu.md).
+`menuContext` được gộp với `readonly`, `disabledMove`, `disabledCreateGroup` và bất kỳ `provideMenuConditionContext` / `MenuConditionProvider` cha nào. Xem [Menus](../create-dataset/with-helper-menu.md).
 
 `globalVisibilityMode`:
 
-- `sync` (default) — header eye sets every list item’s `show` to the all-button value and applies on the map.
-- `override` — header eye hides/restores layers on the map only; each row’s intended `show` is unchanged.
+- `sync` (mặc định) — con mắt ở header đặt `show` của mọi mục danh sách thành giá trị của nút tất cả và áp dụng lên bản đồ.
+- `override` — con mắt ở header chỉ ẩn/hiện các layer trên bản đồ; giá trị `show` dự kiến của từng dòng không thay đổi.
 
-`createLayerTypes` is forwarded to the nested [`CreateControl`](./CreateControl.md) (with `controlVisible={false}` so CreateControl’s own chrome button stays hidden). Omit for all `LAYER_TYPES`.
+`createLayerTypes` được chuyển tiếp xuống [`CreateControl`](./CreateControl.md) lồng bên trong (với `controlVisible={false}` để nút chrome riêng của CreateControl vẫn ẩn). Bỏ qua nếu muốn dùng tất cả `LAYER_TYPES`.
 
-Nested CreateControl always uses `controlVisible={false}`; open create via LayerControl’s **+**. Mount `CreateControl` alone when you want its map chrome button.
-**Events:** none. Visibility / opacity fire on the list node (`toggleShow`, `changeOpacity`) — see [Events](../create-dataset/with-helper-event.md). Dialogs from ⋮ menus need [`ComponentManagementControl`](./ComponentManagementControl.md). Create-layer uses [`CreateControl`](./CreateControl.md) internally.
+CreateControl lồng bên trong luôn sử dụng `controlVisible={false}`; hãy mở hộp thoại tạo qua nút **+** của LayerControl. Mount `CreateControl` riêng lẻ khi bạn muốn dùng nút chrome trên bản đồ của nó.
+**Events:** không có. Việc ẩn/hiện / độ mờ phát ra trên list node (`toggleShow`, `changeOpacity`) — xem [Events](../create-dataset/with-helper-event.md). Các hộp thoại từ menu ⋮ cần [`ComponentManagementControl`](./ComponentManagementControl.md). Tạo layer sử dụng [`CreateControl`](./CreateControl.md) ở bên trong.
 
-Keyboard: `/` focuses the layer search input for **that** map (`[data-map-layer-search][data-map-id="<mapId>"]`, with rAF retry until mounted). `Esc` closes the top open control and blurs search only if that map’s search was focused.
+Phím tắt: `/` focus vào ô tìm kiếm layer cho bản đồ **đó** (`[data-map-layer-search][data-map-id="<mapId>"]`, thử lại bằng rAF cho đến khi được mount). `Esc` đóng control đang mở trên cùng và chỉ blur ô tìm kiếm nếu ô tìm kiếm của bản đồ đó đang được focus.
 
-### Sidebar header (Vue ↔ React)
+### Header của thanh bên (Vue ↔ React)
 
-`LayerControl` mounts a sidebar panel. Pass a **plain `title` string** for the panel switcher menu; use Vue `#title` / React `titleNode` only for styled header text. Header layout: `[ title | after-title ] …… [ extra-btn ]` — menus with `location: 'title'` render in **`after-title` / `afterTitle`**, not trailing chrome.
+`LayerControl` mount một panel thanh bên. Hãy truyền một **chuỗi `title` thuần** cho menu chuyển đổi panel; chỉ dùng `#title` của Vue / `titleNode` của React cho văn bản header có style. Bố cục header: `[ title | after-title ] …… [ extra-btn ]` — các menu có `location: 'title'` được render trong **`after-title` / `afterTitle`**, không phải ở phần chrome cuối.
 
-|                  | Vue                                         | React                                      |
-| ---------------- | ------------------------------------------- | ------------------------------------------ |
-| Store / switcher | `:title="trans('map.layer-control.title')"` | `title={trans('map.layer-control.title')}` |
-| Styled header    | `#title` slot                               | `titleNode={<span className="…">…</span>}` |
-| Menus in header  | `#after-title`                              | `afterTitle`                               |
+|                    | Vue                                         | React                                      |
+| ------------------ | ------------------------------------------- | ------------------------------------------ |
+| Store / chuyển đổi | `:title="trans('map.layer-control.title')"` | `title={trans('map.layer-control.title')}` |
+| Header có style    | slot `#title`                               | `titleNode={<span className="…">…</span>}` |
+| Menu trong header  | `#after-title`                              | `afterTitle`                               |
 
-Do **not** pass a ReactNode as React `title` — the switcher store coerces non-strings to `''` and blank menu labels appear.
+**Không** truyền một ReactNode làm `title` của React — switcher store ép kiểu các giá trị không phải chuỗi thành `''` và nhãn menu bị trống sẽ xuất hiện.
 
-### Thin host / core helpers
+### Thin host / các helper của core
 
-LayerControl stays a UI host. Shared orchestration lives in `@hungpvq/map-dataset`:
+LayerControl đóng vai trò là một UI host. Phần điều phối dùng chung nằm trong `@hungpvq/map-dataset`:
 
-| Helper                                            | Role                                                                                            |
+| Helper                                            | Vai trò                                                                                         |
 | ------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `getLayerControlTitleMenuState(roots)`            | Aggregate `location: 'title'` menus across dataset list views for `#after-title` / `afterTitle` |
-| `registerAddGeojsonHereForMap(mapId, addDataset)` | Register context-menu “Add GeoJSON here” + default items; returns unregister for unmount        |
-| `syncListViewLayerOrder(map, views)`              | Apply drag-reorder / index to MapLibre layers (used by `LayerList`)                             |
-| `applyAllLayerVisibility(items, map, show, mode)` | Header eye: `override` (map mask) or `sync` (intended `show`)                                   |
-| `syncAllLayerIntendedShow(items, map, show)`      | Set every list item `show` and apply on map                                                     |
+| `getLayerControlTitleMenuState(roots)`            | Tổng hợp các menu `location: 'title'` qua các list view của dataset cho `#after-title` / `afterTitle` |
+| `registerAddGeojsonHereForMap(mapId, addDataset)` | Đăng ký context-menu “Add GeoJSON here” + các mục mặc định; trả về hàm hủy đăng ký khi unmount  |
+| `syncListViewLayerOrder(map, views)`              | Áp dụng thứ tự kéo thả / chỉ số lên các layer MapLibre (được dùng bởi `LayerList`)              |
+| `applyAllLayerVisibility(items, map, show, mode)` | Con mắt ở header: `override` (che trên bản đồ) hoặc `sync` (`show` dự kiến)                     |
+| `syncAllLayerIntendedShow(items, map, show)`      | Đặt `show` cho mọi mục danh sách và áp dụng lên bản đồ                                          |
 
-Custom LayerControl forks should call `registerAddGeojsonHereForMap` on mount (and its cleanup on unmount) when the map also mounts [`MapContextMenuControl`](/map/core/module/MapContextMenuControl).
+Các bản fork LayerControl tùy chỉnh nên gọi `registerAddGeojsonHereForMap` khi mount (và hàm dọn dẹp của nó khi unmount) khi bản đồ cũng mount [`MapContextMenuControl`](/map/core/module/MapContextMenuControl).
 
-Layer list rows refresh when datasets are added/removed via `useMapDataset(mapId).datasetVersion` (pass the **mapId ref/computed**, not `mapId.value` — plain store bag is not framework-reactive) — see [useMapDataset](../helper/useMapDataset.md).
+Các dòng trong danh sách layer tự làm mới khi các dataset được thêm/xóa thông qua `useMapDataset(mapId).datasetVersion` (hãy truyền **ref/computed của mapId**, không truyền `mapId.value` — plain store bag không reactive theo framework) — xem [useMapDataset](../helper/useMapDataset.md).
 
-### Layer list types (custom UIs)
+### Các type của danh sách layer (UI tùy chỉnh)
 
-Flat rows and drag trees use shared types from `@hungpvq/map-dataset` (not adapter-local aliases):
+Các dòng phẳng và cây kéo thả sử dụng các type dùng chung từ `@hungpvq/map-dataset` (không phải các alias cục bộ của adapter):
 
-| Type                 | Role                                                                                                |
+| Type                 | Vai trò                                                                                             |
 | -------------------- | --------------------------------------------------------------------------------------------------- |
-| `IListViewUI`        | List protocol on a dataset part                                                                     |
-| `LayerListItem`      | Flat row for LayerControl drag list (`IListViewUI` + tree `Item`, group narrowed to `{ id, name }`) |
+| `IListViewUI`        | Giao thức danh sách trên một phần của dataset                                                       |
+| `LayerListItem`      | Dòng phẳng cho danh sách kéo thả của LayerControl (`IListViewUI` + `Item` của cây, group thu hẹp thành `{ id, name }`) |
 | `LayerListTreeNode`  | `TreeItem<LayerListItem>`                                                                           |
 | `LayerListGroupTree` | `GroupTree<LayerListItem>`                                                                          |
-| `ListViewGroupRef`   | Normalized `{ id, name }` group on a flat row                                                       |
+| `ListViewGroupRef`   | Group `{ id, name }` đã chuẩn hóa trên một dòng phẳng                                               |
 
-Use `convertListToTree` / `convertTreeToList` / `mergeEmptyGroups` with `LayerListItem[]`. See [List UI](../create-dataset/list.md).
+Dùng `convertListToTree` / `convertTreeToList` / `mergeEmptyGroups` với `LayerListItem[]`. Xem [List UI](../create-dataset/list.md).
 
-When [`MapContextMenuControl`](/map/core/module/MapContextMenuControl) is on the same map, Quick analysis includes **Buffer 500 m here**, **Buffer 1 km here**, and **Buffer 5 km here**. Clicking one adds a GeoJSON circle layer (with a **Fill bound** extra button).
+Khi [`MapContextMenuControl`](/map/core/module/MapContextMenuControl) nằm trên cùng bản đồ, Quick analysis bao gồm **Buffer 500 m here**, **Buffer 1 km here**, và **Buffer 5 km here**. Nhấp vào một mục sẽ thêm một layer hình tròn GeoJSON (với nút phụ **Fill bound**).
 
 ## Slots / render props
 
-| Name        | Vue              | React                                   |
+| Tên         | Vue              | React                                   |
 | ----------- | ---------------- | --------------------------------------- |
 | `titleList` | slot `{ mapId }` | `ReactNode \| ({ mapId }) => ReactNode` |
-| `endList`   | slot `{ mapId }` | same                                    |
-| `default`   | extra children   | `children`                              |
+| `endList`   | slot `{ mapId }` | tương tự                                |
+| `default`   | các node con phụ | `children`                              |
 
 ## Vue
 
@@ -137,8 +137,8 @@ const menuUi = reactive({ role: 'admin', canUsePen: true });
 <ComponentManagementControl />
 ```
 
-## Search behavior
+## Hành vi tìm kiếm
 
-- Search input uses `data-map-layer-search` + `data-map-id` and is focused by `/` shortcut (`bindMapKeyboardShortcuts`) for that map only.
-- Filtering is debounced on the client (~150ms) and matching text is highlighted in row titles.
-- When the query has no result, the panel shows `search-empty` instead of the regular empty-state.
+- Ô nhập tìm kiếm sử dụng `data-map-layer-search` + `data-map-id` và được focus bằng phím tắt `/` (`bindMapKeyboardShortcuts`) chỉ dành cho bản đồ đó.
+- Việc lọc được debounce ở phía client (~150ms) và văn bản khớp được làm nổi bật trong tiêu đề dòng.
+- Khi truy vấn không có kết quả, panel hiển thị `search-empty` thay cho trạng thái rỗng thông thường.

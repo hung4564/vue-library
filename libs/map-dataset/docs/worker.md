@@ -1,59 +1,59 @@
 # GIS worker
 
-[`CreateControl`](./module/CreateControl.md) reads GIS files, parses them to GeoJSON, and reprojects CRS **off the main thread** using a Web Worker. You do not start the worker yourself — it starts the first time a file is read, text is pasted, a sample URL is fetched, a layer is created with a CRS other than EPSG:4326, or bbox / auto-style work runs.
+[`CreateControl`](./module/CreateControl.md) đọc các file GIS, phân tích (parse) sang GeoJSON và chuyển đổi hệ tọa độ (CRS) **ngoài main thread** bằng Web Worker. Bạn không cần tự khởi chạy worker — nó sẽ tự khởi động lần đầu tiên khi đọc file, dán văn bản, tải URL mẫu, tạo layer với CRS khác EPSG:4326, hoặc khi chạy tính toán bbox / auto-style.
 
-**Not required** for [Minimal starter](/map/core/minimal-starter) (inline FeatureCollection / in-memory GeoJSON via `createGeoJsonDataset`). Use this worker when uploading or parsing files / heavy geo.
+**Không bắt buộc** đối với [Minimal starter](/map/core/minimal-starter) (FeatureCollection nội tuyến / GeoJSON trong bộ nhớ thông qua `createGeoJsonDataset`). Hãy dùng worker này khi tải lên hoặc phân tích file / dữ liệu địa lý nặng.
 
-If the worker cannot start, the same work still runs on the main thread (large files can freeze the UI). Configure the app so the worker file is actually reachable.
+Nếu worker không thể khởi động, các tác vụ tương tự vẫn chạy trên main thread (file lớn có thể làm đơ UI). Hãy cấu hình ứng dụng để file worker có thể truy cập được.
 
-Mount [`WorkerControl`](/map/core/module/WorkerControl) to watch status, progress, and errors for this worker (`id: geojson`, name **GIS**) and any other worker registered with `WorkerMonitor`. See [Worker monitor](/map/core/extra-worker).
+Mount [`WorkerControl`](/map/core/module/WorkerControl) để theo dõi trạng thái, tiến độ và lỗi cho worker này (`id: geojson`, tên **GIS**) cùng bất kỳ worker nào khác đã đăng ký với `WorkerMonitor`. Xem [Worker monitor](/map/core/extra-worker).
 
-**Cancel:** from WorkerControl (or `WorkerMonitor.abortTask` / `abortWorkerMonitorTask`), the client posts an abort envelope; the GIS worker checks `ctx.throwIfAborted()` between progress steps. Unknown abort messages are ignored by older workers (backward compatible).
+**Hủy tác vụ:** từ WorkerControl (hoặc `WorkerMonitor.abortTask` / `abortWorkerMonitorTask`), client gửi một thông điệp hủy (abort envelope); GIS worker kiểm tra `ctx.throwIfAborted()` giữa các bước tiến độ. Các thông điệp hủy không nhận diện được sẽ bị các worker cũ bỏ qua (tương thích ngược).
 
-## Formats
+## Các định dạng
 
-| Input                                            | Notes                                                                                                                                                        |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| GeoJSON `.geojson` / `.json`                     | CRS from `crs.properties.name` when present                                                                                                                  |
-| GeoJSON Lines `.geojsonl` / `.ndjson`            | One Feature per line                                                                                                                                         |
-| TopoJSON `.topojson`                             | Converted with `topojson-client`                                                                                                                             |
-| KML `.kml`                                       | Converted with `@tmcw/togeojson`                                                                                                                             |
-| KMZ `.kmz`                                       | Zip archive containing a KML                                                                                                                                 |
-| GPX `.gpx`                                       | Tracks / routes / waypoints                                                                                                                                  |
-| ZIP `.zip`                                       | Shapefile (`.shp`+`.dbf`+`.prj`) **or** GeoJSON / KML / GPX / TopoJSON / CSV / WKT members (merged when several)                                             |
-| Shapefile parts `.shp` / `.dbf` / `.prj`         | Drop the sidecar files together                                                                                                                              |
-| CSV `.csv`                                       | `lat`/`lon` (or aliases) **or** a WKT/`geometry` column                                                                                                      |
-| WKT `.wkt`                                       | `POINT`, `LINESTRING`, `POLYGON`, and Multi*                                                                                                                 |
-| FileGDB `.gdb.zip` / `*_gdb.zip` / `.gdb` folder | Optional peer `gdal3.js` (+ `jszip`). **Main thread only** (UMD via CDN classic `<script>` — never Vite-`import('gdal3.js')`, never inside this GIS worker). |
+| Đầu vào                                             | Ghi chú                                                                                                                                                              |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GeoJSON `.geojson` / `.json`                        | Lấy CRS từ `crs.properties.name` nếu có                                                                                                                              |
+| GeoJSON Lines `.geojsonl` / `.ndjson`               | Mỗi Feature trên một dòng                                                                                                                                            |
+| TopoJSON `.topojson`                                | Chuyển đổi bằng `topojson-client`                                                                                                                                    |
+| KML `.kml`                                          | Chuyển đổi bằng `@tmcw/togeojson`                                                                                                                                    |
+| KMZ `.kmz`                                          | File nén Zip chứa một file KML                                                                                                                                       |
+| GPX `.gpx`                                          | Tracks / routes / waypoints                                                                                                                                          |
+| ZIP `.zip`                                          | Shapefile (`.shp`+`.dbf`+`.prj`) **hoặc** các thành phần GeoJSON / KML / GPX / TopoJSON / CSV / WKT (gộp lại nếu có nhiều)                                            |
+| Các phần Shapefile `.shp` / `.dbf` / `.prj`         | Kéo thả các file đi kèm cùng nhau                                                                                                                                    |
+| CSV `.csv`                                          | `lat`/`lon` (hoặc các tên thay thế) **hoặc** một cột WKT/`geometry`                                                                                                  |
+| WKT `.wkt`                                          | `POINT`, `LINESTRING`, `POLYGON`, và Multi*                                                                                                                          |
+| FileGDB `.gdb.zip` / `*_gdb.zip` / thư mục `.gdb`   | Peer tùy chọn `gdal3.js` (+ `jszip`). **Chỉ chạy trên main thread** (UMD qua thẻ `<script>` cổ điển từ CDN — không dùng Vite-`import('gdal3.js')`, không chạy trong GIS worker này). |
 
-Pasted text can be GeoJSON, TopoJSON, KML, GPX, CSV, or WKT.
+Văn bản được dán có thể là GeoJSON, TopoJSON, KML, GPX, CSV hoặc WKT.
 
-**Optional peers** (install in the app when using CreateControl / GIS file import):
+**Các peer tùy chọn** (cài đặt trong ứng dụng khi sử dụng CreateControl / import file GIS):
 
 ```bash
 npm i shpjs papaparse jszip topojson-client @tmcw/togeojson @xmldom/xmldom
-# FileGDB only:
+# Chỉ dành cho FileGDB:
 npm i gdal3.js
 ```
 
-- Sync `parseGisText` handles GeoJSON / GeoJSONL / WKT only.
-- CSV / KML / GPX / TopoJSON / ZIP / Shapefile / FileGDB need `parseGisTextAsync` / `loadGis*Async` (dynamic import of the peers above).
+- Hàm đồng bộ `parseGisText` chỉ xử lý GeoJSON / GeoJSONL / WKT.
+- CSV / KML / GPX / TopoJSON / ZIP / Shapefile / FileGDB cần `parseGisTextAsync` / `loadGis*Async` (import động các peer ở trên).
 
-## What runs in the worker
+## Những gì chạy trong worker
 
-- Fetch sample / remote GIS URLs
-- Read files (`File.arrayBuffer` / `text`)
-- Parse + convert to GeoJSON
-- Detect EPSG when the source includes it
-- Reproject to WGS84 when creating a layer (`proj4`)
-- Turf **bbox** when creating a layer (always prefers worker)
-- Auto style-type detection when FeatureCollection is large (≥ ~2000 features)
+- Tải các URL GIS mẫu / từ xa
+- Đọc file (`File.arrayBuffer` / `text`)
+- Phân tích (parse) + chuyển đổi sang GeoJSON
+- Phát hiện EPSG khi nguồn có chứa thông tin này
+- Chuyển đổi hệ tọa độ sang WGS84 khi tạo layer (`proj4`)
+- Tính Turf **bbox** khi tạo layer (luôn ưu tiên worker)
+- Tự động phát hiện kiểu style (style-type) khi FeatureCollection lớn (≥ ~2000 feature)
 
-## Setup (pick your app type)
+## Thiết lập (chọn loại ứng dụng của bạn)
 
-### A. App installs the published package (npm)
+### A. Ứng dụng cài đặt package đã publish (npm)
 
-Default (Vite with {@link mapDatasetGisWorker}, native ESM, or any host that keeps package files next to each other): relative URL from the package:
+Mặc định (Vite với {@link mapDatasetGisWorker}, native ESM, hoặc bất kỳ host nào giữ các file của package nằm cạnh nhau): dùng URL tương đối từ package:
 
 ```ts
 new Worker(new URL('assets/geojson.worker.js', import.meta.url), { type: 'module' });
@@ -63,11 +63,11 @@ new Worker(new URL('assets/geojson.worker.js', import.meta.url), { type: 'module
 node_modules/@hungpvq/map-dataset/assets/geojson.worker.js
 ```
 
-**Vite apps** should add the helper so:
+**Các ứng dụng Vite** nên thêm helper để:
 
-1. The package is **not** prebundled into `.vite/deps` (that breaks `import.meta.url` for the GIS worker)
-2. CJS helpers (`geojson-rbush`, `@hungpvq/shared-log`, …) are prebundled
-3. `maplibre-gl` named imports (`Map`, `Point`, `Popup`, …) work — the published UMD build has no ESM named exports
+1. Package **không** bị prebundle vào `.vite/deps` (điều đó làm hỏng `import.meta.url` đối với GIS worker)
+2. Các helper CJS (`geojson-rbush`, `@hungpvq/shared-log`, …) được prebundle
+3. Các named import của `maplibre-gl` (`Map`, `Point`, `Popup`, …) hoạt động — bản dựng UMD đã publish không có các ESM named export
 
 ```ts
 import { mapDatasetGisWorker } from '@hungpvq/map-dataset/vite';
@@ -77,7 +77,7 @@ export default defineConfig({
 });
 ```
 
-Equivalent manual config (without the maplibre shim — prefer the helper):
+Cấu hình thủ công tương đương (không có maplibre shim — hãy ưu tiên dùng helper):
 
 ```ts
 optimizeDeps: {
@@ -87,36 +87,36 @@ optimizeDeps: {
 }
 ```
 
-Stable package entry (for copy / CDN / bundler asset pipelines):
+Entry ổn định của package (dành cho copy / CDN / pipeline asset của bundler):
 
 ```text
 @hungpvq/map-dataset/geojson-worker    →  ./assets/geojson.worker.js
 @hungpvq/map-dataset/vectortile-worker →  ./assets/vectortile.worker.js
 ```
 
-`mapDatasetGisWorker()` excludes `@hungpvq/map-dataset*` (and strips them from `optimizeDeps.include` if the app listed them). Do **not** put `@hungpvq/map-dataset` in `optimizeDeps.include` — that relocates `import.meta.url` under `.vite/deps/` and breaks Worker resolution. No `public/` copy.
+`mapDatasetGisWorker()` loại trừ `@hungpvq/map-dataset*` (và gỡ chúng khỏi `optimizeDeps.include` nếu ứng dụng có liệt kê). **Không** đưa `@hungpvq/map-dataset` vào `optimizeDeps.include` — việc đó sẽ chuyển `import.meta.url` vào `.vite/deps/` và làm hỏng quá trình phân giải Worker. Không cần copy vào `public/`.
 
-#### Non-Vite / relocated chunks (Webpack, Parcel, static HTML, CDN)
+#### Không dùng Vite / các chunk bị chuyển vị trí (Webpack, Parcel, HTML tĩnh, CDN)
 
-If your bundler moves JS into hashed folders so `import.meta.url` no longer sits beside `assets/`, **set the worker URL explicitly** once at startup:
+Nếu bundler của bạn di chuyển JS vào các thư mục có hash khiến `import.meta.url` không còn nằm cạnh `assets/`, hãy **thiết lập URL worker một cách tường minh** một lần lúc khởi động:
 
 ```ts
 import { configureGisWorker } from '@hungpvq/map-dataset/geojson';
 import { configureVectorTileWorker } from '@hungpvq/map-dataset/vector-tile';
 
-// After copying worker files from node_modules/@hungpvq/map-dataset/assets/
+// Sau khi copy các file worker từ node_modules/@hungpvq/map-dataset/assets/
 configureGisWorker({ url: '/static/geojson.worker.js' });
 configureVectorTileWorker({ url: '/static/vectortile.worker.js' });
 ```
 
-### B. App in this Nx monorepo (source / path aliases)
+### B. Ứng dụng trong Nx monorepo này (mã nguồn / path aliases)
 
-When Vite resolves workspace TypeScript (not the published `dist`), configure the **worker** bundler. Workers do **not** inherit main `plugins`:
+Khi Vite phân giải TypeScript trong workspace (không phải `dist` đã publish), hãy cấu hình bundler cho **worker**. Worker **không** kế thừa `plugins` chính:
 
 ```ts
 import { defineConfig } from 'vite';
 import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
-import vue from '@vitejs/plugin-vue'; // or @vitejs/plugin-react
+import vue from '@vitejs/plugin-vue'; // hoặc @vitejs/plugin-react
 
 export default defineConfig({
   plugins: [vue(), nxViteTsPaths()],
@@ -127,30 +127,30 @@ export default defineConfig({
 });
 ```
 
-Without `worker.plugins`, you may see:
+Nếu không có `worker.plugins`, bạn có thể gặp lỗi:
 
 ```text
 [vite:worker-import-meta-url] Rollup failed to resolve import "@hungpvq/map-core"
 ```
 
-or the worker fails silently and parsing falls back to the main thread.
+hoặc worker âm thầm thất bại và việc phân tích sẽ quay về chạy trên main thread.
 
-Reference configs: `apps/vue/demo-map/vite.config.ts`, `apps/react/demo-map/vite.config.ts`.
+Các cấu hình tham khảo: `apps/vue/demo-map/vite.config.ts`, `apps/react/demo-map/vite.config.ts`.
 
-Do **not** use `mapDatasetGisWorker()` here — the monorepo builds the worker from source via `new URL('./geojson.worker.ts', import.meta.url)`.
+**Không** dùng `mapDatasetGisWorker()` ở đây — monorepo build worker từ mã nguồn thông qua `new URL('./geojson.worker.ts', import.meta.url)`.
 
 ### Webpack 5
 
-Webpack 5 can resolve `new URL(..., import.meta.url)` for app source; for **published** `node_modules` packages it often does **not**. Prefer:
+Webpack 5 có thể phân giải `new URL(..., import.meta.url)` cho mã nguồn ứng dụng; nhưng với các package `node_modules` **đã publish**, nó thường **không** làm được. Hãy ưu tiên:
 
-1. Copy `@hungpvq/map-dataset/geojson-worker` (single file) into your output, and
-2. Call `configureGisWorker({ url: '…' })` at startup.
+1. Copy `@hungpvq/map-dataset/geojson-worker` (một file duy nhất) vào thư mục output của bạn, và
+2. Gọi `configureGisWorker({ url: '…' })` lúc khởi động.
 
-If module workers are disabled, the library falls back to the main thread.
+Nếu module worker bị vô hiệu hóa, thư viện sẽ quay về chạy trên main thread.
 
-## Call the APIs yourself
+## Tự gọi các API
 
-Exported from `@hungpvq/map-dataset/create-control` (and geo helpers from `/geojson`):
+Được export từ `@hungpvq/map-dataset/create-control` (và các geo helper từ `/geojson`):
 
 ```ts
 import { GIS_FILE_ACCEPT, loadGisFileAsync, loadGisTextAsync, loadGisUrlAsync, parseGisText, parseGisTextAsync } from '@hungpvq/map-dataset/create-control';
@@ -159,33 +159,33 @@ import { reprojectGeojsonToWgs84Async, terminateGeojsonWorker } from '@hungpvq/m
 const { geojson, crs, format } = await loadGisFileAsync(file);
 const wgs84 = await reprojectGeojsonToWgs84Async(geojson!, crs);
 
-// Sync path — GeoJSON / GeoJSONL / WKT only
+// Luồng đồng bộ — chỉ GeoJSON / GeoJSONL / WKT
 parseGisText(geojsonText);
 
-// CSV / KML / GPX / TopoJSON (needs optional peers)
+// CSV / KML / GPX / TopoJSON (cần các peer tùy chọn)
 await parseGisTextAsync(csvText, { name: 'sample.csv' });
 ```
 
-`loadGeojsonFileAsync` / `loadGeojsonTextAsync` remain as aliases.
+`loadGeojsonFileAsync` / `loadGeojsonTextAsync` vẫn được giữ lại làm alias.
 
-| Function                                     | Role                                                      |
-| -------------------------------------------- | --------------------------------------------------------- |
-| `loadGisFileAsync(file \| files)`            | Read one file, a Shapefile sidecar set, parse, detect CRS |
-| `loadGisTextAsync(text)`                     | Parse pasted GIS text (async peers), detect CRS           |
-| `loadGisUrlAsync(url)`                       | Fetch in the worker, then parse                           |
-| `parseGisText(text)`                         | Sync parse for GeoJSON / GeoJSONL / WKT                   |
-| `parseGisTextAsync(text)`                    | Full text parse including CSV / KML / GPX / TopoJSON      |
-| `parseGeojsonTextAsync(text)`                | Same parse; returns GeoJSON only                          |
-| `reprojectGeojsonToWgs84Async(geojson, crs)` | Reproject to EPSG:4326 (no-op if already 4326)            |
-| `bboxFromGeojsonAsync(geojson)`              | Turf bbox (prefers worker)                                |
-| `detectGeojsonStyleTypesAsync(geojson)`      | Style types; worker when file is large                    |
-| `terminateGeojsonWorker()`                   | Optional cleanup (tests / HMR)                            |
+| Hàm                                          | Vai trò                                                      |
+| -------------------------------------------- | ------------------------------------------------------------ |
+| `loadGisFileAsync(file \| files)`            | Đọc một file, một bộ file Shapefile đi kèm, parse, phát hiện CRS |
+| `loadGisTextAsync(text)`                     | Parse văn bản GIS được dán (peer bất đồng bộ), phát hiện CRS |
+| `loadGisUrlAsync(url)`                       | Tải trong worker, sau đó parse                               |
+| `parseGisText(text)`                         | Parse đồng bộ cho GeoJSON / GeoJSONL / WKT                   |
+| `parseGisTextAsync(text)`                    | Parse văn bản đầy đủ bao gồm CSV / KML / GPX / TopoJSON      |
+| `parseGeojsonTextAsync(text)`                | Parse tương tự; chỉ trả về GeoJSON                           |
+| `reprojectGeojsonToWgs84Async(geojson, crs)` | Chuyển đổi sang EPSG:4326 (không làm gì nếu đã là 4326)      |
+| `bboxFromGeojsonAsync(geojson)`              | Turf bbox (ưu tiên worker)                                   |
+| `detectGeojsonStyleTypesAsync(geojson)`      | Các kiểu style; chạy worker khi file lớn                     |
+| `terminateGeojsonWorker()`                   | Dọn dẹp tùy chọn (test / HMR)                                |
 
-The client registers with `connectWorkerMonitor` as `geojson`. Progress and logs show on `WorkerControl`: **task-scoped** lines (`ctx.log` / `taskId`) appear under the running task, then flush into the **Worker log** when the task finishes. Worker-level `console.*` (no `taskId`) go straight to the Worker log.
+Client đăng ký với `connectWorkerMonitor` dưới tên `geojson`. Tiến độ và log hiển thị trên `WorkerControl`: các dòng **theo từng tác vụ** (`ctx.log` / `taskId`) xuất hiện dưới tác vụ đang chạy, sau đó được đẩy vào **Worker log** khi tác vụ hoàn tất. `console.*` ở cấp worker (không có `taskId`) đi thẳng vào Worker log.
 
-## Vue: do not make GeoJSON reactive
+## Vue: không biến GeoJSON thành reactive
 
-`postMessage` cannot clone Vue Proxies. Store GeoJSON with `markRaw` on form state, and avoid spreading the whole GeoJSON object when you only change CRS.
+`postMessage` không thể clone Vue Proxy. Hãy lưu GeoJSON bằng `markRaw` trên form state, và tránh spread toàn bộ đối tượng GeoJSON khi bạn chỉ thay đổi CRS.
 
 ```ts
 import { markRaw } from 'vue';
@@ -193,10 +193,10 @@ import { markRaw } from 'vue';
 form.geojson = markRaw(geojson);
 ```
 
-## This repo (library / workspace)
+## Repo này (library / workspace)
 
-Worker source must import map-core utilities **relatively**, not `@hungpvq/map-core`. Vite workers cannot resolve workspace package names and would leave them external.
+Mã nguồn worker phải import các tiện ích map-core theo **đường dẫn tương đối**, không dùng `@hungpvq/map-core`. Vite worker không thể phân giải tên package của workspace và sẽ để chúng ở dạng external.
 
-Do **not** enable `worker.plugins` on `@hungpvq/vue-map-dataset`’s Vite config (Vue SFC parse error). Keep `@hungpvq/map-dataset` external there so the wrapper does not rebundle the worker.
+**Không** bật `worker.plugins` trong cấu hình Vite của `@hungpvq/vue-map-dataset` (lỗi parse Vue SFC). Giữ `@hungpvq/map-dataset` ở dạng external tại đó để wrapper không đóng gói lại worker.
 
-Published apps that install `@hungpvq/map-dataset` from npm should keep `mapDatasetGisWorker()` in `vite.config` (optimizeDeps + maplibre shim). Monorepo demos that path-alias into `libs/` should use `worker.format: 'es'` + `nxViteTsPaths` instead — see above.
+Các ứng dụng đã publish cài đặt `@hungpvq/map-dataset` từ npm nên giữ `mapDatasetGisWorker()` trong `vite.config` (optimizeDeps + maplibre shim). Các bản demo trong monorepo dùng path-alias vào `libs/` nên dùng `worker.format: 'es'` + `nxViteTsPaths` thay thế — xem ở trên.

@@ -1,6 +1,6 @@
-# Creating a Custom Dataset Leaf
+# Tạo một Dataset Leaf tùy chỉnh
 
-A leaf is a node without children. Built-in types (`list`, `layer`, `source`, `identify`, `highlight`, `dataManagement`, `list-item`, `bound`, `menu`) are reserved — pick another `type`.
+Một leaf là node không có node con. Các loại tích hợp sẵn (`list`, `layer`, `source`, `identify`, `highlight`, `dataManagement`, `list-item`, `bound`, `menu`) đều đã được đặt trước — hãy chọn một `type` khác.
 
 ```typescript
 import { createRootDataset, createDatasetLeaf } from '@hungpvq/map-dataset';
@@ -10,18 +10,18 @@ const leaf = {
   ...createDatasetLeaf('My leaf'),
   type: 'my-custom-type',
   addToMap(map) {
-    // optional
+    // tùy chọn
   },
   removeFromMap(map) {
-    // optional
+    // tùy chọn
   },
 };
 root.add(leaf);
 ```
 
-`addToMap` / `removeFromMap` run when the dataset is added to or removed from the map.
+`addToMap` / `removeFromMap` chạy khi dataset được thêm vào hoặc xóa khỏi bản đồ.
 
-Menus and events (same helpers as list UI):
+Menu và sự kiện (dùng cùng helper như list UI):
 
 ```typescript
 import { createDatasetLeaf, createWithEventHelper } from '@hungpvq/map-dataset';
@@ -49,4 +49,4 @@ const leaf = {
 };
 ```
 
-See [Menus](./with-helper-menu.md) and [Events](./with-helper-event.md).
+Xem [Menus](./with-helper-menu.md) và [Events](./with-helper-event.md).

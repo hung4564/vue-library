@@ -1,8 +1,8 @@
 # Data helper
 
-In-memory payload on a node (`getData` / `setData`). Used by source, layer, highlight, bound, and menu factories.
+Payload lưu trong bộ nhớ trên một node (`getData` / `setData`). Được dùng bởi các factory source, layer, highlight, bound và menu.
 
-**Events:** none.
+**Sự kiện:** không có.
 
 ```ts
 import { createWithDataHelper, createDatasetLeaf } from '@hungpvq/map-dataset';
@@ -19,11 +19,11 @@ leaf.getData(); // { count: 0 }
 leaf.setData({ count: 1 });
 ```
 
-GeoJSON source wraps this: `source.getData()` is the FeatureCollection; `source.updateData(map, next)` also updates the MapLibre source.
+GeoJSON source bọc helper này: `source.getData()` trả về FeatureCollection; `source.updateData(map, next)` đồng thời cập nhật MapLibre source.
 
 ## Bound (`createDatasetPartBoundComponent`)
 
-Stores a `BBox` directly in data. Invalid bbox throws.
+Lưu trực tiếp một `BBox` trong data. BBox không hợp lệ sẽ ném lỗi.
 
 ```ts
 import { createDatasetPartBoundComponent, createRootDataset, createDatasetPartListViewUiComponent } from '@hungpvq/map-dataset';
@@ -33,33 +33,33 @@ const dataset = createRootDataset('Cities');
 const bound = createDatasetPartBoundComponent('Cities', [105.83, 21.02, 105.85, 21.04]);
 const list = createDatasetPartListViewUiComponent('Cities');
 
-// Do not pass `bbox` into the menu — Fill bound reads from the bound part at click time
+// Không truyền `bbox` vào menu — Fill bound sẽ đọc từ bound part tại thời điểm click
 list.addMenus([createMenuItemToBoundActionForList()]);
 
 dataset.add(bound);
 dataset.add(list);
 
-// Later (external button, after data reload, …): update bbox
+// Sau này (từ nút ngoài, sau khi tải lại dữ liệu, …): cập nhật bbox
 bound.setData([105.5, 20.5, 106.5, 21.5]);
-// Next Fill bound click uses the new value via bound.getData()
+// Lần click Fill bound tiếp theo sẽ dùng giá trị mới qua bound.getData()
 ```
 
-`createMenuItemToBoundActionForList` resolve order:
+Thứ tự phân giải của `createMenuItemToBoundActionForList`:
 
-1. `bbox` argument (if passed — freezes the value at menu creation)
-2. nearest `bound` part (`getData()`)
-3. nearest `metadata` part (`metadata.bbox`)
-4. `info.metadata.bbox` on the list node
+1. Tham số `bbox` (nếu truyền vào — cố định giá trị tại thời điểm tạo menu)
+2. `bound` part gần nhất (`getData()`)
+3. `metadata` part gần nhất (`metadata.bbox`)
+4. `info.metadata.bbox` trên node danh sách
 
 ## Menu (`createDatasetPartMenuComponent`)
 
-Stores default menus that list, identify, and the attribute table share. Data is `{ for, key, menu, byControl? }[]`. `key` matches `menu.id` (local menus with the same id override). Prefer the builder.
+Lưu các menu mặc định dùng chung cho list, identify và attribute table. Dữ liệu có dạng `{ for, key, menu, byControl? }[]`. `key` khớp với `menu.id` (menu cục bộ cùng id sẽ ghi đè). Nên ưu tiên dùng builder.
 
-- `for: 'layer'` — LayerControl row (merged with that list / list-item's own menus)
-- `for: 'item'` — identify result rows and attribute table rows (merged with the identify node's menus)
-- `byControl` (optional) — per-host placement (`location` / `hidden`) keyed by `MENU_CONTROL_ID` (`layer-control`, `layer-detail`, `identify`, `attribute-table`). Hosts inject `context.control`; `partitionMenuActions` / `DatasetMenus` apply overrides at render. Same field can live on the `menu` itself (`setByControl`).
+- `for: 'layer'` — Dòng trong LayerControl (gộp với menu riêng của list / list-item đó)
+- `for: 'item'` — Dòng kết quả identify và dòng trong bảng thuộc tính (gộp với menu của node identify)
+- `byControl` (tùy chọn) — vị trí hiển thị theo từng host (`location` / `hidden`) đánh khóa theo `MENU_CONTROL_ID` (`layer-control`, `layer-detail`, `identify`, `attribute-table`). Các host tự truyền `context.control`; `partitionMenuActions` / `DatasetMenus` áp dụng ghi đè khi render. Trường tương tự cũng có thể đặt trực tiếp trên `menu` (`setByControl`).
 
-Add the menu part to the same dataset tree. List, identify, and the table find it with `findPartByType(..., 'menu')`.
+Thêm menu part vào cùng cây dataset. List, identify và bảng sẽ tìm nó bằng `findPartByType(..., 'menu')`.
 
 ```ts
 import { createRootDataset, createDatasetPartListViewUiComponentBuilder } from '@hungpvq/map-dataset';
@@ -68,7 +68,7 @@ import { createDatasetPartIdentifyComponentBuilder } from '@hungpvq/map-dataset/
 
 const dataset = createRootDataset('Cities');
 
-// Shortcut
+// Cách nhanh
 const simple = createDatasetPartMenuComponent('default menus', [
   {
     for: 'layer',
@@ -90,7 +90,7 @@ dataset.add(menus);
 dataset.add(list);
 dataset.add(identify);
 
-// Later: replace defaults
+// Sau này: thay thế mặc định
 menus.setData([
   ...menus.getData().filter((entry) => entry.for !== 'layer'),
   {
@@ -101,13 +101,13 @@ menus.setData([
 ]);
 ```
 
-### Example: `byControl` (LayerDetail vs list / identify)
+### Ví dụ: `byControl` (LayerDetail so với list / identify)
 
-Same menu definition; placement changes with the host. Built-ins already follow this pattern — copy when you add custom actions.
+Cùng một định nghĩa menu; vị trí thay đổi tùy theo host. Các menu có sẵn đã tuân theo mẫu này — hãy sao chép khi thêm hành động tùy chỉnh.
 
 | Control (`MENU_CONTROL_ID`)                      | Fill bound / Fly to            | Detail / Info            |
 | ------------------------------------------------ | ------------------------------ | ------------------------ |
-| `layer-control` / `identify` / `attribute-table` | `extra` (default)              | shown (`menu` / `extra`) |
+| `layer-control` / `identify` / `attribute-table` | `extra` (mặc định)             | hiển thị (`menu` / `extra`) |
 | `layer-detail`                                   | `title` (header `after-title`) | `hidden: true`           |
 
 ```ts
@@ -118,21 +118,21 @@ import { mdiStar } from '@mdi/js';
 
 const dataset = createRootDataset('Places');
 
-// Built-ins already set byControl for LayerDetail — add as-is:
+// Các menu có sẵn đã thiết lập sẵn byControl cho LayerDetail — chỉ cần thêm vào:
 const menus = createDatasetPartMenuComponentBuilder('shared menus')
   .addLayerMenu(
-    createMenuItemToBoundActionForList(), // extra → title on layer-detail
+    createMenuItemToBoundActionForList(), // extra → title trên layer-detail
     LIST_VIEW_MENU_ID.layer.fillBound,
   )
   .addItemMenu(
-    createMenuItemToBoundActionForItem(), // extra → title on layer-detail
+    createMenuItemToBoundActionForItem(), // extra → title trên layer-detail
     LIST_VIEW_MENU_ID.item.flyTo,
   )
   .addItemMenu(
-    createMenuItemShowDetailForItem([{ text: 'Name', value: 'name' }]), // hidden on layer-detail
+    createMenuItemShowDetailForItem([{ text: 'Name', value: 'name' }]), // ẩn trên layer-detail
     LIST_VIEW_MENU_ID.item.showDetail,
   )
-  // Custom: pin on LayerDetail title; icon on LayerControl / Identify rows
+  // Tùy chỉnh: ghim trên tiêu đề LayerDetail; hiện icon trên dòng LayerControl / Identify
   .addMenu({
     for: 'layer',
     key: 'favorite',
@@ -150,7 +150,7 @@ const menus = createDatasetPartMenuComponentBuilder('shared menus')
       })
       .build(),
   })
-  // Equivalent: put byControl on the entry (merged onto menu.byControl)
+  // Tương đương: đặt byControl trực tiếp trên entry (được gộp vào menu.byControl)
   .addMenu({
     for: 'item',
     key: 'admin-only-on-detail',
@@ -173,18 +173,18 @@ dataset.add(createDatasetPartListViewUiComponentBuilder('Places').build());
 dataset.add(createDatasetPartIdentifyComponentBuilder('Places').build());
 ```
 
-UI hosts inject `context.control` automatically (`LayerControl`, `LayerDetail`, `IdentifyResultControl`, `AttributeTable`). No extra props required for `byControl` to apply.
+Các UI host tự động truyền `context.control` (`LayerControl`, `LayerDetail`, `IdentifyResultControl`, `AttributeTable`). Không cần truyền thêm prop nào để `byControl` hoạt động.
 
-Live demo: `#/dataset-menu` → layer **byControl · LayerDetail title**.
+Demo trực tiếp: `#/dataset-menu` → layer **byControl · LayerDetail title**.
 
-### Builder methods
+### Các phương thức Builder
 
-| Method                           | Example                                             | Effect                                       |
-| -------------------------------- | --------------------------------------------------- | -------------------------------------------- |
-| `addMenu`                        | `.addMenu({ for: 'layer', key, menu, byControl? })` | One entry (optional entry-level `byControl`) |
-| `addMenus`                       | `.addMenus([{ for: 'item', key, menu }])`           | Several entries                              |
-| `addLayerMenu`                   | `.addLayerMenu(menu, LIST_VIEW_MENU_ID.layer.info)` | `for: 'layer'` (`key` defaults to `menu.id`) |
-| `addItemMenu`                    | `.addItemMenu(menu)`                                | `for: 'item'`                                |
-| `addLayerMenus` / `addItemMenus` | `.addLayerMenus([a, b])`                            | Several menus for that `for`                 |
+| Phương thức                      | Ví dụ                                               | Tác dụng                                          |
+| -------------------------------- | --------------------------------------------------- | ------------------------------------------------- |
+| `addMenu`                        | `.addMenu({ for: 'layer', key, menu, byControl? })` | Một mục (tùy chọn `byControl` ở mức entry)        |
+| `addMenus`                       | `.addMenus([{ for: 'item', key, menu }])`           | Nhiều mục                                         |
+| `addLayerMenu`                   | `.addLayerMenu(menu, LIST_VIEW_MENU_ID.layer.info)` | `for: 'layer'` (`key` mặc định là `menu.id`)      |
+| `addItemMenu`                    | `.addItemMenu(menu)`                                | `for: 'item'`                                     |
+| `addLayerMenus` / `addItemMenus` | `.addLayerMenus([a, b])`                            | Nhiều menu cho loại `for` tương ứng               |
 
-`getResolvedMenus(dataset, 'layer' | 'item')` is what the UI calls. It finds the nearest `menu` part with `findPartByType`, and for `item` finds identify the same way. Placement (`byControl`) is applied later at render inside `partitionMenuActions` / `DatasetMenus`.
+`getResolvedMenus(dataset, 'layer' | 'item')` là hàm mà UI gọi. Nó tìm `menu` part gần nhất bằng `findPartByType`, và với `item` cũng tìm identify theo cách tương tự. Việc đặt vị trí (`byControl`) được áp dụng khi render bên trong `partitionMenuActions` / `DatasetMenus`.

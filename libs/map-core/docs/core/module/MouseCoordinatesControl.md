@@ -1,34 +1,34 @@
 # MouseCoordinatesControl
 
-## Usecase
+## Mục đích sử dụng
 
-- Show real-time coordinates and zoom for QA or data capture.
-- Allow users to copy coordinates in different CRS when needed.
+- Hiển thị tọa độ và mức zoom theo thời gian thực phục vụ QA hoặc thu thập dữ liệu.
+- Cho phép người dùng sao chép tọa độ ở các hệ tọa độ (CRS) khác nhau khi cần.
 
 ## Props
 
 <!--@include: ./props.md-->
 
-`MouseCoordinatesControl` always uses `controlLayout="button"` so mobile `buttonInMobile` `toolbar` / `menu` modes do not hide this status chrome.
+`MouseCoordinatesControl` luôn dùng `controlLayout="button"` để chế độ `buttonInMobile` là `toolbar` / `menu` trên di động không ẩn thanh trạng thái này.
 
-and
+và
 
-| Prop              | Description | Type      | Required | Default Value |
-| ----------------- | ----------- | --------- | -------- | ------------- |
-| `hideCrsSelect`   |             | `boolean` | `false`  | false         |
-| `hideScale`       |             | `boolean` | `false`  | false         |
-| `hideCoordinates` |             | `boolean` | `false`  | false         |
-| `hideZoom`        |             | `boolean` | `false`  | false         |
+| Prop              | Mô tả | Kiểu      | Bắt buộc | Giá trị mặc định |
+| ----------------- | ----- | --------- | -------- | ---------------- |
+| `hideCrsSelect`   |       | `boolean` | `false`  | false            |
+| `hideScale`       |       | `boolean` | `false`  | false            |
+| `hideCoordinates` |       | `boolean` | `false`  | false            |
+| `hideZoom`        |       | `boolean` | `false`  | false            |
 
-## Events
+## Sự kiện
 
 ## Slots
 
-| Name      | Description |
-| --------- | ----------- |
-| `default` | id:string   |
+| Tên       | Mô tả     |
+| --------- | --------- |
+| `default` | id:string |
 
-## Usage
+## Cách sử dụng
 
 ### Vue
 

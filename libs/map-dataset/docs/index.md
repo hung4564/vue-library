@@ -1,13 +1,13 @@
 # Map Dataset
 
-Library for creating, listing, styling, identifying, and grouping map layers. Vue and React packages share the same core (`@hungpvq/map-dataset`).
+Thư viện để tạo, liệt kê, tạo style, nhận diện (identify) và nhóm các layer bản đồ. Các package Vue và React dùng chung cùng một core (`@hungpvq/map-dataset`).
 
 - Vue: `@hungpvq/vue-map-dataset`
 - React: `@hungpvq/react-map-dataset`
 
-Demo: [Vue](https://hung4564.github.io/demo-map/vue/) · [React](https://hung4564.github.io/demo-map/react/) · source in `apps/vue/demo-map` and `apps/react/demo-map`.
+Demo: [Vue](https://hung4564.github.io/demo-map/vue/) · [React](https://hung4564.github.io/demo-map/react/) · mã nguồn trong `apps/vue/demo-map` và `apps/react/demo-map`.
 
-## Installation
+## Cài đặt
 
 ### Vue
 
@@ -15,7 +15,7 @@ Demo: [Vue](https://hung4564.github.io/demo-map/vue/) · [React](https://hung456
 npm install @hungpvq/vue-map-dataset @hungpvq/vue-map-core @hungpvq/map-dataset @hungpvq/map-core
 ```
 
-Peer packages you also need (already used by typical map apps):
+Các peer package bạn cũng cần (thường đã được dùng trong các ứng dụng bản đồ thông thường):
 
 ```bash
 npm install maplibre-gl @mdi/js @jamescoyle/vue-icon @hungpvq/vue-draggable @hungpvq/shared @hungpvq/shared-store @hungpvq/shared-log
@@ -31,7 +31,7 @@ npm install @hungpvq/react-map-dataset @hungpvq/react-map-core @hungpvq/map-data
 npm install maplibre-gl @mdi/js @mdi/react @hungpvq/react-draggable @hungpvq/shared @hungpvq/shared-store @hungpvq/shared-log
 ```
 
-Import styles once at the app root. Use the **full** set — shared cores **and** framework adapters **and** draggable. Omitting any line leaves map chrome, list/menus/tables, or panels unstyled.
+Import style một lần ở root của ứng dụng. Hãy dùng **đầy đủ** bộ style — các shared core **và** các framework adapter **và** draggable. Bỏ sót bất kỳ dòng nào sẽ khiến giao diện bản đồ, danh sách/menu/bảng hoặc các panel bị mất style.
 
 **Vue**
 
@@ -53,11 +53,11 @@ import '@hungpvq/react-map-dataset/style.css';
 import '@hungpvq/react-draggable/style.css';
 ```
 
-**Import paths (breaking major):** domain APIs live on subpaths — e.g. `createGeoJsonDataset` from `@hungpvq/map-dataset/geojson`, highlight from `@hungpvq/map-dataset/highlight`, attribute-table from `@hungpvq/map-dataset/attribute-table`, `LIST_VIEW_MENU_*` from `@hungpvq/map-dataset/menu`, `LayerSimpleMapboxBuild` from `@hungpvq/map-dataset/style`. Root keeps `DatasetService`, tree helpers, and shared `IDataset` types. See [Stable API](/map/core/stable-api).
+**Đường dẫn import (breaking major):** các API theo domain nằm ở các subpath — ví dụ `createGeoJsonDataset` từ `@hungpvq/map-dataset/geojson`, highlight từ `@hungpvq/map-dataset/highlight`, attribute-table từ `@hungpvq/map-dataset/attribute-table`, `LIST_VIEW_MENU_*` từ `@hungpvq/map-dataset/menu`, `LayerSimpleMapboxBuild` từ `@hungpvq/map-dataset/style`. Root vẫn giữ `DatasetService`, các tree helper và các type `IDataset` dùng chung. Xem [Stable API](/map/core/stable-api).
 
-## Setup
+## Thiết lập
 
-Bootstrap once with `installMapApp` (theme + built-in UI: legend, opacity, toggle show, **Add to group**, **Export**, **Attribute table**, style editor). Without this step those components do not render. Prefer `installMapApp` over `createDatasetRegistryPlugin()` alone.
+Khởi tạo một lần với `installMapApp` (theme + UI tích hợp sẵn: legend, opacity, toggle show, **Add to group**, **Export**, **Attribute table**, trình chỉnh sửa style). Nếu không có bước này, các component đó sẽ không render. Ưu tiên dùng `installMapApp` thay vì chỉ dùng `createDatasetRegistryPlugin()`.
 
 ### Vue
 
@@ -81,20 +81,20 @@ import { installMapApp } from '@hungpvq/react-map-dataset';
 installMapApp();
 ```
 
-## Features
+## Tính năng
 
-- Dataset tree: source, layer, list UI, identify, highlight, data management
-- Layer list: show/hide, opacity, delete, drag-and-drop groups
-- Reorder in the list: **Move up** / **Move down**
-- **Add to group** from the layer context menu
-- Custom menus: extra / bottom / prebottom / context menu
-- Menu **hidden** / **disabled** from layer data **or** external state (Pinia, React context)
-- Custom context-menu UI via `setComponentMenuKey`
-- Identify, style editor, legends
-- **Export** GeoJSON layers as GeoJSON / KML / CSV / Shapefile
-- **Attribute table** for GeoJSON feature properties (click a row to zoom / highlight)
+- Cây dataset: source, layer, list UI, identify, highlight, quản lý dữ liệu
+- Danh sách layer: hiện/ẩn, độ mờ (opacity), xóa, kéo-thả nhóm
+- Sắp xếp lại trong danh sách: **Move up** / **Move down**
+- **Add to group** từ menu ngữ cảnh của layer
+- Menu tùy chỉnh: extra / bottom / prebottom / context menu
+- **Ẩn** / **vô hiệu hóa** menu từ dữ liệu layer **hoặc** state bên ngoài (Pinia, React context)
+- Giao diện context-menu tùy chỉnh qua `setComponentMenuKey`
+- Identify, trình chỉnh sửa style, legend
+- **Xuất** các layer GeoJSON dưới dạng GeoJSON / KML / CSV / Shapefile
+- **Bảng thuộc tính (Attribute table)** cho các thuộc tính feature GeoJSON (nhấp vào một dòng để zoom / highlight)
 
-## Quick start (Vue)
+## Bắt đầu nhanh (Vue)
 
 ```vue
 <template>
@@ -162,14 +162,16 @@ function onMapLoaded(map: MapSimple) {
 </script>
 ```
 
-## Quick start (React)
+## Bắt đầu nhanh (React)
 
 ```tsx
 import type { MapSimple } from '@hungpvq/map-core';
 import { Map, BaseMapCard } from '@hungpvq/react-map-core';
 import { LayerControl, IdentifyControl, ComponentManagementControl, useMapDataset, useMapHighlight } from '@hungpvq/react-map-dataset';
-import { createRootDataset, createDatasetPartListViewUiComponentBuilder } from '@hungpvq/map-dataset';
+import { createRootDataset, createDatasetPartListViewUiComponentBuilder, createMultiMapboxLayerComponent } from '@hungpvq/map-dataset';
+import { createDatasetPartGeojsonSourceComponent } from '@hungpvq/map-dataset/geojson';
 import { createHighlightPart } from '@hungpvq/map-dataset/highlight';
+import { LayerSimpleMapboxBuild } from '@hungpvq/map-dataset/style';
 import { useEffect } from 'react';
 import '@hungpvq/map-core/style.css';
 import '@hungpvq/map-dataset/style.css';
@@ -187,13 +189,33 @@ function Page({ mapId }: { mapId: string }) {
   function onMapLoaded(map: MapSimple) {
     const { addDataset } = useMapDataset(map.id);
     const dataset = createRootDataset('Sample');
-    dataset.add(createDatasetPartListViewUiComponentBuilder('Layer').build());
+    const list = createDatasetPartListViewUiComponentBuilder('Hanoi').setColor('#ff6b6b').build();
+    const source = createDatasetPartGeojsonSourceComponent('source', {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          properties: { name: 'Hanoi' },
+          geometry: { type: 'Point', coordinates: [105.8342, 21.0285] },
+        },
+      ],
+    });
+    const layer = createMultiMapboxLayerComponent('layer', [
+      new LayerSimpleMapboxBuild().setStyleType('point').setColor(list.color).build(),
+    ]);
+
+    dataset.add(source);
+    dataset.add(list);
+    dataset.add(layer);
     dataset.add(createHighlightPart());
     addDataset(dataset);
   }
 
   return (
-    <Map onMapLoaded={onMapLoaded}>
+    <Map
+      mapId={mapId}
+      onMapLoaded={onMapLoaded}
+    >
       <LayerControl
         position="top-left"
         show
@@ -206,28 +228,33 @@ function Page({ mapId }: { mapId: string }) {
 }
 ```
 
-Shorthand for a full GeoJSON layer: [`createGeoJsonDataset`](./helper/QuickDatasetCreation.md).
+Cách viết rút gọn cho một layer GeoJSON đầy đủ: [`createGeoJsonDataset`](./helper/QuickDatasetCreation.md).
 
-Create-layer parses GIS and reprojects CRS in a [Web Worker](./worker.md). Vite / native ESM: zero config. Webpack / CDN / static: `configureGisWorker({ url })` + `@hungpvq/map-dataset/geojson-worker`. This monorepo needs `worker.format: 'es'` (+ `nxViteTsPaths` on `worker.plugins`). Install optional GIS peers when using CreateControl — see [CreateControl](./module/CreateControl.md).
+Create-layer phân tích GIS và chuyển đổi hệ tọa độ (CRS) trong một [Web Worker](./worker.md). Vite / native ESM: không cần cấu hình (zero config). Webpack / CDN / static: `configureGisWorker({ url })` + `@hungpvq/map-dataset/geojson-worker`. Monorepo này cần `worker.format: 'es'` (+ `nxViteTsPaths` trong `worker.plugins`). Cài đặt các GIS peer tùy chọn khi sử dụng CreateControl — xem [CreateControl](./module/CreateControl.md).
 
-## Domain `src/extra` vs adapter `extra`
+## `src/extra` của domain so với `extra` của adapter
 
-| Location                                 | Role                                                                                     | Published?                                                                                  |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `libs/map-dataset/core/src/extra/`   | Framework-agnostic helpers (field builders, locales, …) that feed domain entries         | **No** — not a package export; use `@hungpvq/map-dataset` / `@hungpvq/map-dataset/<domain>` |
-| `libs/vue\|react/map-dataset/src/extra/` | Framework UI for menu actions / condition context (`ToggleShow`, `DatasetMenuButton`, …) | Internal only; surfaces via adapter root named exports                                      |
+| Vị trí                                   | Vai trò                                                                                 | Được publish?                                                                               |
+| ---------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `libs/map-dataset/core/src/extra/`       | Các helper độc lập với framework (field builder, locale, …) cung cấp cho các domain entry | **Không** — không phải export của package; hãy dùng `@hungpvq/map-dataset` / `@hungpvq/map-dataset/<domain>` |
+| `libs/vue\|react/map-dataset/src/extra/` | UI theo framework cho các menu action / condition context (`ToggleShow`, `DatasetMenuButton`, …) | Chỉ dùng nội bộ; được export có tên qua root của adapter                                    |
 
-Import builders, identify, menu protocol, create-control GIS APIs from `@hungpvq/map-dataset/...` — never from adapter `extra/` barrels. Do not reintroduce adapter `builder` / `model` / `services` re-exports of domain code.
+Import các builder, identify, menu protocol, GIS API của create-control từ `@hungpvq/map-dataset/...` — không bao giờ import từ các barrel `extra/` của adapter. Không đưa lại các re-export `builder` / `model` / `services` của domain code vào adapter.
 
-**Layer list drag types** (`LayerListItem`, `LayerListTreeNode`, `LayerListGroupTree`, `ListViewGroupRef`, `IListViewUI`, `IGroupListViewUI`) are Stable type exports on `@hungpvq/map-dataset` — see [List UI](./create-dataset/list.md) and [LayerControl](./module/LayerControl.md).
+**Các type kéo-thả của danh sách layer** (`LayerListItem`, `LayerListTreeNode`, `LayerListGroupTree`, `ListViewGroupRef`, `IListViewUI`, `IGroupListViewUI`) là các type export ổn định (Stable) trên `@hungpvq/map-dataset` — xem [List UI](./create-dataset/list.md) và [LayerControl](./module/LayerControl.md).
 
-## Next
+## Tiếp theo
 
-- [GIS worker](./worker.md) — npm app vs Nx monorepo setup so parse + CRS stay off the main thread
-- [Create a dataset](./create-dataset/) — tree, source, layer, list UI
-- [DeletePolicy](./helper/delete-policy.md) — dataset tree deletion policies (`'root-on-empty'`, `'self'`, `'cascade'`)
-- [Components](./module/) — LayerControl, Identify, Highlight, DatasetControl, props / events
-- [Menus](./create-dataset/with-helper-menu.md) — `createMenuBuilder`, `setHidden` / `setDisabled`, custom menu component
-- [Events](./create-dataset/with-helper-event.md) — `toggleShow` / `changeOpacity` on list nodes
-- [Attribute table](./create-dataset/attribute-table.md) — feature properties, click to zoom
-- [Export](./create-dataset/export.md) — GeoJSON / KML / CSV / Shapefile
+- [GIS worker](./worker.md) — thiết lập ứng dụng npm so với Nx monorepo để việc phân tích + CRS không chạy trên main thread
+- [Tạo dataset](./create-dataset/) — tree, source, layer, list UI
+- [DeletePolicy](./helper/delete-policy.md) — các chính sách xóa cây dataset (`'root-on-empty'`, `'self'`, `'cascade'`)
+- [Các component](./module/) — LayerControl, Identify, Highlight, DatasetControl, props / events
+- [Menus](./create-dataset/with-helper-menu.md) — `createMenuBuilder`, `setHidden` / `setDisabled`, menu component tùy chỉnh
+- [Events](./create-dataset/with-helper-event.md) — `toggleShow` / `changeOpacity` trên các node của danh sách
+- [Bảng thuộc tính (Attribute table)](./create-dataset/attribute-table.md) — thuộc tính feature, nhấp để zoom
+- [Xuất dữ liệu (Export)](./create-dataset/export.md) — GeoJSON / KML / CSV / Shapefile
+- [Quản lý dữ liệu (Data Management)](./create-dataset/data-management.md) — bản ghi CRUD, storage adapter, đồng bộ bản đồ trực tiếp
+- [Storage Adapters](./create-dataset/store.md) — `LocalStorageAdapter`, `HttpStorageAdapter`, `StagingStorageAdapter`
+- [Workflow](./create-dataset/workflow.md) — các pipeline validation, enrich, prompt, confirm
+- [Lịch sử (Undo / Redo)](./create-dataset/history.md) — ngăn xếp undo/redo cho các thay đổi dữ liệu
+- [Draw Bridge](./create-dataset/draw-bridge.md) — kết nối `@hungpvq/map-draw` với `DataManagementComponent`

@@ -1,68 +1,68 @@
-# Map
+# Bản đồ
 
-Vue / React map libraries built on MapLibre GL.
+Thư viện bản đồ Vue / React được xây dựng trên MapLibre GL.
 
-## Packages
+## Các gói thư viện
 
-| Package                                                                                                                                         | Description                                              |
-| ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| [`@hungpvq/vue-map`](https://www.npmjs.com/package/@hungpvq/vue-map) / [`@hungpvq/react-map`](https://www.npmjs.com/package/@hungpvq/react-map) | **Meta** — one install + `installMapApp` + `./style.css` |
-| [`@hungpvq/vue-map-core`](./core/) / [`@hungpvq/react-map-core`](./core/)                                                                       | Map container, controls, hooks                           |
-| [`@hungpvq/vue-map-dataset`](./dataset/) / [`@hungpvq/react-map-dataset`](./dataset/)                                                           | Layers, identify, create dataset                         |
-| [`@hungpvq/vue-map-draw`](/map/draw/) / [`@hungpvq/react-map-draw`](/map/draw/)                                                                 | Draw / edit (Inspect documented under draw)              |
-| [`@hungpvq/vue-map-devtools`](./core/devtools) / [`@hungpvq/react-map-devtools`](./core/devtools)                                               | Debug panel (store, logs, errors)                        |
+| Gói                                                                                                                                               | Mô tả                                                    |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| [`@hungpvq/vue-map`](https://www.npmjs.com/package/@hungpvq/vue-map) / [`@hungpvq/react-map`](https://www.npmjs.com/package/@hungpvq/react-map)   | **Meta** — cài một lần + `installMapApp` + `./style.css` |
+| [`@hungpvq/vue-map-core`](./core/) / [`@hungpvq/react-map-core`](./core/)                                                                         | Map container, các control, hooks                        |
+| [`@hungpvq/vue-map-dataset`](./dataset/) / [`@hungpvq/react-map-dataset`](./dataset/)                                                             | Các layer, identify, tạo dataset                         |
+| [`@hungpvq/vue-map-draw`](/map/draw/) / [`@hungpvq/react-map-draw`](/map/draw/)                                                                   | Vẽ / chỉnh sửa (Inspect được tài liệu hóa trong draw)    |
+| [`@hungpvq/vue-map-devtools`](./core/devtools) / [`@hungpvq/react-map-devtools`](./core/devtools)                                                 | Bảng debug (store, logs, lỗi)                            |
 
-Errors / `errorHandler`: [Error handling](./core/error-handling.md).  
-Map access / scoped stores: [Map store](./core/map-store.md).  
-Feature APIs (basemap, theme, …): import from `@hungpvq/map-core/<domain>` — [Stable API](./core/stable-api.md).
+Lỗi / `errorHandler`: [Xử lý lỗi](./core/error-handling.md).  
+Truy cập bản đồ / scoped stores: [Map store](./core/map-store.md).  
+API theo tính năng (basemap, theme, …): import từ `@hungpvq/map-core/<domain>` — [Stable API](./core/stable-api.md).
 
-## Live demos
+## Demo trực tuyến
 
 - [Vue](https://hung4564.github.io/demo-map/vue/)
 - [React](https://hung4564.github.io/demo-map/react/)
 
-## Versioning
+## Quản lý phiên bản
 
-- SemVer / breaking-change checklist: [libs/map-core/README.md](https://github.com/hung4564/vue-library/blob/main/libs/map-core/README.md#checklist-semver--breaking-change)
-- **Stable API allowlist:** [core/stable-api.md](./core/stable-api.md)
-- **Stable change notes (consumers):** [core/stable-change-notes.md](./core/stable-change-notes.md)
+- Danh sách kiểm tra SemVer / breaking-change: [libs/map-core/README.md](https://github.com/hung4564/vue-library/blob/main/libs/map-core/README.md#checklist-semver--breaking-change)
+- **Danh sách Stable API:** [core/stable-api.md](./core/stable-api.md)
+- **Ghi chú thay đổi Stable (cho người dùng):** [core/stable-change-notes.md](./core/stable-change-notes.md)
 - **Map store / `getMap`:** [core/map-store.md](./core/map-store.md)
-- **Error handling:** [core/error-handling.md](./core/error-handling.md)
+- **Xử lý lỗi:** [core/error-handling.md](./core/error-handling.md)
 
-## Getting started in 5 minutes
+## Bắt đầu trong 5 phút
 
-- **External npm apps (recommended path):** **[Install from npm](./core/install-from-npm.md)** — meta package, import split, optional peers, copy-paste.
-- **Minimal map walkthrough:** **[Minimal starter](./core/minimal-starter.md)** (Map + one GeoJSON, no GIS worker).
-- Peers / lite vs full: [Peers and bundle](./core/peers-and-bundle.md).
+- **Ứng dụng npm bên ngoài (hướng khuyến nghị):** **[Cài đặt từ npm](./core/install-from-npm.md)** — gói meta, tách import, optional peers, copy-paste.
+- **Hướng dẫn bản đồ tối giản:** **[Minimal starter](./core/minimal-starter.md)** (Map + một GeoJSON, không cần GIS worker).
+- Peers / lite vs full: [Peers và bundle](./core/peers-and-bundle.md).
 
-### 1. Install
+### 1. Cài đặt
 
-**Vue (meta — recommended)**
+**Vue (meta — khuyến nghị)**
 
 ```bash
 npm install @hungpvq/vue-map maplibre-gl vue
 ```
 
-**React (meta — recommended)**
+**React (meta — khuyến nghị)**
 
 ```bash
 npm install @hungpvq/react-map maplibre-gl react react-dom
 ```
 
-A-la-carte (same stack without the meta bag): `@hungpvq/vue-map-core` + `vue-map-dataset` + `map-core` + `map-dataset` + `vue-draggable` + `maplibre-gl` (React equivalents similarly).
+Cài lẻ từng gói (cùng stack nhưng không dùng gói meta): `@hungpvq/vue-map-core` + `vue-map-dataset` + `map-core` + `map-dataset` + `vue-draggable` + `maplibre-gl` (tương tự cho React).
 
-Draw / edit is optional — add `@hungpvq/vue-map-draw` / `@hungpvq/react-map-draw` + `@hungpvq/map-draw` when you need [Draw](/map/draw/).
+Vẽ / chỉnh sửa là tùy chọn — thêm `@hungpvq/vue-map-draw` / `@hungpvq/react-map-draw` + `@hungpvq/map-draw` khi bạn cần [Draw](/map/draw/).
 
-### 2. Import CSS (once)
+### 2. Import CSS (một lần)
 
-**With meta package (recommended)**
+**Với gói meta (khuyến nghị)**
 
 ```ts
 import '@hungpvq/vue-map/style.css';
 // React: import '@hungpvq/react-map/style.css';
 ```
 
-**A-la-carte** — import the full set at the app entry (shared cores + framework adapters + draggable). Missing any line leaves map chrome, dataset UI, or panels unstyled.
+**Cài lẻ từng gói** — import đầy đủ bộ CSS ở entry của ứng dụng (shared cores + framework adapters + draggable). Thiếu bất kỳ dòng nào sẽ khiến giao diện bản đồ, dataset UI hoặc các panel bị mất style.
 
 **Vue**
 
@@ -84,55 +84,55 @@ import '@hungpvq/react-map-dataset/style.css';
 import '@hungpvq/react-draggable/style.css';
 ```
 
-Draw apps also need `@hungpvq/vue-map-draw/style.css` or `@hungpvq/react-map-draw/style.css`.
+Ứng dụng có tính năng Draw cũng cần `@hungpvq/vue-map-draw/style.css` hoặc `@hungpvq/react-map-draw/style.css`.
 
-### 3. Bootstrap once (`installMapApp`)
+### 3. Khởi tạo một lần (`installMapApp`)
 
-Theme + dataset registry UI. Without this step, layer menus / style / export / attribute table **do not render**.
+Theme + dataset registry UI. Nếu thiếu bước này, menu layer / style / export / bảng thuộc tính **sẽ không hiển thị**.
 
 ```ts
-// Vue (meta or dataset)
+// Vue (meta hoặc dataset)
 import { installMapApp } from '@hungpvq/vue-map';
-// or: import { installMapApp } from '@hungpvq/vue-map-dataset';
+// hoặc: import { installMapApp } from '@hungpvq/vue-map-dataset';
 installMapApp(app);
 ```
 
 ```ts
-// React (meta or dataset)
+// React (meta hoặc dataset)
 import { installMapApp } from '@hungpvq/react-map';
-// or: import { installMapApp } from '@hungpvq/react-map-dataset';
+// hoặc: import { installMapApp } from '@hungpvq/react-map-dataset';
 installMapApp();
 ```
 
-Prefer `installMapApp` over calling `createDatasetRegistryPlugin()` alone (registry-only / no theme). Full walkthrough: [Minimal starter](./core/minimal-starter.md).
+Ưu tiên dùng `installMapApp` thay vì gọi riêng `createDatasetRegistryPlugin()` (chỉ có registry / không có theme). Hướng dẫn đầy đủ: [Minimal starter](./core/minimal-starter.md).
 
-### 4. Mount map + LayerControl
+### 4. Mount bản đồ + LayerControl
 
-See [Map Core](./core/) for the `Map` snippet and [Map Dataset](./dataset/) for adding a GeoJSON layer (`createGeoJsonDataset` + `useMapDataset`).
+Xem [Map Core](./core/) cho đoạn mã `Map` và [Map Dataset](./dataset/) để thêm một layer GeoJSON (`createGeoJsonDataset` + `useMapDataset`).
 
-Minimal path: `Map` → `LayerControl` → on map load, `addDataset(createGeoJsonDataset({ ... }))`. Full copy-paste: [Minimal starter](./core/minimal-starter.md).
+Luồng tối giản: `Map` → `LayerControl` → khi bản đồ load xong, gọi `addDataset(createGeoJsonDataset({ ... }))`. Mã nguồn copy-paste đầy đủ: [Minimal starter](./core/minimal-starter.md).
 
-### 5. GIS worker (when parsing files / heavy geo)
+### 5. GIS worker (khi parse file / xử lý dữ liệu địa lý nặng)
 
-Not needed for the minimal inline-GeoJSON path. Add the Vite plugin from `@hungpvq/map-dataset/vite` when uploading / parsing files — details: [Worker](./dataset/worker).
+Không cần thiết cho luồng GeoJSON inline tối giản. Thêm Vite plugin từ `@hungpvq/map-dataset/vite` khi tải lên / parse file — chi tiết: [Worker](./dataset/worker).
 
-## If UI / worker seems broken
+## Khi UI / worker có vẻ bị lỗi
 
-| Symptom                                                    | Check                                                                                                                      |
+| Triệu chứng                                                | Kiểm tra                                                                                                                   |
 | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Unstyled / broken layout                                   | Missing `@hungpvq/vue-map/style.css` (or `react-map`) — or incomplete a-la-carte CSS set (see §2)                          |
-| Empty layer menus, missing style / export / attribute UI   | Forgot `installMapApp` (or `createDatasetRegistryPlugin`)                                                                  |
-| Dialogs / management panels missing                        | Need `ComponentManagementControl` (or equivalent) on the map                                                               |
-| File parse hangs / blocks UI; worker never runs            | Vite `mapDatasetGisWorker()` / worker asset config — [Worker docs](./dataset/worker)                                       |
-| CreateControl fails on CSV/KML/Shapefile with missing peer | Install optional GIS peers — [CreateControl](./dataset/module/CreateControl)                                               |
-| Install / peer errors                                      | Prefer meta (`@hungpvq/vue-map` / `react-map`) — [Install from npm](./core/install-from-npm.md); align map family versions |
+| Giao diện mất style / vỡ layout                            | Thiếu `@hungpvq/vue-map/style.css` (hoặc `react-map`) — hoặc bộ CSS cài lẻ chưa đủ (xem §2)                               |
+| Menu layer trống, thiếu style / export / UI thuộc tính     | Quên gọi `installMapApp` (hoặc `createDatasetRegistryPlugin`)                                                              |
+| Thiếu hộp thoại / panel quản lý                            | Cần gắn `ComponentManagementControl` (hoặc tương đương) lên bản đồ                                                         |
+| Parse file bị treo / đơ UI; worker không chạy              | Cấu hình Vite `mapDatasetGisWorker()` / worker asset — [Tài liệu Worker](./dataset/worker)                                |
+| CreateControl lỗi với CSV/KML/Shapefile do thiếu peer      | Cài đặt các optional GIS peers — [CreateControl](./dataset/module/CreateControl)                                           |
+| Lỗi cài đặt / peer                                         | Ưu tiên dùng meta (`@hungpvq/vue-map` / `react-map`) — [Cài đặt từ npm](./core/install-from-npm.md); đồng bộ phiên bản    |
 
-More detail: [Install from npm](./core/install-from-npm.md) · [Map Dataset setup](./dataset/) · [Map Core](./core/) · [Stable API](./core/stable-api.md)
+Chi tiết thêm: [Cài đặt từ npm](./core/install-from-npm.md) · [Cài đặt Map Dataset](./dataset/) · [Map Core](./core/) · [Stable API](./core/stable-api.md)
 
-## E2E smoke
+## Kiểm thử E2E smoke
 
 ```bash
 npm run map:e2e
 ```
 
-Playwright hits Vue `/#/minimal/` and React `/#/minimal` (`apps/vue/demo-map-e2e`, `apps/react/demo-map-e2e`).
+Playwright kiểm tra Vue `/#/minimal/` và React `/#/minimal` (`apps/vue/demo-map-e2e`, `apps/react/demo-map-e2e`).

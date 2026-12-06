@@ -1,10 +1,10 @@
 # Storage Adapters
 
-Persistence driver abstractions and dataset components for records via **`@hungpvq/map-dataset`**.
+Lớp trừu tượng lưu trữ và các component dataset cho bản ghi thông qua **`@hungpvq/map-dataset`**.
 
-The storage subsystem uses a decoupled architecture:
-1. **`DataManagementComponent` (`type: 'data-management'`)**: Stateful coordinator component holding in-memory draft staging (`isDraft`, `commit`, `discard`, `getDraftItems`), optimistic mode (`isOptimistic`), and coordinating undo/redo history and checkpoints with `HistoryManager`.
-2. **`StorageAdapter` (`type: 'storage-adapter'`)**: Raw persistence driver responsible purely for CRUD operations against a target backend (In-Memory / LocalStorage, REST HTTP).
+Hệ thống lưu trữ dùng kiến trúc tách lớp:
+1. **`DataManagementComponent` (`type: 'data-management'`)**: Component điều phối có trạng thái, giữ bộ đệm nháp trong bộ nhớ (`isDraft`, `commit`, `discard`, `getDraftItems`), chế độ lạc quan (`isOptimistic`), và phối hợp lịch sử undo/redo cùng checkpoint với `HistoryManager`.
+2. **`StorageAdapter` (`type: 'storage-adapter'`)**: Driver lưu trữ thuần túy chịu trách nhiệm cho các thao tác CRUD với backend đích (In-Memory / LocalStorage, REST HTTP).
 
 **Import:**
 ```ts
@@ -25,15 +25,15 @@ import {
 
 ---
 
-## Architecture
+## Kiến trúc
 
 ```mermaid
 flowchart TD
   subgraph DataManagement ["DataManagement Component"]
     DMC["DataManagementComponent (type: 'data-management')"]
-    DraftBuffer["Draft Buffer Staging (uncommitted items)"]
-    OptimisticMode["Optimistic UI Mode (instant return + auto-rollback on adapter failure)"]
-    HistoryCoord["History & Checkpoints Coordination"]
+    DraftBuffer["Bộ đệm nháp (các mục chưa commit)"]
+    OptimisticMode["Optimistic UI Mode (trả về ngay + tự rollback nếu adapter lỗi)"]
+    HistoryCoord["Điều phối Lịch sử & Checkpoints"]
     DMC --> DraftBuffer
     DMC --> OptimisticMode
     DMC --> HistoryCoord
@@ -52,17 +52,17 @@ flowchart TD
 
 ---
 
-## Storage Adapters
+## Các Storage Adapter
 
 ### 1. Local Storage Adapter (`createLocalStorageAdapter`)
 
-Provides in-memory caching and optional `localStorage` persistence.
+Cung cấp cache trong bộ nhớ và tùy chọn lưu bền vững vào `localStorage`.
 
 ```ts
 import { createLocalStorageAdapter } from '@hungpvq/map-dataset';
 
 const adapter = createLocalStorageAdapter({
-  persistKey: 'my-parcels-key', // Persists to window.localStorage
+  persistKey: 'my-parcels-key', // Lưu vào window.localStorage
   format: 'list',                // 'auto' | 'list' | 'feature-collection'
   idField: 'id',
   initData: [
@@ -73,7 +73,7 @@ const adapter = createLocalStorageAdapter({
 
 ### 2. HTTP Storage Adapter (`createHttpStorageAdapter`)
 
-Communicates with REST APIs.
+Giao tiếp với các REST API.
 
 ```ts
 import { createHttpStorageAdapter } from '@hungpvq/map-dataset';
@@ -90,9 +90,9 @@ const adapter = createHttpStorageAdapter({
 });
 ```
 
-### 3. StorageAdapterPart Component
+### 3. Component `StorageAdapterPart`
 
-Wraps any `StorageAdapter` as a dataset leaf node (`type: 'storage-adapter'`).
+Bọc bất kỳ `StorageAdapter` nào thành một node lá của dataset (`type: 'storage-adapter'`).
 
 ```ts
 import {

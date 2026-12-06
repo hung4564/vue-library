@@ -4,51 +4,51 @@ category: Component
 
 # DraggableItemBottom
 
-## Overview
+## Tổng quan
 
-`DraggableItemBottom` registers a bottom-sheet panel and portals its title/content into a shared **`BottomContainer`** chrome (header, expand, close, switcher menu) mounted by `DraggableContainer`.
+`DraggableItemBottom` đăng ký một panel dạng bottom-sheet và portal tiêu đề/nội dung của nó vào một **`BottomContainer`** dùng chung (header, mở rộng, đóng, menu chuyển đổi) được mount bởi `DraggableContainer`.
 
-Only **one** bottom is visible at a time (`ContainerStore.bottom.show` is a single id). When several `DraggableItemBottom` instances are registered, the active panel shows a **menu button** to switch between them (same pattern as sidebar/drawer).
+Chỉ **một** bottom hiển thị tại một thời điểm (`ContainerStore.bottom.show` là một id đơn). Khi có nhiều `DraggableItemBottom` được đăng ký, panel đang hoạt động sẽ hiển thị một **nút menu** để chuyển đổi giữa chúng (cùng mẫu với sidebar/drawer).
 
 ## Props
 
-| Prop                  | Description                                                                                                | Type      | Required | Default Value |
-| --------------------- | ---------------------------------------------------------------------------------------------------------- | --------- | -------- | ------------- |
-| `id`                  | Stable item id for store commands / remount.                                                               | `string`  | false    | auto UUID     |
-| `title`               | Title displayed in the bottom panel header / switch menu.                                                  | `string`  | false    | -             |
-| `containerId`         | ID of the parent container (for teleporting).                                                              | `string`  | false    | -             |
-| `show`                | Controls whether this bottom is the active sheet.                                                          | `boolean` | false    | false         |
-| `componentCard`       | Local card chrome override for the shared bottom shell (wins over global store while this item is active). | component | false    | -             |
-| `componentCardHeader` | Local header chrome override (same scope as `componentCard`).                                              | component | false    | -             |
+| Prop                  | Mô tả                                                                                                           | Kiểu      | Bắt buộc | Giá trị mặc định |
+| --------------------- | --------------------------------------------------------------------------------------------------------------- | --------- | -------- | ---------------- |
+| `id`                  | `id` ổn định của item cho store commands / remount.                                                             | `string`  | false    | UUID tự động     |
+| `title`               | Tiêu đề hiển thị trên header panel dưới / menu chuyển đổi.                                                      | `string`  | false    | -                |
+| `containerId`         | ID của container cha (dùng khi teleport).                                                                       | `string`  | false    | -                |
+| `show`                | Điều khiển xem bottom này có phải là sheet đang hoạt động hay không.                                            | `boolean` | false    | false            |
+| `componentCard`       | Ghi đè card chrome cục bộ cho bottom shell dùng chung (ưu tiên hơn global store khi item này đang hoạt động).  | component | false    | -                |
+| `componentCardHeader` | Ghi đè header chrome cục bộ (cùng phạm vi với `componentCard`).                                                 | component | false    | -                |
 
-Legacy chrome flags (`disabledExpand`, `disabledHeader`, `disabledClose`, `expand`, …) may still appear on the component API for compatibility; expand/close live on the shared shell.
+Các cờ chrome cũ (`disabledExpand`, `disabledHeader`, `disabledClose`, `expand`, …) vẫn có thể xuất hiện trên API component để giữ tương thích; nút mở rộng/đóng nằm trên shell dùng chung.
 
-## Events
+## Sự kiện (Events)
 
-| Name          | Description                                                     |
-| ------------- | --------------------------------------------------------------- |
-| `close`       | Emitted when the bottom panel is closed. Payload: `()`          |
-| `update:show` | Emitted when the visibility changes. Payload: `(value:boolean)` |
+| Tên           | Mô tả                                                                |
+| ------------- | -------------------------------------------------------------------- |
+| `close`       | Phát ra khi bottom panel bị đóng. Payload: `()`                      |
+| `update:show` | Phát ra khi trạng thái hiển thị thay đổi. Payload: `(value:boolean)` |
 
-React: use `onUpdateShow` / `onClose`.
+React: sử dụng `onUpdateShow` / `onClose`.
 
 ## Slots
 
-Header layout: `[ pre-title ] [ title | after-title ] …… spacer …… [ extra-btn ]`. Full contract: [header-slots.md](./header-slots.md).
+Bố cục header: `[ pre-title ] [ title | after-title ] …… spacer …… [ extra-btn ]`. Đặc tả đầy đủ: [header-slots.md](./header-slots.md).
 
-| Vue           | React        | Description                                                |
-| ------------- | ------------ | ---------------------------------------------------------- |
-| `default`     | `children`   | Content of the bottom panel.                               |
-| `title`       | `title`      | Title text or custom title node (`ReactNode` \| `string`). |
-| `after-title` | `afterTitle` | Immediately after title (before spacer).                   |
+| Vue           | React        | Mô tả                                                                  |
+| ------------- | ------------ | ---------------------------------------------------------------------- |
+| `default`     | `children`   | Nội dung của bottom panel.                                             |
+| `title`       | `title`      | Văn bản tiêu đề hoặc node tiêu đề tùy chỉnh (`ReactNode` \| `string`). |
+| `after-title` | `afterTitle` | Ngay sau tiêu đề (trước spacer).                                       |
 
 ## Store
 
-- `bottom.items: string[]` — registered bottom ids
-- `bottom.show?: string` — **exclusive** active id (breaking vs older `show: string[]`)
-- Use `useBottomItem(containerId)` (`registerBottom` / `registerBottomShow` / …); do not register bottoms via `useDragItem.registerItem(..., 'item-bottom')`
+- `bottom.items: string[]` — danh sách id bottom đã đăng ký
+- `bottom.show?: string` — id đang hoạt động **độc quyền** (breaking so với `show: string[]` cũ)
+- Sử dụng `useBottomItem(containerId)` (`registerBottom` / `registerBottomShow` / …); không đăng ký bottom qua `useDragItem.registerItem(..., 'item-bottom')`
 
-## Usage
+## Cách sử dụng
 
 ### Vue
 
@@ -100,6 +100,6 @@ export function Example() {
 }
 ```
 
-## Accessibility
+## Khả năng truy cập (Accessibility)
 
-`role="region"` + labelled title host; `aria-hidden` when closed; expand `aria-controls` / `aria-expanded`; Escape + focus restore. See [a11y.md](./a11y.md).
+`role="region"` + phần tử tiêu đề được gắn nhãn; `aria-hidden` khi đóng; nút mở rộng có `aria-controls` / `aria-expanded`; Escape + khôi phục focus. Xem [a11y.md](./a11y.md).

@@ -1,4 +1,4 @@
-### Using Basemap Hooks
+### Sử dụng Basemap Hooks
 
 #### Vue
 
@@ -13,18 +13,18 @@ const props = defineProps({
 const { mapId } = useMap(props);
 const { currentBaseMap, setCurrent, baseMaps } = useBaseMap(mapId.value);
 
-// Get current basemap
+// Lấy bản đồ nền hiện tại
 function getCurrent() {
   const current = currentBaseMap.value;
   console.info('Current basemap:', current);
 }
 
-// Set new basemap
+// Đặt bản đồ nền mới
 function changeBasemap(basemap: BaseMapItem) {
   setCurrent(basemap);
 }
 
-// Get all available basemaps
+// Lấy tất cả bản đồ nền hiện có
 function getBasemaps() {
   const basemaps = baseMaps.value;
   console.info('Available basemaps:', basemaps);

@@ -1,6 +1,6 @@
 # LayerSimpleMapboxBuild
 
-Fluent MapLibre layer spec: `point` (circle), `line`, `area` (fill), `symbol`.
+Đặc tả layer MapLibre dạng fluent: `point` (circle), `line`, `area` (fill), `symbol`.
 
 ```typescript
 import { LayerSimpleMapboxBuild } from '@hungpvq/map-dataset/style';
@@ -12,14 +12,14 @@ const layer = createMultiMapboxLayerComponent('sample-layer', [spec]);
 createRootDataset('Sample').add(layer);
 ```
 
-| Method                                                  | Role              |
-| ------------------------------------------------------- | ----------------- |
-| `setStyleType('point' \| 'line' \| 'area' \| 'symbol')` | Layer kind        |
-| `setColor`                                              | Paint color       |
-| `setOpacity`                                            | Paint opacity     |
-| `setFilter`                                             | MapLibre filter   |
-| `build()`                                               | Spec without `id` |
+| Phương thức                                             | Vai trò                |
+| ------------------------------------------------------- | ---------------------- |
+| `setStyleType('point' \| 'line' \| 'area' \| 'symbol')` | Loại layer             |
+| `setColor`                                              | Màu tô (paint color)   |
+| `setOpacity`                                            | Độ mờ (paint opacity)  |
+| `setFilter`                                             | Bộ lọc MapLibre        |
+| `build()`                                               | Đặc tả không có `id`   |
 
 Raster: `new LayerRasterMapboxBuild().build()` → `{ type: 'raster' }`.
 
-Pass the spec into `createMultiMapboxLayerComponent` (see [layer](../create-dataset/layer.md)).
+Truyền đặc tả vào `createMultiMapboxLayerComponent` (xem [layer](../create-dataset/layer.md)).

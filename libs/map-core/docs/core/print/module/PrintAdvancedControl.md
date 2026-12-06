@@ -1,38 +1,38 @@
 # PrintAdvancedControl
 
-## Usecase
+## Trường hợp sử dụng
 
-- Configure printable area and guides for high-quality exports.
-- Prepare maps for PDF layouts with fixed sizes and aspect ratios.
+- Cấu hình vùng có thể in và đường dẫn hướng (guides) để xuất bản đồ chất lượng cao.
+- Chuẩn bị bản đồ cho bố cục PDF với kích thước và tỷ lệ khung hình cố định.
 
 ## Props
 
 <!--@include: ../../module/props.md-->
 
-and
+và
 
-| Prop                    | Description                        | Type      | Required | Default Value |
-| ----------------------- | ---------------------------------- | --------- | -------- | ------------- |
-| `disabledCrosshair`     | Disable the crosshair overlay      | `boolean` | false    | `false`       |
-| `disabledPrintableArea` | Disable the printable area overlay | `boolean` | false    | `false`       |
-| `fileName`              | The name of the exported file      | `string`  | false    | `map`         |
+| Prop                    | Mô tả                                       | Kiểu dữ liệu | Bắt buộc | Giá trị mặc định |
+| ----------------------- | ------------------------------------------- | ------------ | -------- | ---------------- |
+| `disabledCrosshair`     | Vô hiệu hóa lớp phủ tâm chữ thập (crosshair) | `boolean`    | Không    | `false`          |
+| `disabledPrintableArea` | Vô hiệu hóa lớp phủ vùng có thể in          | `boolean`    | Không    | `false`          |
+| `fileName`              | Tên của tệp được xuất                       | `string`     | Không    | `map`            |
 
-## Runtime behavior
+## Hành vi khi chạy (Runtime behavior)
 
-- Export waits for map loaded + tiles ready (`waitMapIdleAndTiles`) before snapshot.
-- Advanced export supports optional `dpi` and watermark via print utils (`exportMapboxWithOptions`).
+- Quá trình xuất chờ bản đồ tải xong + các tile sẵn sàng (`waitMapIdleAndTiles`) trước khi chụp.
+- Chức năng xuất nâng cao hỗ trợ `dpi` và watermark tùy chọn thông qua print utils (`exportMapboxWithOptions`).
 
-## Architecture (thin host)
+## Kiến trúc (host mỏng)
 
-Overlay / paper / save orchestration lives in Stable **`createPrintAdvancedSession`** (`@hungpvq/map-core/print`). Vue and React `PrintAdvancedControl` are thin hosts: toolbar, registry, settings UI, and `saveAs` only. Call `session.destroy()` on unmount.
+Phần điều phối lớp phủ / khổ giấy / lưu tệp nằm trong **`createPrintAdvancedSession`** ổn định (`@hungpvq/map-core/print`). `PrintAdvancedControl` của Vue và React là các host mỏng: chỉ đảm nhận thanh công cụ, registry, giao diện cài đặt và `saveAs`. Hãy gọi `session.destroy()` khi unmount.
 
 ## Slots
 
-| Name      | Description             |
-| --------- | ----------------------- |
-| `default` | Slot for custom content |
+| Tên       | Mô tả                     |
+| --------- | ------------------------- |
+| `default` | Slot cho nội dung tùy chỉnh |
 
-## Usage
+## Cách sử dụng
 
 ### Vue
 

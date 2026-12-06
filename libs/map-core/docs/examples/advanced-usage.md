@@ -19,7 +19,7 @@ Ví dụ này trình bày các kịch bản chuyên sâu: Tích hợp công cụ
 ```vue
 <template>
   <div class="map-view">
-    <Map :map-id="mapId" :options="mapOptions" @load="initDrawTools">
+    <Map :map-id="mapId" :init-options="mapOptions" @mapLoaded="initDrawTools">
       <ZoomControl position="top-right" />
       <BaseMapControl position="top-right" />
 

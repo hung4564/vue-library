@@ -1,3 +1,3 @@
-# 📚 Components
+# 📚 Các Component
 
 - [LegendControl](./LegendControl.md)

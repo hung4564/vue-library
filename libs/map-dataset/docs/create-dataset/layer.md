@@ -1,8 +1,8 @@
 # Layer
 
-MapLibre paint layers. Pair with a [source](./source.md) on the same parent.
+Các layer vẽ của MapLibre. Ghép cặp với một [source](./source.md) trên cùng dataset cha.
 
-**Events:** none (visibility / opacity go through the [list UI](./list.md)).
+**Sự kiện:** không có (bật/tắt hiển thị và độ mờ đi qua [List UI](./list.md)).
 
 ## Factory
 
@@ -10,7 +10,7 @@ MapLibre paint layers. Pair with a [source](./source.md) on the same parent.
 createMultiMapboxLayerComponent(name: string, layers?: BaseLayerSpec[])
 ```
 
-`BaseLayerSpec` is a MapLibre `LayerSpecification` without a required `id` (an id is assigned if missing).
+`BaseLayerSpec` là `LayerSpecification` của MapLibre nhưng không bắt buộc `id` (nếu thiếu sẽ tự động gán id).
 
 ```ts
 import { createMultiMapboxLayerComponent } from '@hungpvq/map-dataset';
@@ -21,7 +21,7 @@ const layer = createMultiMapboxLayerComponent('cities', [new LayerSimpleMapboxBu
 const multi = createMultiMapboxLayerComponent('mixed', [new LayerSimpleMapboxBuild().setStyleType('point').setColor('#ff6b6b').build(), new LayerSimpleMapboxBuild().setStyleType('line').setColor('#4ecdc4').build()]);
 ```
 
-Or pass a raw spec:
+Hoặc truyền spec thô:
 
 ```ts
 createMultiMapboxLayerComponent('fill', [
@@ -32,8 +32,8 @@ createMultiMapboxLayerComponent('fill', [
 ]);
 ```
 
-Methods on the node: `getAllLayerIds()`, `getLayers()`, `moveLayer(map, beforeId)`, `updateValue(map, value)`.
+Các phương thức trên node: `getAllLayerIds()`, `getLayers()`, `moveLayer(map, beforeId)`, `updateValue(map, value)`.
 
-Style editor from the list ⋮ menu uses `getComponentUpdate()` → registry key `style-control`. Mount [`ComponentManagementControl`](../module/ComponentManagementControl.md) so that dialog can open.
+Trình chỉnh style từ menu ⋮ của danh sách dùng `getComponentUpdate()` → khóa registry `style-control`. Cần gắn [`ComponentManagementControl`](../module/ComponentManagementControl.md) để hộp thoại chỉnh style có thể mở ra.
 
-See [`LayerSimpleMapboxBuild`](../module/LayerSimpleMapboxBuild.md) for `point` / `line` / `area` / `symbol`.
+Xem [`LayerSimpleMapboxBuild`](../module/LayerSimpleMapboxBuild.md) cho các kiểu `point` / `line` / `area` / `symbol`.

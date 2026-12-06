@@ -1,26 +1,26 @@
 # Stable API (v1)
 
-Allowlist of symbols and protocols we treat as **Stable** for SemVer on **`<!-- docs-ver:draggable.line -->1.x.x<!-- /docs-ver:draggable.line -->`**.
+Danh sách các symbol và giao thức được chúng tôi xem là **Stable** cho SemVer trên dòng **`<!-- docs-ver:draggable.line -->1.x.x<!-- /docs-ver:draggable.line -->`**.
 
-Root barrels use **explicit named exports** (no `export *`). Runtime surface is locked by `public-api.spec.ts` in each package. Symbols listed under **Experimental** may change in a **minor**.
+Các barrel gốc chỉ sử dụng **named export tường minh** (không dùng `export *`). Bề mặt runtime được khóa bởi `public-api.spec.ts` trong từng package. Các symbol được liệt kê dưới mục **Experimental** có thể thay đổi trong một bản **minor**.
 
-Related: [SemVer checklist](../README.md#checklist-semver--breaking-change) · [Docs hub](./index.md) · [Header slots](./header-slots.md) · [CSS tokens](./css-tokens.md) · [Accessibility](./a11y.md) · [Testing](./testing.md)
+Liên quan: [Danh sách kiểm tra SemVer](../README.md#checklist-semver--breaking-change) · [Trung tâm tài liệu](./index.md) · [Header slots](./header-slots.md) · [CSS tokens](./css-tokens.md) · [Khả năng truy cập](./a11y.md) · [Kiểm thử](./testing.md)
 
-## Architecture
+## Kiến trúc
 
-- **Core:** `@hungpvq/draggable` — types, store (`drag:core`), utils, shared CSS.
-- **Adapters:** `@hungpvq/vue-draggable` / `@hungpvq/react-draggable` — components, hooks, framework store wiring (`configureDragStore`).
-- Prefer store APIs from `@hungpvq/draggable` in framework-agnostic code; use wrapper packages for UI.
-- Prefer importing **Stable** symbols from the package root. Experimental UI also lives on the root for 1.x compat and as `experimental.ts` (same package) for clarity in source.
+- **Core:** `@hungpvq/draggable` — types, store (`drag:core`), utils, CSS dùng chung.
+- **Adapters:** `@hungpvq/vue-draggable` / `@hungpvq/react-draggable` — components, hooks, kết nối store cho framework (`configureDragStore`).
+- Ưu tiên dùng các store API từ `@hungpvq/draggable` trong mã nguồn độc lập với framework; dùng các wrapper package cho UI.
+- Ưu tiên import các symbol **Stable** từ root của package. UI thử nghiệm (Experimental) cũng nằm ở root để tương thích 1.x và nằm trong `experimental.ts` (cùng package) để rõ ràng trong mã nguồn.
 
 ## `@hungpvq/draggable`
 
-| Area              | Stable surface                                                                                                                                                                                                                                                                           |
+| Nhóm              | Bề mặt Stable                                                                                                                                                                                                                                                                           |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Types / factories | `ItemGroupKey`, `DraggableItemType`, `LocationSideBar`, `ContainerStore*`, `BottomConfig`, `InitOption`, `Bounds`, `ItemLayoutState`, `PanelSnapshot`, `createEmptyContainer`, `createEmptyDrawer`, `createEmptySideBar`, `createEmptyItemGroup`, `createEmptyBottom`, `itemTypeToGroup` |
 | Store             | `configureDragStore`, `useDragStore`, `useDragContainer`, `useDragItem`, `useSidebarItem`, `useDrawerItem`, `useBottomItem`, `useDragComponent`, `useDragIsMobile`, `useDragCommands`, `useDragLayout`                                                                                   |
-| Bottom            | Exclusive `ContainerStore.bottom.show?: string` (one active panel); shared `BottomContainer` shell + header switcher menu                                                                                                                                                                |
-| Store key         | `drag:core` (defineStore id / notify path prefix)                                                                                                                                                                                                                                        |
+| Bottom            | `ContainerStore.bottom.show?: string` độc quyền (một panel hoạt động); `BottomContainer` shell dùng chung + menu chuyển đổi ở header                                                                                                                                                    |
+| Store key         | `drag:core` (defineStore id / tiền tố đường dẫn thông báo)                                                                                                                                                                                                                               |
 | Layout            | `ContainerStore.layouts`, `useDragLayout` → `setItemLayout` / `getItemLayout` / `getLayout` / `applyLayout`                                                                                                                                                                              |
 | Utils / a11y      | `checkIsFirst`, `checkIsLast`, `assertDefined`, `clampBounds`, `focusFirst`, `restoreFocus`, `trapTabKey`, `getFocusableElements`, `setModalSiblingsInert`, `getMenuItems`, `handleMenuKeydown`, `clearMenuTypeahead`                                                                    |
 | Debug protocol    | `listDragDebugItems`, `listDragDebugContainers`, `applyDragDebugAction`, `registerDragItemOrigin`, `captureDragOrigin`, `describeDragOrigin`, `formatDragOrigin`, `dragOriginKey`, `isInternalDragOriginName` (`DragDebugItem` / `DragItemOrigin`)                                       |
@@ -28,42 +28,42 @@ Related: [SemVer checklist](../README.md#checklist-semver--breaking-change) · [
 
 ## `@hungpvq/vue-draggable`
 
-| Area            | Stable surface                                                                                                                                                                                                                                                                                        |
+| Nhóm            | Bề mặt Stable                                                                                                                                                                                                                                                                                         |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Shell           | `DraggableContainer` (`containerId`, optional `mobileBreakpoint` default `600`, optional `variant` `'default' \| 'plain'`)                                                                                                                                                                            |
+| Shell           | `DraggableContainer` (`containerId`, `mobileBreakpoint` tùy chọn mặc định `600`, `variant` tùy chọn `'default' \| 'plain'`)                                                                                                                                                                           |
 | Items           | `DraggableItemPopup`, `DraggableItemFloat`, `DraggableItemBottom`, `DraggableItemModal`, `DraggableItemSideBar`, `DraggableItemDrawer`                                                                                                                                                                |
 | HOC             | `WithMobileHandle`                                                                                                                                                                                                                                                                                    |
 | Hooks           | `useInit*`, `useShow` / `useExpand` / `useHighlight`, `useSideBarContainer`, `useBottomContainer`, `useComponent`, `useContainerSize`, `useContainerOrder`, `useManagement`, `useIcon`, `withShow*` / `withExpand*` / `withShare*` helpers                                                            |
-| Store           | Importing the adapter runs Vue `configureDragStore`. Store APIs (`useDragCommands`, `useDragLayout`, `useDragStore`, …) stay on `@hungpvq/draggable`                                                                                                                                                  |
-| Props / events  | Documented `id` (stable item id), `show` / `v-model:show`, `containerId`, `title`, sidebar `titleNode` (React; Vue `#title` slot), `location`, `highlightMs`, size/position props; popup/modal `update:bounds` (also written to `layouts`); controlled `left`/`top`/`width`/`height` sync after mount |
+| Store           | Việc import adapter sẽ chạy `configureDragStore` của Vue. Các store API (`useDragCommands`, `useDragLayout`, `useDragStore`, …) vẫn nằm trên `@hungpvq/draggable`                                                                                                                                    |
+| Props / events  | `id` đã tài liệu hóa (id ổn định của item), `show` / `v-model:show`, `containerId`, `title`, sidebar `titleNode` (React; slot `#title` của Vue), `location`, `highlightMs`, các prop kích thước/vị trí; popup/modal `update:bounds` (cũng ghi vào `layouts`); đồng bộ `left`/`top`/`width`/`height` dạng controlled sau khi mount |
 | Package exports | `.`, `./style.css`                                                                                                                                                                                                                                                                                    |
 
 ## `@hungpvq/react-draggable`
 
-| Area            | Stable surface                                                                                                                                                                                |
+| Nhóm            | Bề mặt Stable                                                                                                                                                                                |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Shell / items   | Same component names as Vue (including `variant` on `DraggableContainer`)                                                                                                                     |
+| Shell / items   | Cùng tên component như Vue (bao gồm `variant` trên `DraggableContainer`)                                                                                                                     |
 | HOC             | `WithMobileHandle`                                                                                                                                                                            |
-| Hooks           | Same Stable hook set as Vue (plus React `useContainerSize` module)                                                                                                                            |
-| React-only      | `ContainerProvider` / `useContainerId`, `useStoreReactive`, `useContainerReactive`                                                                                                            |
-| Store           | Importing the adapter runs React `configureDragStore`. Store APIs (`useDragCommands`, `useDragLayout`, `useDragStore`, …) stay on `@hungpvq/draggable`                                        |
-| Types           | Import from `@hungpvq/draggable` (adapters do **not** re-export core types/factories)                                                                                                         |
-| Props / events  | Documented `id`, `show` + `onUpdateShow`, `containerId`, `location`, `mobileBreakpoint`, `highlightMs`, size/position props; popup/modal `onBoundsChange`; controlled bounds sync after mount |
+| Hooks           | Cùng tập hook Stable như Vue (thêm module `useContainerSize` của React)                                                                                                                       |
+| Chỉ có ở React  | `ContainerProvider` / `useContainerId`, `useStoreReactive`, `useContainerReactive`                                                                                                            |
+| Store           | Việc import adapter sẽ chạy `configureDragStore` của React. Các store API (`useDragCommands`, `useDragLayout`, `useDragStore`, …) vẫn nằm trên `@hungpvq/draggable`                         |
+| Types           | Import từ `@hungpvq/draggable` (các adapter **không** re-export các type/factory từ core)                                                                                                    |
+| Props / events  | `id` đã tài liệu hóa, `show` + `onUpdateShow`, `containerId`, `location`, `mobileBreakpoint`, `highlightMs`, các prop kích thước/vị trí; popup/modal `onBoundsChange`; đồng bộ bounds dạng controlled sau khi mount |
 | Package exports | `.`, `./style.css`                                                                                                                                                                            |
 
 ## CSS
 
-Shared styles via `@hungpvq/draggable/style.css` or framework `./style.css` (prefer the framework package so wrapper-specific CSS is included).
+Style dùng chung qua `@hungpvq/draggable/style.css` hoặc `./style.css` của framework (ưu tiên package theo framework để bao gồm cả CSS riêng của wrapper).
 
-Stable tokens (see [css-tokens.md](./css-tokens.md)):
+Các token ổn định (xem [css-tokens.md](./css-tokens.md)):
 
 - `--draggable-card-bg`, `--draggable-card-highlight-bg`, `--draggable-card-text`
 - `--draggable-font-family`, `--draggable-font-size-xs`, `--draggable-font-size-2xl`, `--draggable-font-weight-medium`, `--draggable-line-height`, `--draggable-padding-header`
 - `--draggable-radius`, `--draggable-shadow`, `--draggable-mask-bg`, `--draggable-z-modal`, `--draggable-header-height`
 
-Each color/font token falls back to the matching `--map-*` token, then a hardcoded default. `variant="plain"` adds class `draggable-variant-plain` for transparent/inherit chrome. Documented import paths are Stable; undocumented class names remain experimental.
+Mỗi token màu/font sẽ dự phòng (fallback) về token `--map-*` tương ứng, sau đó là giá trị mặc định cố định. `variant="plain"` thêm class `draggable-variant-plain` để tạo giao diện trong suốt/kế thừa. Các đường dẫn import đã tài liệu hóa là Stable; các tên class chưa tài liệu hóa vẫn là experimental.
 
-## Cookbook: persist layout
+## Hướng dẫn: lưu trữ layout (persist layout)
 
 ```ts
 import { useDragLayout, type PanelSnapshot } from '@hungpvq/draggable';
@@ -79,56 +79,56 @@ const snapshots = JSON.parse(localStorage.getItem(KEY) || '[]') as PanelSnapshot
 layout.applyLayout(snapshots);
 ```
 
-Popup/modal drag-stop writes `layouts[id].bounds`; drawer writes `size` / `location`. Prefer stable `id` props so snapshots survive remounts.
+Khi dừng kéo popup/modal sẽ ghi `layouts[id].bounds`; drawer ghi `size` / `location`. Nên ưu tiên prop `id` ổn định để các snapshot tồn tại qua các lần remount.
 
-## Explicitly experimental
+## Danh sách thử nghiệm tường minh (Explicitly experimental)
 
-Still exported from the **root** barrel for 1.x compatibility; treat as unstable (may change in a **minor**). Source module: `experimental.ts` in each adapter.
+Vẫn được export từ barrel **root** để tương thích 1.x; hãy coi là chưa ổn định (có thể thay đổi trong một bản **minor**). Module nguồn: `experimental.ts` trong mỗi adapter.
 
-| Package | Experimental symbols                                                                                                                                            |
+| Package | Các symbol Experimental                                                                                                                                         |
 | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Vue     | `ManagementControl`, `ContextMenu`, `ContextMenuItem`, `DragDebugViewer`, `registerDragDebugTab`                                                                |
-| React   | `ManagementControl`, `Item`, `ItemList`, `ShowStatus*`, `ContextMenu`, `ContextMenuItem`, `DragDebugViewer`, `registerDragDebugTab` (+ related props/ref types) |
+| React   | `ManagementControl`, `Item`, `ItemList`, `ShowStatus*`, `ContextMenu`, `ContextMenuItem`, `DragDebugViewer`, `registerDragDebugTab` (+ các props/ref type liên quan) |
 
-**ContextMenu** keyboard/a11y: Esc close, Arrow/Home/End, Enter/Space, typeahead, focus restore. Prefer `ContextMenuItem` inside `<ul class="context-menu">`. Not a full WAI-ARIA menu yet (no submenu). See [context-menu.md](./context-menu.md), [a11y.md](./a11y.md), demo-draggable **Menu** (`#/menu`).
+Bàn phím/a11y của **ContextMenu**: đóng bằng Esc, Arrow/Home/End, Enter/Space, typeahead, khôi phục focus. Nên ưu tiên dùng `ContextMenuItem` bên trong `<ul class="context-menu">`. Chưa phải là WAI-ARIA menu đầy đủ (chưa có submenu). Xem [context-menu.md](./context-menu.md), [a11y.md](./a11y.md), demo-draggable **Menu** (`#/menu`).
 
-Undocumented CSS class names / layout tokens not listed above remain experimental.
+Các tên class CSS / layout token chưa được tài liệu hóa không nằm trong danh sách trên vẫn là experimental.
 
 ## Header slots (Stable contract)
 
-Documented header slot / prop names are Stable (rename = **major**). Full layout and Vue ↔ React mapping: [header-slots.md](./header-slots.md).
+Tên slot / prop ở header đã tài liệu hóa là Stable (đổi tên = **major**). Bố cục đầy đủ và ánh xạ Vue ↔ React: [header-slots.md](./header-slots.md).
 
 ```
 [ pre-title ] [ title | after-title ] …… spacer …… [ extra-btn ]
 ```
 
-| Vue            | React        | Notes                                                                       |
-| -------------- | ------------ | --------------------------------------------------------------------------- |
-| `pre-title`    | `preTitle`   | Before title group                                                          |
-| `title` (prop) | `title`      | Plain string (switcher store + default header on sidebar)                   |
-| `title` (slot) | `titleNode`  | Custom header node on `DraggableItemSideBar`; falls back to `title`         |
-| `after-title`  | `afterTitle` | Immediately after title; **`location: 'title'` maps here**, not `extra-btn` |
-| `extra-btn`    | `extraBtn`   | Trailing actions after spacer                                               |
+| Vue            | React        | Ghi chú                                                                            |
+| -------------- | ------------ | ---------------------------------------------------------------------------------- |
+| `pre-title`    | `preTitle`   | Phía trước nhóm tiêu đề                                                            |
+| `title` (prop) | `title`      | Chuỗi thuần (switcher store + header mặc định trên sidebar)                        |
+| `title` (slot) | `titleNode`  | Node header tùy chỉnh trên `DraggableItemSideBar`; dự phòng bằng `title`           |
+| `after-title`  | `afterTitle` | Ngay sau tiêu đề; **`location: 'title'` ánh xạ vào đây**, không phải `extra-btn`   |
+| `extra-btn`    | `extraBtn`   | Các nút thao tác cuối hàng sau spacer                                              |
 
-## Internal chrome (not public)
+## Thành phần giao diện nội bộ (không công khai)
 
-Adapter shells compose private parts: `DragButton`, `DragCard`, `DragHeader`, `DragSidebarToggle`. These are **not** root exports and must not be confused with `@hungpvq/vue-map-core` / `react-map-core` `MapControlButton`. Override sidebar toggle via the documented `componentSidebarToggle` prop / store card APIs only. The **slot names** forwarded through those shells (above) remain Stable even though `DragHeader` itself is internal.
+Các adapter shell kết hợp từ các phần riêng tư: `DragButton`, `DragCard`, `DragHeader`, `DragSidebarToggle`. Đây **không** phải là các root export và không được nhầm lẫn với `MapControlButton` của `@hungpvq/vue-map-core` / `react-map-core`. Chỉ ghi đè nút bật/tắt sidebar thông qua prop `componentSidebarToggle` đã tài liệu hóa / các store card API. Các **tên slot** được chuyển tiếp qua các shell đó (ở trên) vẫn là Stable mặc dù bản thân `DragHeader` là nội bộ.
 
-## Enforcing the allowlist
+## Thực thi allowlist
 
-1. Edit `src/index.ts` with **named** exports only (no `export *`). Prefer `import { X } from '…'; export { X }` for heavy shell graphs (Vite ESM).
-2. Put unstable UI in `experimental.ts` (adapters) and list it in the Experimental table; root may re-export for 1.x compat.
-3. Update the matching `public-api.spec.ts` allowlist arrays (runtime symbols only).
-4. Update this page (Stable vs Experimental tables) and `a11y.md` when focus/ARIA/menu helpers change.
-5. CI / `nx test` fails if a new accidental export appears or a Stable symbol is dropped without updating the lock.
+1. Chỉnh sửa `src/index.ts` chỉ với các **named** export (không dùng `export *`). Ưu tiên `import { X } from '…'; export { X }` cho các đồ thị shell nặng (Vite ESM).
+2. Đặt UI chưa ổn định vào `experimental.ts` (các adapter) và liệt kê vào bảng Experimental; root có thể re-export để tương thích 1.x.
+3. Cập nhật các mảng allowlist trong `public-api.spec.ts` tương ứng (chỉ các runtime symbol).
+4. Cập nhật trang này (các bảng Stable vs Experimental) và `a11y.md` khi các helper về focus/ARIA/menu thay đổi.
+5. CI / `nx test` sẽ báo lỗi nếu xuất hiện export mới ngoài ý muốn hoặc một symbol Stable bị xóa mà không cập nhật khóa.
 
-## React store wiring (adapters)
+## Kết nối React store (adapters)
 
-- Vue: `configureDragStore({ makeReactive: reactive })` in `libs/draggable/vue/src/store`.
-- React: `configureDragStore({ notify })` in `libs/draggable/react/src/store/index.ts`.
-- Runtime wiring lives on `drag:core.__config` (internal; shared via GlobalStoreService with the store).
-- React `useStoreReactive` / `useContainerReactive` live in `store/useStoreReactive.ts` and must **not** be re-exported from `store/index.ts` (circular barrel breaks Vite named exports). Root entry imports `./store` for side-effect configure, then exports reactive hooks from `useStoreReactive.ts`.
+- Vue: `configureDragStore({ makeReactive: reactive })` trong `libs/draggable/vue/src/store`.
+- React: `configureDragStore({ notify })` trong `libs/draggable/react/src/store/index.ts`.
+- Kết nối runtime nằm trên `drag:core.__config` (nội bộ; dùng chung qua GlobalStoreService với store).
+- `useStoreReactive` / `useContainerReactive` của React nằm trong `store/useStoreReactive.ts` và **không** được re-export từ `store/index.ts` (barrel vòng tròn làm hỏng named export của Vite). Entry gốc import `./store` để chạy side-effect cấu hình, sau đó export các reactive hook từ `useStoreReactive.ts`.
 
 ## Vite Fast Refresh + path aliases
 
-React demos that resolve packages to `libs/**/src` must exclude `libs/` from `@vitejs/plugin-react` Fast Refresh — see [SemVer README §7](../README.md#7-reducing-everything-is-breaking) and skill `draggable-semver-api`.
+Các bản demo React phân giải package về `libs/**/src` phải loại trừ `libs/` khỏi `@vitejs/plugin-react` Fast Refresh — xem [SemVer README §7](../README.md#7-reducing-everything-is-breaking) và skill `draggable-semver-api`.

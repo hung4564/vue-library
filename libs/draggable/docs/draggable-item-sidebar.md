@@ -4,50 +4,50 @@ category: Component
 
 # DraggableItemSideBar
 
-## Overview
+## Tổng quan
 
-`DraggableItemSideBar` creates a sidebar panel that can be dragged and expanded/collapsed. It is ideal for navigation menus or tool panels that need to be shown or hidden dynamically and repositioned by the user.
+`DraggableItemSideBar` tạo ra một panel sidebar có thể kéo và mở rộng/thu gọn. Component này lý tưởng cho menu điều hướng hoặc bảng công cụ cần ẩn/hiện linh hoạt và cho phép người dùng thay đổi vị trí.
 
-Only one sidebar is visible per edge. If several sidebars share the same `location`, the active panel shows a **menu button** to switch between them. Switcher labels come from the **`title` string** stored in the drag store — always pass `title` even when using a custom `#title` / `titleNode` for the header.
+Chỉ có một sidebar hiển thị trên mỗi cạnh. Nếu nhiều sidebar dùng chung `location`, panel đang hoạt động sẽ hiển thị một **nút menu** để chuyển đổi giữa chúng. Nhãn của bộ chuyển đổi lấy từ **chuỗi `title`** lưu trong drag store — hãy luôn truyền `title` ngay cả khi dùng `#title` / `titleNode` tùy chỉnh cho header.
 
 ## Props
 
-| Prop             | Description                                                                | Type            | Required | Default Value |
-| ---------------- | -------------------------------------------------------------------------- | --------------- | -------- | ------------- |
-| `id`             | Stable item id for store commands / remount.                               | `string`        | false    | auto UUID     |
-| `show`           | Controls the visibility of the sidebar.                                    | `boolean`       | false    | false         |
-| `expand`         | Whether the sidebar is expanded.                                           | `boolean`       | false    | false         |
-| `width`          | Width of the sidebar.                                                      | `number,string` | false    | 'auto'        |
-| `location`       | Sidebar position: 'left', 'right', 'top', 'bottom'.                        | `string`        | false    | 'left'        |
-| `title`          | Plain title for switcher store and default header.                         | `string`        | false    | -             |
-| `titleNode`      | React only: custom header node (Vue `#title` slot). Falls back to `title`. | `ReactNode`     | false    | -             |
-| `disabledExpand` | Disables the expand/collapse feature.                                      | `boolean`       | false    | false         |
-| `disabledHeader` | Hides the header section.                                                  | `boolean`       | false    | false         |
-| `disabledClose`  | Hides the close button.                                                    | `boolean`       | false    | false         |
-| `containerId`    | ID of the parent container (for teleporting).                              | `string`        | false    | -             |
+| Prop             | Mô tả                                                                             | Kiểu            | Bắt buộc | Giá trị mặc định |
+| ---------------- | --------------------------------------------------------------------------------- | --------------- | -------- | ---------------- |
+| `id`             | `id` ổn định của item cho store commands / remount.                               | `string`        | false    | UUID tự động     |
+| `show`           | Điều khiển trạng thái hiển thị của sidebar.                                       | `boolean`       | false    | false            |
+| `expand`         | Trạng thái mở rộng của sidebar.                                                   | `boolean`       | false    | false            |
+| `width`          | Chiều rộng của sidebar.                                                           | `number,string` | false    | 'auto'           |
+| `location`       | Vị trí sidebar: `'left'`, `'right'`, `'top'`, `'bottom'`.                         | `string`        | false    | 'left'           |
+| `title`          | Tiêu đề dạng chuỗi thuần cho switcher store và header mặc định.                   | `string`        | false    | -                |
+| `titleNode`      | Chỉ dành cho React: node header tùy chỉnh (slot `#title` của Vue). Dự phòng bằng `title`. | `ReactNode`     | false    | -                |
+| `disabledExpand` | Vô hiệu hóa tính năng mở rộng/thu gọn.                                            | `boolean`       | false    | false            |
+| `disabledHeader` | Ẩn phần header.                                                                   | `boolean`       | false    | false            |
+| `disabledClose`  | Ẩn nút đóng.                                                                      | `boolean`       | false    | false            |
+| `containerId`    | ID của container cha (dùng khi teleport).                                         | `string`        | false    | -                |
 
-## Events
+## Sự kiện (Events)
 
-| Name            | Description                                                       |
-| --------------- | ----------------------------------------------------------------- |
-| `update:expand` | Emitted when the expand state changes. Payload: `(value:boolean)` |
-| `close`         | Emitted when the sidebar is closed. Payload: `()`                 |
-| `update:show`   | Emitted when the visibility changes. Payload: `(value:boolean)`   |
+| Tên             | Mô tả                                                                |
+| --------------- | -------------------------------------------------------------------- |
+| `update:expand` | Phát ra khi trạng thái mở rộng thay đổi. Payload: `(value:boolean)`  |
+| `close`         | Phát ra khi sidebar bị đóng. Payload: `()`                           |
+| `update:show`   | Phát ra khi trạng thái hiển thị thay đổi. Payload: `(value:boolean)` |
 
-React: use `onUpdateShow` / `onUpdateExpand` / `onClose`.
+React: sử dụng `onUpdateShow` / `onUpdateExpand` / `onClose`.
 
 ## Slots
 
-Header layout: `[ pre-title ] [ title | after-title ] …… spacer …… [ extra-btn ]`. Full contract: [header-slots.md](./header-slots.md).
+Bố cục header: `[ pre-title ] [ title | after-title ] …… spacer …… [ extra-btn ]`. Đặc tả đầy đủ: [header-slots.md](./header-slots.md).
 
-| Vue            | React        | Description                                            |
-| -------------- | ------------ | ------------------------------------------------------ |
-| `default`      | `children`   | Content of the sidebar.                                |
-| `title` (prop) | `title`      | Plain string for the switcher menu and default header. |
-| `title` (slot) | `titleNode`  | Custom header title node; falls back to `title`.       |
-| `after-title`  | `afterTitle` | Immediately after title (before spacer).               |
+| Vue            | React        | Mô tả                                                               |
+| -------------- | ------------ | ------------------------------------------------------------------- |
+| `default`      | `children`   | Nội dung của sidebar.                                               |
+| `title` (prop) | `title`      | Chuỗi thuần cho menu chuyển đổi và header mặc định.                 |
+| `title` (slot) | `titleNode`  | Node tiêu đề header tùy chỉnh; dự phòng bằng `title`.               |
+| `after-title`  | `afterTitle` | Ngay sau tiêu đề (trước spacer).                                    |
 
-## Usage
+## Cách sử dụng
 
 ### Vue
 
@@ -89,6 +89,6 @@ export function Example() {
 }
 ```
 
-## Accessibility
+## Khả năng truy cập (Accessibility)
 
-`role="complementary"` + `aria-labelledby`; Escape closes when focus is in the shell; switcher menu ARIA + focus restore. See [a11y.md](./a11y.md).
+`role="complementary"` + `aria-labelledby`; Escape đóng khi focus nằm trong shell; ARIA cho menu chuyển đổi + khôi phục focus. Xem [a11y.md](./a11y.md).

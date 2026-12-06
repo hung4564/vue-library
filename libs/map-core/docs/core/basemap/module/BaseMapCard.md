@@ -1,26 +1,26 @@
 # BaseMap Card
 
-## Usecase
+## Trường hợp sử dụng
 
-- Display selectable base map previews inside a settings panel.
-- Provide a visual picker when multiple styles are available.
+- Hiển thị bản xem trước bản đồ nền có thể chọn bên trong bảng cài đặt.
+- Cung cấp bộ chọn trực quan khi có nhiều style khả dụng.
 
 ## Props
 
-| Prop              | Description                                                                    | Type      | Required | Default Value |
-| ----------------- | ------------------------------------------------------------------------------ | --------- | -------- | ------------- |
-| `mapId`           | Map identifier                                                                 | `string`  | yes      | —             |
-| `title`           |                                                                                | `string`  | `false`  | ``            |
-| `showOpacity`     | Show opacity slider                                                            | `boolean` | `false`  | `false`       |
-| `allowAddBasemap` | Show **Add basemap**; removable (custom) current items show × on the thumbnail | `boolean` | `false`  | `false`       |
+| Prop              | Mô tả                                                                                                                               | Kiểu dữ liệu | Bắt buộc | Giá trị mặc định |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------ | -------- | ---------------- |
+| `mapId`           | Định danh bản đồ                                                                                                                    | `string`     | Có       | —                |
+| `title`           |                                                                                                                                     | `string`     | `false`  | ``               |
+| `showOpacity`     | Hiển thị thanh trượt độ mờ (opacity)                                                                                                | `boolean`    | `false`  | `false`          |
+| `allowAddBasemap` | Hiển thị nút **Add basemap** (Thêm bản đồ nền); các mục tùy chỉnh hiện tại có thể xóa sẽ hiển thị dấu × trên ảnh thu nhỏ            | `boolean`    | `false`  | `false`          |
 
 ## Events
 
-| Event            | Payload   | Description                    |
-| ---------------- | --------- | ------------------------------ |
-| `basemap-select` | `Basemap` | Fired when basemap is selected |
+| Event            | Payload   | Mô tả                                   |
+| ---------------- | --------- | --------------------------------------- |
+| `basemap-select` | `Basemap` | Được kích hoạt khi bản đồ nền được chọn |
 
-## Usage
+## Cách sử dụng
 
 ### Vue
 

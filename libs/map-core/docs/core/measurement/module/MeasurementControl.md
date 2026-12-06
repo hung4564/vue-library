@@ -1,27 +1,27 @@
 # 📚 MeasurementControl
 
-## Usecase
+## Trường hợp sử dụng
 
-- Measure distance/area for planning and reporting tasks.
-- Offer ad-hoc measurement tools without leaving the map view.
+- Đo khoảng cách/diện tích phục vụ công tác lập kế hoạch và báo cáo.
+- Cung cấp công cụ đo đạc nhanh ngay trên màn hình mà không cần rời khỏi khung nhìn bản đồ.
 
-The `MeasurementControl` component provides a user interface for measuring distances, areas, and angles on the map. It is highly configurable and supports custom actions, multiple units, and event hooks for integration with your application logic.
+Component `MeasurementControl` cung cấp giao diện người dùng để đo khoảng cách, diện tích và góc trên bản đồ. Component có khả năng cấu hình cao, hỗ trợ các hành động tùy chỉnh, nhiều đơn vị đo và event hook để tích hợp với logic ứng dụng của bạn.
 
-## Architecture (thin host)
+## Kiến trúc (host mỏng)
 
-Orchestration lives in Stable **`createMeasurementSession`** (`@hungpvq/map-core/measurement`): mode toggle, Measure* actions, MapView / MarkerView / FormView, click → coordinates, destroy. MapLibre source/layer bootstrap uses **`createMeasurementMapView`** / **`createMeasurementMapViewLayers`**. GeoJSON download helpers (**`draftCoordinatesToFeature`**, **`buildMeasurementGeojsonDownload`**) are used by the setting geometry field. Adapters register measure images, wire EventClick + toolbar/registry, and host the setting popup only.
+Phần điều phối nằm trong **`createMeasurementSession`** ổn định (`@hungpvq/map-core/measurement`): chuyển đổi chế độ, các hành động Measure*, MapView / MarkerView / FormView, sự kiện click → tọa độ, destroy. Khởi tạo source/layer MapLibre sử dụng **`createMeasurementMapView`** / **`createMeasurementMapViewLayers`**. Các hàm hỗ trợ tải xuống GeoJSON (**`draftCoordinatesToFeature`**, **`buildMeasurementGeojsonDownload`**) được dùng bởi trường hình học trong phần cài đặt. Các adapter chỉ đăng ký hình ảnh đo lường, kết nối EventClick + thanh công cụ/registry và host popup cài đặt.
 
 ## Props
 
 <!--@include: ../../core/module/props.md-->
 
-and
+và
 
-| Prop      | Type                  | Default | Description                |
-| --------- | --------------------- | ------- | -------------------------- |
-| `actions` | `MeasureActionItem[]` | `[]`    | Custom measurement actions |
+| Prop      | Kiểu dữ liệu          | Mặc định | Mô tả                             |
+| --------- | --------------------- | -------- | --------------------------------- |
+| `actions` | `MeasureActionItem[]` | `[]`     | Các hành động đo lường tùy chỉnh  |
 
-## Types
+## Kiểu dữ liệu
 
 ```typescript
 interface MeasureActionItem {
@@ -36,7 +36,7 @@ interface MeasureActionItem {
 }
 ```
 
-## Usage
+## Cách sử dụng
 
 ### Vue
 

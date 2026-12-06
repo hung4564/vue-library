@@ -1,10 +1,10 @@
 # Events
 
-Dataset nodes can emit typed events. List UI already has this helper; custom leaves can add it.
+Các node dataset có thể phát ra sự kiện định kiểu sẵn. List UI đã có sẵn helper này; các leaf tùy chỉnh cũng có thể thêm vào.
 
-There are **no Vue `emit` / React callback props** on map controls for layer data. Subscribe on the **dataset node**.
+**Không có Vue `emit` / React callback prop** trên các map control cho dữ liệu layer. Hãy lắng nghe trực tiếp trên **node dataset**.
 
-## List UI events
+## Sự kiện của List UI
 
 ```ts
 type EventIListViewUI = {
@@ -24,12 +24,12 @@ list.on('changeOpacity', ({ opacity, mapId }) => {
   console.log(mapId, opacity);
 });
 
-list.off('toggleShow', handler); // optional unsubscribe
+list.off('toggleShow', handler); // hủy lắng nghe tùy chọn
 ```
 
-`LayerControl` toggling visibility / opacity calls these internally.
+`LayerControl` khi bật/tắt hiển thị hoặc kéo thanh độ mờ sẽ gọi các sự kiện này bên trong.
 
-## Custom leaf
+## Leaf tùy chỉnh
 
 ```ts
 import { createDatasetLeaf, createWithEventHelper } from '@hungpvq/map-dataset';
@@ -48,6 +48,6 @@ leaf.on('saved', ({ id }) => console.log(id));
 leaf.emit('saved', { id: '1' });
 ```
 
-`addDatasetWithEvent(parent)` copies the same `on` / `off` / `emit` onto an existing node.
+`addDatasetWithEvent(parent)` sao chép các hàm `on` / `off` / `emit` tương tự lên một node có sẵn.
 
-See [Custom leaf](./custom-leaf.md).
+Xem [Custom leaf](./custom-leaf.md).

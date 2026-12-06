@@ -1,24 +1,24 @@
 # GotoControl
 
-## Usecase
+## Mục đích sử dụng
 
-- Jump to specific coordinates or saved places via UI.
-- Enable quick navigation between bookmarks in analytic dashboards.
-- **Paste coordinates** (decimal `lng,lat` / `lat,lng`, DMS with N/S/E/W, optional `zoom`) via the paste button (`parseCoordinateText`).
+- Nhảy tới tọa độ cụ thể hoặc địa điểm đã lưu thông qua giao diện.
+- Cho phép điều hướng nhanh giữa các dấu trang trong các dashboard phân tích.
+- **Dán tọa độ** (thập phân `lng,lat` / `lat,lng`, DMS kèm N/S/E/W, tùy chọn `zoom`) qua nút dán (`parseCoordinateText`).
 
 ## Props
 
 <!--@include: ./props.md-->
 
-## Events
+## Sự kiện
 
 ## Slots
 
-| Name      | Description |
-| --------- | ----------- |
-| `default` | id:string   |
+| Tên       | Mô tả     |
+| --------- | --------- |
+| `default` | id:string |
 
-## Usage
+## Cách sử dụng
 
 ### Vue
 

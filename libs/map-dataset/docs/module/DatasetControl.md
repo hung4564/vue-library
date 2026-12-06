@@ -1,20 +1,20 @@
 # Dataset Control
 
-Sidebar of root datasets: open detail, remove a dataset.
+Thanh bên (sidebar) hiển thị các root dataset: mở chi tiết, xóa một dataset.
 
-Does **not** emit Vue/React events. Detail UI is opened through `ComponentManagementControl` (`dataset-detail`).
+**Không** phát ra các sự kiện Vue/React. UI chi tiết được mở thông qua `ComponentManagementControl` (`dataset-detail`).
 
-Root list rows refresh via `useMapDataset().datasetVersion` — see [useMapDataset](../helper/useMapDataset.md).
+Các dòng trong danh sách root tự làm mới thông qua `useMapDataset().datasetVersion` — xem [useMapDataset](../helper/useMapDataset.md).
 
 ## Props
 
 <!--@include: ../../core/module/props.md-->
 
-| Prop   | Type      | Default | Effect         |
-| ------ | --------- | ------- | -------------- |
-| `show` | `boolean` | —       | Open the panel |
+| Prop   | Kiểu      | Mặc định | Tác dụng   |
+| ------ | --------- | -------- | ---------- |
+| `show` | `boolean` | —        | Mở panel   |
 
-**Events:** none.
+**Events:** không có.
 
 ## Vue
 

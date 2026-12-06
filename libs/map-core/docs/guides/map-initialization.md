@@ -18,9 +18,9 @@ Cả hai gói `@hungpvq/vue-map-core` và `@hungpvq/react-map-core` đều cung 
   <div class="map-view">
     <Map
       :map-id="mapId"
-      :options="mapOptions"
+      :init-options="mapOptions"
       :keyboard-shortcuts="true"
-      @load="onMapLoad"
+      @mapLoaded="onMapLoad"
       @error="onMapError"
     >
       <!-- Các control lồng bên trong -->
@@ -76,11 +76,11 @@ export const MyMapComponent: React.FC = () => {
     <div style={{ width: '100%', height: '100vh' }}>
       <Map
         mapId="react-gis-map"
-        options={{
+        initOptions={{
           center: [106.7, 10.8],
           zoom: 11,
         }}
-        onLoad={handleLoad}
+        onMapLoaded={handleLoad}
       />
     </div>
   );

@@ -1,13 +1,13 @@
-# Try map packages in sibling consumer apps (local)
+# Thử nghiệm các gói map trên ứng dụng consumer ngang hàng (cục bộ)
 
-For apps **outside** this monorepo that consume built `@hungpvq/*` via `file:` → `dist/libs/...`.
+Dành cho các ứng dụng **bên ngoài** monorepo này sử dụng các gói `@hungpvq/*` đã build thông qua `file:` → `dist/libs/...`.
 
-| App   | Absolute path                      | Guide in that repo |
-| ----- | ---------------------------------- | ------------------ |
-| Vue   | `g:\code\0-library\vue-3-test-map` | `TRY-LOCAL.md`     |
-| React | `g:\code\0-library\react-demo-map` | `TRY-LOCAL.md`     |
+| Ứng dụng | Đường dẫn tuyệt đối                | Hướng dẫn trong repo đó |
+| -------- | ---------------------------------- | ----------------------- |
+| Vue      | `g:\code\0-library\vue-3-test-map` | `TRY-LOCAL.md`          |
+| React    | `g:\code\0-library\react-demo-map` | `TRY-LOCAL.md`          |
 
-From this monorepo root:
+Từ thư mục gốc của monorepo này:
 
 ```bash
 npm run map:build
@@ -16,12 +16,12 @@ cd ../vue-3-test-map && npm install && npm run dev
 cd ../react-demo-map && npm install && npm run dev
 ```
 
-Default ports: Vue Vite `5173`, React Vite `5174`.
+Cổng mặc định: Vue Vite `5173`, React Vite `5174`.
 
-Focused demos (hash): `/`, `/minimal`, `/draw`, `/measurement`, `/basemap`.
+Các demo tập trung (hash): `/`, `/minimal`, `/draw`, `/measurement`, `/basemap`.
 
-`file:` consumers should pin peers that npm does not always hoist from linked dist (`mitt`, turf, `proj4`, draw peers, `vue-draggable-resizable` / `react-rnd`, and for React also `vue` because `@hungpvq/shared` peers it). See each app’s `package.json` and `TRY-LOCAL.md`.
+Các consumer dùng `file:` cần pin các peer mà npm không phải lúc nào cũng tự hoist từ dist được liên kết (`mitt`, turf, `proj4`, các peer của draw, `vue-draggable-resizable` / `react-rnd`, và đối với React cần thêm `vue` vì `@hungpvq/shared` khai báo peer với nó). Xem `package.json` và `TRY-LOCAL.md` của từng ứng dụng.
 
-Optional Verdaccio: `npm run map:release:local` then point the app `.npmrc` at `http://localhost:4873/`.
+Tùy chọn dùng Verdaccio: `npm run map:release:local` sau đó trỏ `.npmrc` của ứng dụng về `http://localhost:4873/`.
 
-Related: [Install from npm](./install-from-npm.md) · [Minimal starter](./minimal-starter.md) · [Peers and bundle](./peers-and-bundle.md)
+Liên quan: [Cài đặt từ npm](./install-from-npm.md) · [Khởi tạo tối giản](./minimal-starter.md) · [Peers và dung lượng bundle](./peers-and-bundle.md)

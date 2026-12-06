@@ -1,30 +1,30 @@
 # ZoomControl
 
-## Usecase
+## Mục đích sử dụng
 
-- Add basic zoom and compass for kiosks or read-only maps.
-- Offer compact navigation when the default MapLibre controls are hidden.
+- Thêm nút thu phóng và la bàn cơ bản cho kiosk hoặc bản đồ chỉ đọc.
+- Cung cấp bộ điều hướng nhỏ gọn khi các control mặc định của MapLibre bị ẩn.
 
 ## Props
 
 <!--@include: ./props.md-->
 
-and
+và
 
-| Prop          | Description | Type      | Required | Default Value |
-| ------------- | ----------- | --------- | -------- | ------------- |
-| `showCompass` |             | `boolean` | `fasle`  | `true`        |
-| `showZoom`    |             | `boolean` | `fasle`  | `true`        |
+| Prop          | Mô tả | Kiểu      | Bắt buộc | Giá trị mặc định |
+| ------------- | ----- | --------- | -------- | ---------------- |
+| `showCompass` |       | `boolean` | `false`  | `true`           |
+| `showZoom`    |       | `boolean` | `false`  | `true`           |
 
-## Events
+## Sự kiện
 
 ## Slots
 
-| Name      | Description |
-| --------- | ----------- |
-| `default` | id:string   |
+| Tên       | Mô tả     |
+| --------- | --------- |
+| `default` | id:string |
 
-## Usage
+## Cách sử dụng
 
 ### Vue
 

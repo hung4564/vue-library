@@ -1,12 +1,12 @@
-# Install from npm (external apps)
+# Cài đặt từ npm (ứng dụng bên ngoài)
 
-Guide for **apps outside this monorepo** that install `@hungpvq/*` from the npm registry (greenfield).
+Hướng dẫn dành cho **các ứng dụng bên ngoài monorepo này** cài đặt `@hungpvq/*` từ npm registry (dự án mới).
 
-Related: [Getting started](../index.md) · [Minimal starter](./minimal-starter.md) · [Peers and bundle](./peers-and-bundle.md) · [Stable API](./stable-api.md) · [Try local consumers](./try-local-consumers.md) (`file:` → sibling `vue-3-test-map` / `react-demo-map`)
+Liên quan: [Bắt đầu](../index.md) · [Minimal starter](./minimal-starter.md) · [Peers và bundle](./peers-and-bundle.md) · [Stable API](./stable-api.md) · [Thử với consumer cục bộ](./try-local-consumers.md) (`file:` → `vue-3-test-map` / `react-demo-map` ngang hàng)
 
-## What to install
+## Cần cài đặt gì
 
-**Recommended — meta package** (pulls map-core, map-dataset, framework adapters, draggable, shared):
+**Khuyến nghị — gói meta** (tự kéo map-core, map-dataset, framework adapters, draggable, shared):
 
 ```bash
 # Vue
@@ -16,23 +16,23 @@ npm install @hungpvq/vue-map maplibre-gl vue
 npm install @hungpvq/react-map maplibre-gl react react-dom
 ```
 
-`maplibre-gl` and the framework stay **peers** (single instance in the app). Do not rely on a second copy nested under `@hungpvq/*`.
+`maplibre-gl` và framework vẫn là **peers** (chỉ có một instance duy nhất trong ứng dụng). Không để xảy ra tình trạng có bản sao thứ hai lồng bên dưới `@hungpvq/*`.
 
-### Version family
+### Nhóm phiên bản
 
-Map packages release together under tag `map@{version}` (fixed group). Prefer aligning `@hungpvq/map-*` / `vue-map-*` / `react-map-*` on the **same minor**. Meta packages declare `^` ranges on the stack; pin or lockfile if you need stricter control.
+Các gói bản đồ phát hành cùng nhau dưới tag `map@{version}` (nhóm cố định). Nên đồng bộ `@hungpvq/map-*` / `vue-map-*` / `react-map-*` trên **cùng phiên bản minor**. Các gói meta khai báo dải `^` trên toàn stack; hãy pin phiên bản hoặc dùng lockfile nếu bạn cần kiểm soát chặt chẽ hơn.
 
-## Meta vs domain imports
+## Import từ Meta so với Domain
 
-| From meta (`@hungpvq/vue-map` / `react-map`)              | Still import from domain packages                                            |
-| --------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `installMapApp` (+ Vue `createMapAppPlugin`)              | UI: `Map`, controls → `vue-map-core` / `react-map-core`                      |
-| `./style.css` (all shell CSS)                             | Dataset UI: `LayerControl`, hooks → `vue-map-dataset` / `react-map-dataset`  |
-| Transitive deps (core, dataset, draggable, shared, icons) | Builders / types: `@hungpvq/map-core`, `@hungpvq/map-dataset` (and subpaths) |
+| Từ gói meta (`@hungpvq/vue-map` / `react-map`)                | Vẫn import từ các gói domain                                                  |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `installMapApp` (+ Vue `createMapAppPlugin`)                  | UI: `Map`, các control → `vue-map-core` / `react-map-core`                    |
+| `./style.css` (toàn bộ CSS khung)                             | Dataset UI: `LayerControl`, hooks → `vue-map-dataset` / `react-map-dataset`   |
+| Các dependency bắc cầu (core, dataset, draggable, shared, icons) | Builders / types: `@hungpvq/map-core`, `@hungpvq/map-dataset` (và các subpath) |
 
-Meta is an **install + bootstrap bag**, not a barrel of every component.
+Gói meta là một **gói cài đặt + khởi tạo**, không phải là barrel export mọi component.
 
-## Bootstrap (once per app)
+## Khởi tạo (một lần cho mỗi ứng dụng)
 
 ```ts
 // Vue
@@ -46,18 +46,18 @@ app.mount('#app');
 ```
 
 ```ts
-// React — call once at app entry (before first map mount)
+// React — gọi một lần ở entry của ứng dụng (trước lần mount bản đồ đầu tiên)
 import { installMapApp } from '@hungpvq/react-map';
 import '@hungpvq/react-map/style.css';
 
 installMapApp();
 ```
 
-Without `installMapApp`, layer menus / style / export / attribute table UI **do not register**.
+Nếu không có `installMapApp`, giao diện menu layer / style / export / bảng thuộc tính **sẽ không được đăng ký**.
 
-## Minimal map (copy-paste)
+## Bản đồ tối giản (copy-paste)
 
-Same UI as [Minimal starter](./minimal-starter.md), with meta CSS + bootstrap.
+Giao diện tương tự [Minimal starter](./minimal-starter.md), dùng meta CSS + khởi tạo.
 
 ### Vue
 
@@ -162,7 +162,7 @@ export function MinimalMap() {
 }
 ```
 
-Entry (once):
+Entry (một lần):
 
 ```ts
 import { installMapApp } from '@hungpvq/react-map';
@@ -171,47 +171,47 @@ import '@hungpvq/react-map/style.css';
 installMapApp();
 ```
 
-## Optional installs (feature peers)
+## Cài đặt tùy chọn (feature peers)
 
-Install only when you use the feature:
+Chỉ cài đặt khi bạn sử dụng tính năng tương ứng:
 
-| Feature                    | Packages                                                                                                                             |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Print / `exportFile`       | `file-saver`                                                                                                                         |
-| Legend expression eval     | `@maplibre/maplibre-gl-style-spec`                                                                                                   |
-| CreateControl file formats | `shpjs`, `papaparse`, `@tmcw/togeojson`, `@xmldom/xmldom`, `jszip`, `topojson-client`, … — [Peers and bundle](./peers-and-bundle.md) |
-| Off-main-thread GIS parse  | Vite plugin `@hungpvq/map-dataset/vite` — [Worker](/map/dataset/worker)                                                              |
-| Draw / edit                | `@hungpvq/vue-map-draw` or `react-map-draw` + `@hungpvq/map-draw` — [Draw](/map/draw/)                                               |
-| Devtools panel             | `@hungpvq/vue-map-devtools` or `react-map-devtools` — [Devtools](./devtools.md)                                                      |
+| Tính năng                        | Các gói                                                                                                                              |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| In / `exportFile`                | `file-saver`                                                                                                                         |
+| Đánh giá biểu thức Legend        | `@maplibre/maplibre-gl-style-spec`                                                                                                   |
+| Định dạng file cho CreateControl | `shpjs`, `papaparse`, `@tmcw/togeojson`, `@xmldom/xmldom`, `jszip`, `topojson-client`, … — [Peers và bundle](./peers-and-bundle.md) |
+| Parse GIS ngoài main-thread      | Vite plugin `@hungpvq/map-dataset/vite` — [Worker](/map/dataset/worker)                                                              |
+| Vẽ / chỉnh sửa                   | `@hungpvq/vue-map-draw` hoặc `react-map-draw` + `@hungpvq/map-draw` — [Draw](/map/draw/)                                             |
+| Bảng Devtools                    | `@hungpvq/vue-map-devtools` hoặc `react-map-devtools` — [Devtools](./devtools.md)                                                    |
 
-## Defaults (single-app / single theme)
+## Mặc định (một ứng dụng / một theme)
 
-Out of the box:
+Mặc định ban đầu:
 
-- Theme: `scope: 'document'` (`html` + `prefers-color-scheme` when `auto`)
-- Stores / platform accessors: process-wide (`globalThis`)
+- Theme: `scope: 'document'` (`html` + `prefers-color-scheme` khi để `auto`)
+- Stores / platform accessors: toàn tiến trình (`globalThis`)
 
-For independent multi-map chrome themes use `ThemeControl` / `applyMapTheme` with `scope: 'map'` — [Map store](./map-store.md#multi-map-caveats-apps-with-map-a--map-b).
+Để dùng theme độc lập cho nhiều bản đồ, hãy dùng `ThemeControl` / `applyMapTheme` với `scope: 'map'` — [Map store](./map-store.md#multi-map-caveats-apps-with-map-a--map-b).
 
-## Troubleshooting (external)
+## Xử lý sự cố (bên ngoài)
 
-| Symptom                                       | Check                                                                                                                                                      |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unstyled UI                                   | Import `@hungpvq/vue-map/style.css` (or `react-map`) once; or the full a-la-carte CSS set                                                                  |
-| Horizontal scrollbar in popups / layer detail | Import map + draggable `style.css` (packages self-contain `box-sizing: border-box`) — [CSS variables → Box model](./css-variables.md#box-model-box-sizing) |
-| Empty layer menus / no style editor           | Call `installMapApp` before mounting maps                                                                                                                  |
-| Two MapLibre instances / broken GL            | Only one `maplibre-gl` in the app (peer); avoid bundling a second copy                                                                                     |
-| Peer warnings for turf / proj4                | Expected to come **with** `@hungpvq/map-core` — do not install `@turf/turf` for the library                                                                |
-| CreateControl missing format                  | Install the optional GIS peer for that format                                                                                                              |
-| Types / exports missing                       | Import Stable symbols from documented packages — [Stable API](./stable-api.md)                                                                             |
+| Triệu chứng                                         | Kiểm tra                                                                                                                                                |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Giao diện không có style                            | Import `@hungpvq/vue-map/style.css` (hoặc `react-map`) một lần; hoặc bộ CSS cài lẻ đầy đủ                                                              |
+| Thanh cuộn ngang trong popup / chi tiết layer       | Import `style.css` của map + draggable (các gói tự chứa `box-sizing: border-box`) — [CSS variables → Box model](./css-variables.md#box-model-box-sizing) |
+| Menu layer trống / không có trình sửa style         | Gọi `installMapApp` trước khi mount bản đồ                                                                                                              |
+| Hai instance MapLibre / lỗi GL                      | Chỉ có một `maplibre-gl` trong ứng dụng (peer); tránh bundle bản sao thứ hai                                                                            |
+| Cảnh báo peer cho turf / proj4                      | Dự kiến đi **kèm** `@hungpvq/map-core` — không cần cài riêng `@turf/turf` cho thư viện                                                                  |
+| CreateControl thiếu định dạng                       | Cài đặt optional GIS peer cho định dạng đó                                                                                                              |
+| Thiếu types / exports                               | Import các ký hiệu Stable từ các gói đã tài liệu hóa — [Stable API](./stable-api.md)                                                                    |
 
-## Local consumers (`file:` dist)
+## Consumer cục bộ (`file:` dist)
 
-To try a freshly built map stack without publishing, use sibling apps that point `file:` at `../vue-library/dist/libs/...` after `npm run map:build`. Guides: [Try local consumers](./try-local-consumers.md) · `g:\code\0-library\vue-3-test-map\TRY-LOCAL.md` · `g:\code\0-library\react-demo-map\TRY-LOCAL.md`.
+Để thử nhanh stack bản đồ vừa build mà không cần publish, hãy dùng các ứng dụng ngang hàng trỏ `file:` tới `../vue-library/dist/libs/...` sau khi chạy `npm run map:build`. Hướng dẫn: [Thử với consumer cục bộ](./try-local-consumers.md) · `g:\code\0-library\vue-3-test-map\TRY-LOCAL.md` · `g:\code\0-library\react-demo-map\TRY-LOCAL.md`.
 
-## Next
+## Tiếp theo
 
-- Full a-la-carte peer table: [Peers and bundle](./peers-and-bundle.md)
-- Copy-paste map + layer only: [Minimal starter](./minimal-starter.md)
-- Hub overview: [Getting started](../index.md)
-- Local `file:` try: [Try local consumers](./try-local-consumers.md)
+- Bảng peer cài lẻ đầy đủ: [Peers và bundle](./peers-and-bundle.md)
+- Chỉ bản đồ + layer dạng copy-paste: [Minimal starter](./minimal-starter.md)
+- Tổng quan chính: [Bắt đầu](../index.md)
+- Thử `file:` cục bộ: [Thử với consumer cục bộ](./try-local-consumers.md)

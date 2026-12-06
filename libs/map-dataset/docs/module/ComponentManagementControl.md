@@ -1,14 +1,14 @@
 # Component Management Control
 
-Renders overlay UI that menus open with `addComponent` (style editor, layer detail, dataset detail, attribute table, export, …). **Required** next to `LayerControl` / `IdentifyControl` / `DatasetControl` if those menus should show dialogs.
+Render lớp UI phủ (overlay) mà các menu mở ra thông qua `addComponent` (trình chỉnh sửa style, chi tiết layer, chi tiết dataset, bảng thuộc tính, xuất dữ liệu, …). **Bắt buộc** phải có bên cạnh `LayerControl` / `IdentifyControl` / `DatasetControl` nếu các menu đó cần hiển thị hộp thoại.
 
-**Events:** none. Closing a dialog calls the store `removeComponent` internally.
+**Events:** không có. Khi đóng hộp thoại, component sẽ tự gọi `removeComponent` của store ở bên trong.
 
 ## Props
 
 <!--@include: ../../core/module/props.md-->
 
-No extra props. `mapId` is enough (inherited from `<Map>`).
+Không có props bổ sung. Chỉ cần `mapId` là đủ (được kế thừa từ `<Map>`).
 
 ## Vue
 
@@ -38,4 +38,4 @@ import { LayerControl, IdentifyControl, DatasetControl, ComponentManagementContr
 <ComponentManagementControl />
 ```
 
-Needs `installMapApp` (or `createDatasetRegistryPlugin`) so keys like `style-control`, `layer-detail`, `dataset-detail`, `attribute-table`, `layer-action-export-geo` resolve.
+Cần `installMapApp` (hoặc `createDatasetRegistryPlugin`) để các key như `style-control`, `layer-detail`, `dataset-detail`, `attribute-table`, `layer-action-export-geo` có thể phân giải được.

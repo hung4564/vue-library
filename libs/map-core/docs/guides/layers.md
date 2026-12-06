@@ -35,10 +35,9 @@ const geojsonFeatureCollection: GeoJSON.FeatureCollection = {
   ],
 };
 
-const myDataset = await createGeoJsonDataset({
-  id: 'industrial-zone',
+const myDataset = createGeoJsonDataset({
   name: 'Khu công nghiệp',
-  data: geojsonFeatureCollection,
+  geojson: geojsonFeatureCollection,
   color: '#10b981', // Màu xanh lục
   opacity: 0.8,
 });

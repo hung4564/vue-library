@@ -1,24 +1,24 @@
 # UniversalRegistry — map controls
 
-Mounted ModuleContainer controls (popup, sidebar, float, and button-only) register themselves via `UniversalRegistry.registerControl`. The class lives in `@hungpvq/map-core` (bags on `@hungpvq/shared-store`); Vue / React adapters **extend** it with typed component registration only. Methods, menu handlers, components, and control handles share **one store and one resolve path** (`runMapControlAction` included).
+Các control dùng ModuleContainer đã được mount (popup, sidebar, float và dạng chỉ nút) đều tự đăng ký thông qua `UniversalRegistry.registerControl`. Lớp này nằm trong `@hungpvq/map-core` (lưu trữ trên `@hungpvq/shared-store`); các adapter Vue / React chỉ **kế thừa** để bổ sung việc đăng ký component có định kiểu. Các phương thức, bộ xử lý menu, component và control handle dùng chung **một store và một đường dẫn phân giải duy nhất** (bao gồm cả `runMapControlAction`).
 
-Reserved global method keys `MAP_PLATFORM_REGISTRY_METHOD.*` (`__platform.getMap`, `__platform.subscribeMapReady`, `__platform.registerStoreCleanup`) wire map accessors — they are **not** app controls and survive `clearMap`.
+Các khóa phương thức toàn cục dành riêng `MAP_PLATFORM_REGISTRY_METHOD.*` (`__platform.getMap`, `__platform.subscribeMapReady`, `__platform.registerStoreCleanup`) dùng để kết nối các map accessor — chúng **không** phải control của ứng dụng và vẫn tồn tại qua `clearMap`.
 
-Menu / UI components (`registerComponent` / `registerComponentForMap`): [UniversalRegistry components](./registry-components.md).
+Các component menu / UI (`registerComponent` / `registerComponentForMap`): [UniversalRegistry components](./registry-components.md).
 
 ```ts
 import { UniversalRegistry, runMapControlAction } from '@hungpvq/map-core';
-// or `@hungpvq/vue-map-core` / `@hungpvq/react-map-core`
+// hoặc `@hungpvq/vue-map-core` / `@hungpvq/react-map-core`
 
 UniversalRegistry.openControl(mapId, 'mapLayerControl');
 runMapControlAction(mapId, 'mapHomeControl');
 ```
 
-## List & inspect
+## Liệt kê & kiểm tra
 
 ```ts
 import { UniversalRegistry } from '@hungpvq/vue-map-core';
-// or `@hungpvq/react-map-core`
+// hoặc `@hungpvq/react-map-core`
 
 const controls = UniversalRegistry.listControls(mapId);
 // [{ id, panelKind, title, props, actions, open, close, runAction, ... }]
@@ -27,13 +27,13 @@ UniversalRegistry.getControl('mapLayerControl', mapId)?.props;
 UniversalRegistry.getKeysForMap(mapId, 'control');
 ```
 
-## Open / close / move panel / button layout
+## Mở / đóng / di chuyển panel / bố cục nút
 
 ```ts
 UniversalRegistry.openControl(mapId, 'mapLayerControl');
 UniversalRegistry.closeControl(mapId, 'mapGotoControl');
 
-// Panel offsets / sidebar dock (not button corner)
+// Tọa độ offset của panel / neo sidebar (không phải góc nút)
 UniversalRegistry.setControlPosition(mapId, 'mapGotoControl', {
   top: 80,
   right: 60,
@@ -44,48 +44,48 @@ UniversalRegistry.setControlPosition(mapId, 'mapLayerControl', {
   location: 'right',
 });
 
-// Button layout SoT (visible, corner position, order, controlLayout, buttonInMobile)
+// Nguồn chân lý (SoT) cho bố cục nút (visible, góc đặt nút, order, controlLayout, buttonInMobile)
 UniversalRegistry.setControlLayout(mapId, 'mapHomeControl', {
   visible: false,
   position: 'top-left',
   order: 20,
   controlLayout: 'toolbar',
-  buttonInMobile: 'button', // optional per-control override; omit/undefined = inherit Map
+  buttonInMobile: 'button', // ghi đè tùy chọn theo từng control; bỏ qua/undefined = kế thừa từ Map
 });
 UniversalRegistry.getControlLayout(mapId, 'mapHomeControl');
-// runAction still works while visible:false
+// runAction vẫn hoạt động ngay cả khi visible:false
 UniversalRegistry.runControlAction(mapId, 'mapHomeControl');
 ```
 
-`setControlPosition` = **panel** offsets/dock. `setControlLayout.position` = **button corner**.
+`setControlPosition` = vị trí/neo của **panel**. `setControlLayout.position` = **góc đặt nút**.
 
-## Popup panel defaults (Map + control)
+## Giá trị mặc định cho popup panel (Map + control)
 
-Mount seed for popup/float panels (sidebar keeps `{ location }` only):
+Giá trị khởi tạo khi mount cho các panel dạng popup/float (sidebar chỉ giữ `{ location }`):
 
-1. Package corner baseline (`top`/`bottom` `50`, `left`/`right` `18+btnWidth`) — see `DEFAULT_POPUP_POSITION_DEFAULTS` / `buildPopupPropsForPosition` (button chrome still uses `top`/`bottom` `10` via `buildModuleBindPosition`)
-2. Map `popupPositionDefaults[position]` (partial edges; missing keys keep package baseline)
-3. Control `popupProps` (wins)
+1. Mức cơ sở theo góc của gói (`top`/`bottom` `50`, `left`/`right` `18+btnWidth`) — xem `DEFAULT_POPUP_POSITION_DEFAULTS` / `buildPopupPropsForPosition` (khung nút vẫn dùng `top`/`bottom` `10` qua `buildModuleBindPosition`)
+2. `popupPositionDefaults[position]` trên Map (chỉ định từng cạnh; các cạnh thiếu giữ nguyên mức cơ sở của gói)
+3. `popupProps` trên Control (ưu tiên cao nhất)
 
 ```vue
 <Map>
   <GotoControl position="top-right" />
-  <!-- popup opens with top: 50, right: 18+btnWidth -->
+  <!-- popup mở tại top: 50, right: 18+btnWidth -->
   <SettingControl position="bottom-left" />
-  <!-- popup opens with bottom: 50, left: 18+btnWidth -->
+  <!-- popup mở tại bottom: 50, left: 18+btnWidth -->
   <GotoControl position="top-right" :popup-props="{ top: 80 }" />
-  <!-- this one top: 80 -->
+  <!-- cái này top: 80 -->
 </Map>
 ```
 
 ```tsx
 <Map popupPositionDefaults={{ 'top-right': { top: 80 } }}>
   <GotoControl position="top-right" />
-  {/* Map table overrides package top: 50 → 80 */}
+  {/* Bảng của Map ghi đè top của gói: 50 → 80 */}
 </Map>
 ```
 
-`useMapControl` seeds `panelBind` via `buildPopupPropsForPosition` when `panelKind` is `popup` or `float`. Pass chrome through `from: props` so `popupProps` / `btnWidth` / `position` are picked up. Runtime `UniversalRegistry.setControlPosition` still patches after mount.
+`useMapControl` khởi tạo `panelBind` thông qua `buildPopupPropsForPosition` khi `panelKind` là `popup` hoặc `float`. Hãy truyền cấu hình khung thông qua `from: props` để `popupProps` / `btnWidth` / `position` được nhận diện. `UniversalRegistry.setControlPosition` tại runtime vẫn có thể cập nhật lại sau khi mount.
 
 ```ts
 import {
@@ -97,33 +97,33 @@ import {
   type MapSidebarProps,
 } from '@hungpvq/map-core';
 
-// popup/float control chrome
-popupProps?: MapPopupProps; // edges + optional width/height
+// cấu hình khung control popup/float
+popupProps?: MapPopupProps; // các cạnh + width/height tùy chọn
 
-// sidebar useMapControl seed
+// khởi tạo useMapControl cho sidebar
 initialPanelPosition?: MapSidebarPanelPosition; // { location: 'left' }
 // alias: MapSidebarProps
 ```
 
-## Run button actions
+## Chạy hành động của nút
 
-Single-button controls (Home, Fullscreen, Layer toggle, …):
+Các control một nút (Home, Fullscreen, Layer toggle, …):
 
 ```ts
 UniversalRegistry.runControlAction(mapId, 'mapHomeControl');
-// or
+// hoặc
 UniversalRegistry.runControlAction(mapId, 'mapLayerControl', 'mapLayerControl');
 ```
 
-Multi-button controls — pass `type`, or omit it to use `defaultActionType`:
+Các control nhiều nút — truyền `type`, hoặc bỏ qua để dùng `defaultActionType`:
 
 ```ts
-// Uses defaultActionType ('distance' / 'mapZoomIn' / 'mapPrintShow')
+// Dùng defaultActionType ('distance' / 'mapZoomIn' / 'mapPrintShow')
 UniversalRegistry.runControlAction(mapId, 'mapMeasurementControl');
 UniversalRegistry.runControlAction(mapId, 'mapNavigationControl');
 UniversalRegistry.runControlAction(mapId, 'mapPrintAdvancedControl');
 
-// Or pass type explicitly
+// Hoặc truyền tường minh type
 UniversalRegistry.runControlAction(mapId, 'mapNavigationControl', 'mapZoomIn');
 UniversalRegistry.runControlAction(mapId, 'mapNavigationControl', 'mapZoomOut');
 UniversalRegistry.runControlAction(mapId, 'mapNavigationControl', 'mapCompass');
@@ -133,62 +133,62 @@ UniversalRegistry.runControlAction(mapId, 'mapPrintAdvancedControl', 'mapPrintSh
 UniversalRegistry.runControlAction(mapId, 'mapPrintAdvancedControl', 'mapPrintSetting');
 ```
 
-Inspect available action types:
+Kiểm tra các action type hiện có:
 
 ```ts
 const ctrl = UniversalRegistry.getControl('mapNavigationControl', mapId);
 ctrl?.actions.map((a) => a.type); // ['mapCompass', 'mapZoomIn', 'mapZoomOut']
 ```
 
-## Control ids (common)
+## Các Control id phổ biến
 
-| id                          | Kind    | Notes                                                                |
-| --------------------------- | ------- | -------------------------------------------------------------------- |
-| `mapLayerControl`           | sidebar |                                                                      |
-| `mapDatasetControl`         | sidebar |                                                                      |
-| `mapGotoControl`            | popup   |                                                                      |
-| `mapSettingControl`         | popup   |                                                                      |
-| `mapInfoControl`            | popup   |                                                                      |
-| `mapWorkerControl`          | sidebar | Any registered web worker                                            |
-| `mapIdentifyControl`        | popup   |                                                                      |
-| `mapCrsControl`             | popup   |                                                                      |
-| `mapLegendControl`          | popup   |                                                                      |
-| `mapBaseMapControl`         | popup   |                                                                      |
-| `mapEventManagementControl` | sidebar |                                                                      |
-| `mapHomeControl`            | button  |                                                                      |
-| `mapFullscreenControl`      | button  |                                                                      |
-| `mapThemeControl`           | button  | Toggle light/dark; hover menu for themes                             |
-| `mapGeoLocateControl`       | button  |                                                                      |
-| `mapGlobeControl`           | button  |                                                                      |
-| `mapPrintControl`           | button  |                                                                      |
-| `mapNavigationControl`      | button  | multi: `mapCompass`, `mapZoomIn`, `mapZoomOut`                       |
-| `mapMeasurementControl`     | button  | multi: `distance`, `area`, …                                         |
-| `mapPrintAdvancedControl`   | button  | multi: `mapPrintShow`, `mapPrintSave`, …                             |
-| `mapInspectControl`         | button  | Draw packages (Vue + React); Inspect docs under `/map/draw/#inspect` |
-| `mapDrawDraftList`          | popup   | Draw draft list when draft mode is on                                |
-| `mapRegistryControl`        | popup   | Inspector for registered controls                                    |
+| id                          | Loại    | Ghi chú                                                                 |
+| --------------------------- | ------- | ----------------------------------------------------------------------- |
+| `mapLayerControl`           | sidebar |                                                                         |
+| `mapDatasetControl`         | sidebar |                                                                         |
+| `mapGotoControl`            | popup   |                                                                         |
+| `mapSettingControl`         | popup   |                                                                         |
+| `mapInfoControl`            | popup   |                                                                         |
+| `mapWorkerControl`          | sidebar | Mọi web worker đã đăng ký                                               |
+| `mapIdentifyControl`        | popup   |                                                                         |
+| `mapCrsControl`             | popup   |                                                                         |
+| `mapLegendControl`          | popup   |                                                                         |
+| `mapBaseMapControl`         | popup   |                                                                         |
+| `mapEventManagementControl` | sidebar |                                                                         |
+| `mapHomeControl`            | button  |                                                                         |
+| `mapFullscreenControl`      | button  |                                                                         |
+| `mapThemeControl`           | button  | Bật/tắt light/dark; hover để mở menu chọn theme                         |
+| `mapGeoLocateControl`       | button  |                                                                         |
+| `mapGlobeControl`           | button  |                                                                         |
+| `mapPrintControl`           | button  |                                                                         |
+| `mapNavigationControl`      | button  | đa nút: `mapCompass`, `mapZoomIn`, `mapZoomOut`                         |
+| `mapMeasurementControl`     | button  | đa nút: `distance`, `area`, …                                           |
+| `mapPrintAdvancedControl`   | button  | đa nút: `mapPrintShow`, `mapPrintSave`, …                               |
+| `mapInspectControl`         | button  | Các gói Draw (Vue + React); tài liệu Inspect tại `/map/draw/#inspect`   |
+| `mapDrawDraftList`          | popup   | Danh sách bản nháp Draw khi bật chế độ draft                            |
+| `mapRegistryControl`        | popup   | Công cụ kiểm tra các control đã đăng ký                                 |
 
-Ids match toolbar / module ids where those exist.
+Các id này khớp với id của toolbar / module tương ứng (nếu có).
 
-Dynamic panels (`mapCreateControl`, `mapAttributeTable`, `mapLayerDetail`, `mapDatasetDetail`, `mapMeasurementSetting`, …) register when opened via UI / `ComponentManagementControl`.
+Các panel động (`mapCreateControl`, `mapAttributeTable`, `mapLayerDetail`, `mapDatasetDetail`, `mapMeasurementSetting`, …) sẽ được đăng ký khi mở thông qua giao diện / `ComponentManagementControl`.
 
 ## Demo
 
-Mount [`RegistryControl`](./module/RegistryControl.md) (id `mapRegistryControl`) — or open `#/registry-control` in `apps/vue/demo-map` / `apps/react/demo-map`.
+Mount [`RegistryControl`](./module/RegistryControl.md) (id `mapRegistryControl`) — hoặc mở `#/registry-control` trong `apps/vue/demo-map` / `apps/react/demo-map`.
 
-The inspector uses `ModuleContainer` + `DraggableItemPopup` + `useMapControl`, same as other library controls. It can edit layout fields and run actions while a control is hidden.
+Trình kiểm tra này sử dụng `ModuleContainer` + `DraggableItemPopup` + `useMapControl`, giống như các control khác của thư viện. Nó có thể sửa các trường bố cục và chạy action ngay cả khi control đang ẩn.
 
-## Hook (library authors)
+## Hook (dành cho tác giả thư viện)
 
-Canonical pattern — **`useMapControl` only** (register handle + layout store + toolbar + optional auto-button).
+Mẫu chuẩn — **chỉ dùng `useMapControl`** (đăng ký handle + layout store + toolbar + nút tự động tùy chọn).
 
-Full copy-paste examples (`single` / `module` / `module-expandable` / custom `#btn` / popup): [Custom controls](./module/core/custom-controls.md).
+Xem ví dụ copy-paste đầy đủ (`single` / `module` / `module-expandable` / `#btn` tùy chỉnh / popup): [Custom controls](./module/core/custom-controls.md).
 
-Toolbar kinds, expandable secondary row, and overflow helpers: [Toolbar](./toolbar.md).
+Các loại toolbar, hàng mở rộng thứ cấp và các helper xử lý tràn (overflow): [Toolbar](./toolbar.md).
 
-`setShow` **must** accept a boolean (`true` / `false`). `openControl` / `closeControl` call `setShow(true|false)`; do not pass a toggle-only function.
+`setShow` **bắt buộc** phải nhận một boolean (`true` / `false`). `openControl` / `closeControl` gọi `setShow(true|false)`; không truyền hàm chỉ có tác dụng đảo trạng thái (toggle-only).
 
-Omit `#btn` / `btn` for auto host chrome — ModuleContainer renders `host.button` (`single` | `module` | `module-expandable`). Use `buttonSlot: 'custom'` only for non-standard chrome (BaseMap thumbnail, Draw toolbar, Devtools, …).
+Bỏ qua `#btn` / `btn` để dùng giao diện host tự động — ModuleContainer sẽ tự render `host.button` (`single` | `module` | `module-expandable`). Chỉ dùng `buttonSlot: 'custom'` cho giao diện không theo chuẩn chung (ảnh thu nhỏ BaseMap, thanh công cụ Draw, Devtools, …).
 
 ```ts
 const [show, setShow] = useShow(props.show);
@@ -212,7 +212,7 @@ const { moduleContainerProps, panelBind } = useMapControl(mapId, {
 });
 ```
 
-App usage (same for every demo / page):
+Cách dùng phía ứng dụng (giống nhau cho mọi demo / trang):
 
 ```ts
 UniversalRegistry.openControl(mapId, 'mapLayerControl');
@@ -224,4 +224,4 @@ UniversalRegistry.setControlLayout(mapId, 'mapHomeControl', { visible: false });
 UniversalRegistry.runControlAction(mapId, 'mapLayerControl');
 ```
 
-Sidebar panels sync visibility through the draggable store; `setShow(false)` must clear that store entry (handled inside `DraggableItemSideBar` / `useInitSidebar`).
+Các panel dạng sidebar đồng bộ trạng thái hiển thị qua draggable store; `setShow(false)` phải xóa mục đó khỏi store (đã được xử lý bên trong `DraggableItemSideBar` / `useInitSidebar`).

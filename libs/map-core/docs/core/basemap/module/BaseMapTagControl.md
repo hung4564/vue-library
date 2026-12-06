@@ -1,34 +1,34 @@
 # BaseMap Tag Control
 
-## Usecase
+## Trường hợp sử dụng
 
-- Show clickable tags to toggle base maps inline with other controls.
-- Use when space is limited and a compact switcher is preferred.
+- Hiển thị các tag có thể nhấp để chuyển đổi bản đồ nền cùng hàng với các control khác.
+- Sử dụng khi không gian bị giới hạn và cần một bộ chuyển đổi nhỏ gọn.
 
 ## Props
 
 <!--@include: ../../module/props.md-->
 
-and
+và
 
-| Prop             | Description   | Type     | Required | Default Value     |
-| ---------------- | ------------- | -------- | -------- | ----------------- |
-| `defaultBaseMap` |               | `string` | `fasle`  | `Open Street Map` |
-| `baseMaps`       | BaseMapItem[] | `array`  | `fasle`  | ``                |
+| Prop             | Mô tả         | Kiểu dữ liệu | Bắt buộc | Giá trị mặc định  |
+| ---------------- | ------------- | ------------ | -------- | ----------------- |
+| `defaultBaseMap` |               | `string`     | `false`  | `Open Street Map` |
+| `baseMaps`       | BaseMapItem[] | `array`      | `false`  | ``                |
 
 ## Slots
 
-| Name      | Description |
-| --------- | ----------- |
-| `default` | id:string   |
+| Tên       | Mô tả     |
+| --------- | --------- |
+| `default` | id:string |
 
 ## Events
 
-| Event            | Payload   | Description                |
-| ---------------- | --------- | -------------------------- |
-| `basemap-change` | `Basemap` | Fired when basemap changes |
+| Event            | Payload   | Mô tả                                  |
+| ---------------- | --------- | -------------------------------------- |
+| `basemap-change` | `Basemap` | Được kích hoạt khi bản đồ nền thay đổi |
 
-## Usage
+## Cách sử dụng
 
 ### Vue
 

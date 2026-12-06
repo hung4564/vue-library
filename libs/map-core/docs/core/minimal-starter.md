@@ -1,14 +1,14 @@
-# Minimal starter
+# Khởi tạo tối giản (Minimal starter)
 
-Smallest useful path: **one map + one inline GeoJSON layer**. No GIS worker, no CreateControl, no draw.
+Lộ trình nhỏ gọn và hữu ích nhất: **một bản đồ + một layer GeoJSON inline**. Không cần GIS worker, không cần CreateControl, không cần draw.
 
-Live demos: [Vue `/#/minimal/`](https://hung4564.github.io/demo-map/vue/#/minimal/) · [React `/#/minimal`](https://hung4564.github.io/demo-map/react/#/minimal)
+Demo trực tiếp: [Vue `/#/minimal/`](https://hung4564.github.io/demo-map/vue/#/minimal/) · [React `/#/minimal`](https://hung4564.github.io/demo-map/react/#/minimal)
 
-Related: [Install from npm](./install-from-npm.md) · [Getting started](../index.md) · [Quick Dataset Creation](/map/dataset/helper/QuickDatasetCreation) · [GIS worker](/map/dataset/worker) (only when parsing files / heavy geo)
+Liên quan: [Cài đặt từ npm](./install-from-npm.md) · [Bắt đầu](../index.md) · [Tạo Dataset nhanh](/map/dataset/helper/QuickDatasetCreation) · [GIS worker](/map/dataset/worker) (chỉ cần khi phân tích tệp / xử lý dữ liệu địa lý nặng)
 
-## Install + CSS + registry
+## Cài đặt + CSS + registry
 
-Prefer the **meta package** (external apps). Details: [Install from npm](./install-from-npm.md).
+Ưu tiên dùng **gói meta** (đối với ứng dụng bên ngoài). Chi tiết: [Cài đặt từ npm](./install-from-npm.md).
 
 **Vue**
 
@@ -20,7 +20,7 @@ npm install @hungpvq/vue-map maplibre-gl vue
 import { installMapApp } from '@hungpvq/vue-map';
 import '@hungpvq/vue-map/style.css';
 
-installMapApp(app); // theme + dataset registry (process-global)
+installMapApp(app); // theme + dataset registry (toàn tiến trình)
 ```
 
 **React**
@@ -33,12 +33,12 @@ npm install @hungpvq/react-map maplibre-gl react react-dom
 import { installMapApp } from '@hungpvq/react-map';
 import '@hungpvq/react-map/style.css';
 
-installMapApp(); // once per app — theme is process-global, not per mapId
+installMapApp(); // gọi một lần mỗi ứng dụng — theme có phạm vi toàn tiến trình, không theo từng mapId
 ```
 
-### A-la-carte CSS (without meta)
+### CSS rời (không dùng gói meta)
 
-Import the **full** CSS set (shared cores + framework adapters + draggable). Root JS barrels do not pull styles — omitting any line leaves chrome / LayerControl / panels unstyled.
+Import **đầy đủ** bộ CSS (các core dùng chung + framework adapter + draggable). Các root JS barrel không tự kéo style — thiếu bất kỳ dòng nào sẽ khiến khung giao diện / LayerControl / các panel bị mất style.
 
 **Vue**
 
@@ -66,22 +66,22 @@ import { installMapApp } from '@hungpvq/react-map-dataset';
 installMapApp();
 ```
 
-> **Multi-map:** map _instances_ are per `mapId`, but chrome theme (`bootstrapMapTheme`) and platform `getMap` wiring (`registerMapAccessor`) are **process-global** by default. See [Map store](./map-store.md#multi-map-caveats-apps-with-map-a--map-b).
+> **Đa bản đồ (Multi-map):** các _instance_ bản đồ được tách theo `mapId`, nhưng theme giao diện (`bootstrapMapTheme`) và kết nối `getMap` nền tảng (`registerMapAccessor`) mặc định có phạm vi **toàn tiến trình (process-global)**. Xem [Map store](./map-store.md#multi-map-caveats-apps-with-map-a--map-b).
 
-Prefer `installMapApp` over calling `createDatasetRegistryPlugin()` alone. Use the plugin only when you need registry UI **without** theme bootstrap. Theme: skip with `{ theme: false }` if the app already calls `bootstrapMapTheme('auto')`.
+Ưu tiên dùng `installMapApp` thay vì chỉ gọi riêng `createDatasetRegistryPlugin()`. Chỉ sử dụng plugin khi bạn cần giao diện registry **mà không** khởi tạo theme. Về theme: bỏ qua bằng `{ theme: false }` nếu ứng dụng đã gọi `bootstrapMapTheme('auto')`.
 
-**No** `@hungpvq/map-dataset/vite` / `mapDatasetGisWorker()` is required for this path.
+**Không** cần `@hungpvq/map-dataset/vite` / `mapDatasetGisWorker()` cho lộ trình này.
 
-Peers: see [Peers and bundle](./peers-and-bundle.md) (minimal vs CreateControl optional GIS peers).
+Peers: xem [Peers và dung lượng bundle](./peers-and-bundle.md) (bộ tối giản so với các peer GIS tùy chọn của CreateControl).
 
-## Keyboard shortcuts
+## Phím tắt
 
-With default `Map` props (`keyboardShortcuts` true):
+Với cấu hình props mặc định của `Map` (`keyboardShortcuts` là true):
 
-- **Esc** — close the top open map panel
-- **`/`** — open LayerControl and focus layer search
+- **Esc** — đóng panel bản đồ đang mở trên cùng
+- **`/`** — mở LayerControl và focus vào ô tìm kiếm layer
 
-Opt out: `:keyboard-shortcuts="false"` / `keyboardShortcuts={false}`.
+Tắt tính năng này: `:keyboard-shortcuts="false"` / `keyboardShortcuts={false}`.
 
 ## Vue
 
@@ -129,7 +129,7 @@ function onMapLoaded(map: MapSimple) {
 
 ## React
 
-Call `useMapDataset()` at the component top level (Rules of Hooks). On map load, `setMapId` then `addDataset` — `setMapId` is synchronous so both work in the same callback.
+Gọi `useMapDataset()` ở cấp cao nhất của component (theo Rules of Hooks). Khi bản đồ tải xong, gọi `setMapId` rồi `addDataset` — `setMapId` chạy đồng bộ nên cả hai hoạt động tốt trong cùng một callback.
 
 ```tsx
 import type { MapSimple } from '@hungpvq/map-core';
@@ -175,12 +175,12 @@ export function MinimalMap() {
 }
 ```
 
-## Minimal vs full GIS kit
+## Tối giản so với bộ GIS đầy đủ
 
-| Need                                                   | Use                                                                                         |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
-| Inline FeatureCollection / small in-memory data        | **This page** (no worker)                                                                   |
-| Upload KML/SHP/CSV, large files, off-main-thread parse | [GIS worker](/map/dataset/worker) + CreateControl + [optional peers](./peers-and-bundle.md) |
-| Draw / edit geometries                                 | [Draw](/map/draw/) (Vue full + React mount/save)                                            |
-| Identify / style / attribute table UX                  | Dataset controls + `installMapApp` / registry plugin                                        |
-| Install / peer / CSS issues (external apps)            | [Install from npm](./install-from-npm.md)                                                   |
+| Nhu cầu                                                           | Sử dụng                                                                                      |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| FeatureCollection inline / dữ liệu nhỏ trong bộ nhớ               | **Trang này** (không cần worker)                                                             |
+| Tải lên KML/SHP/CSV, tệp lớn, phân tích ngoài luồng chính         | [GIS worker](/map/dataset/worker) + CreateControl + [peer tùy chọn](./peers-and-bundle.md)   |
+| Vẽ / chỉnh sửa hình học                                           | [Draw](/map/draw/) (Vue đầy đủ + React mount/save)                                           |
+| Trải nghiệm Identify / style / bảng thuộc tính                    | Các control Dataset + `installMapApp` / plugin registry                                      |
+| Vấn đề cài đặt / peer / CSS (ứng dụng bên ngoài)                  | [Cài đặt từ npm](./install-from-npm.md)                                                      |

@@ -1,32 +1,32 @@
-# Custom controls with `useMapControl`
+# Tạo Custom Control với `useMapControl`
 
-Canonical pattern for app / library authors: **`useMap` + `useMapControl` + `ModuleContainer`**.
+Mẫu chuẩn cho tác giả ứng dụng / thư viện: **`useMap` + `useMapControl` + `ModuleContainer`**.
 
-Related: [UniversalRegistry controls](../../registry-controls.md), [Toolbar kinds](../../toolbar.md).
+Liên quan: [UniversalRegistry controls](../../registry-controls.md), [Các loại Toolbar](../../toolbar.md).
 
-## Checklist
+## Danh sách kiểm tra
 
-1. Stable **control id** (`myFooControl`) — used by registry + layout store.
-2. `from: props` (+ `order` from `useMap`) so position / `buttonInMobile` / popup defaults apply.
-3. Declare **`host.button`** and **`toolbar`** independently (same object is fine for simple chrome).
-4. Prefer **auto** host chrome (omit `#btn` / `btn`). Use `host.buttonSlot: 'custom'` only for non-standard UI.
-5. `setShow` must accept `true` / `false` (not toggle-only) when you have a panel.
+1. **Control id** ổn định (`myFooControl`) — được dùng bởi registry + layout store.
+2. `from: props` (+ `order` từ `useMap`) để tự áp dụng vị trí / `buttonInMobile` / cấu hình popup mặc định.
+3. Khai báo độc lập **`host.button`** và **`toolbar`** (có thể dùng cùng một object cho giao diện đơn giản).
+4. Ưu tiên dùng khung giao diện host **tự động** (bỏ qua `#btn` / `btn`). Chỉ dùng `host.buttonSlot: 'custom'` cho giao diện không theo chuẩn chung.
+5. `setShow` phải nhận `true` / `false` (không truyền hàm chỉ đảo trạng thái) khi control có panel.
 
-| Chrome kind            | Host (corner)                   | Strip (`toolbar` / `menu`)    |
-| ---------------------- | ------------------------------- | ----------------------------- |
-| `single`               | One auto button                 | Same button on strip          |
-| `module`               | All buttons in a group          | Same group on strip           |
-| `module-expandable`    | Launcher; options L/R by corner | Launcher + secondary row      |
-| `buttonSlot: 'custom'` | Your `#btn` / `btn`             | Still use `toolbar` if needed |
+| Loại giao diện         | Host (góc màn hình)             | Dải nút (`toolbar` / `menu`)     |
+| ---------------------- | ------------------------------- | -------------------------------- |
+| `single`               | Một nút tự động                 | Cùng nút đó trên dải toolbar     |
+| `module`               | Tất cả nút trong một nhóm       | Cùng nhóm đó trên dải toolbar    |
+| `module-expandable`    | Nút mở; các tùy chọn sang L/R   | Nút mở + hàng thứ cấp            |
+| `buttonSlot: 'custom'` | `#btn` / `btn` của riêng bạn    | Vẫn dùng `toolbar` nếu cần       |
 
-Imports (Vue): `@hungpvq/vue-map-core` + `@hungpvq/map-core/toolbar`.  
-Imports (React): `@hungpvq/react-map-core` + `@hungpvq/map-core/toolbar`.
+Import (Vue): `@hungpvq/vue-map-core` + `@hungpvq/map-core/toolbar`.  
+Import (React): `@hungpvq/react-map-core` + `@hungpvq/map-core/toolbar`.
 
 ---
 
-## 1. `single` — action button (auto)
+## 1. `single` — nút hành động (tự động)
 
-Like Home: one click, no panel.
+Giống Home: bấm một lần, không có panel.
 
 ### Vue
 
@@ -112,7 +112,7 @@ export function PingControl(props: WithMapPropType) {
 
 ## 2. `single` + popup panel
 
-Like Info: button toggles a draggable popup. Use `useShow` + `panelBind` + `#draggable`.
+Giống Info: nút bấm bật/tắt một popup có thể kéo thả. Dùng `useShow` + `panelBind` + `#draggable`.
 
 ### Vue
 
@@ -168,20 +168,20 @@ watch(show, () => control.sync());
         v-model:show="show"
         title="Notes"
       >
-        <div class="p-3">Your panel content</div>
+        <div class="p-3">Nội dung panel của bạn</div>
       </DraggableItemPopup>
     </template>
   </ModuleContainer>
 </template>
 ```
 
-React: same options; use `draggable={(bind) => show ? <DraggableItemPopup … /> : null}` and `useEffect(() => control.sync(), [show, control])`.
+React: các tùy chọn giống hệt; dùng `draggable={(bind) => show ? <DraggableItemPopup … /> : null}` và `useEffect(() => control.sync(), [show, control])`.
 
 ---
 
-## 3. `module` — several corner buttons
+## 3. `module` — nhiều nút ở góc
 
-Like Zoom: a fixed group. Auto-render shows every visible button.
+Giống Zoom: một nhóm cố định. Cơ chế render tự động sẽ hiển thị mọi nút đang bật `visible`.
 
 ### Vue
 
@@ -237,11 +237,11 @@ const { moduleContainerProps } = useMapControl(mapId, {
 
 ---
 
-## 4. `module-expandable` — launcher + options
+## 4. `module-expandable` — nút mở + các tùy chọn
 
-Like Theme / Language: one launcher; options open beside it on the corner (`*-left` → right, `*-right` → left) and on the strip secondary row.
+Giống Theme / Language: một nút mở; các tùy chọn mở ra bên cạnh ở góc (`*-left` → sang phải, `*-right` → sang trái) và trên hàng thứ cấp của dải toolbar.
 
-Use the **same** options object for `host.button` and `toolbar` (auto host — no `#btn`).
+Dùng **cùng một** object tùy chọn cho `host.button` và `toolbar` (host tự động — không cần `#btn`).
 
 ### Vue
 
@@ -330,13 +330,13 @@ watch(mode, () => control.sync());
 </template>
 ```
 
-Mount a `ToolbarControl` on the map when any control uses `controlLayout: 'toolbar'` or mobile `buttonInMobile: 'toolbar' | 'menu'`.
+Hãy mount một `ToolbarControl` trên bản đồ khi có bất kỳ control nào sử dụng `controlLayout: 'toolbar'` hoặc `buttonInMobile: 'toolbar' | 'menu'` trên di động.
 
 ---
 
-## 5. Dual chrome (host ≠ strip)
+## 5. Giao diện kép (host ≠ dải toolbar)
 
-Host can show a full `module` while the strip uses `module-expandable` (or the reverse). **No merge / fallback** — declare both.
+Host có thể hiển thị đầy đủ dạng `module` trong khi dải toolbar dùng `module-expandable` (hoặc ngược lại). **Không tự gộp / fallback** — hãy khai báo cả hai.
 
 ```ts
 const buttons = [/* … */];
@@ -361,9 +361,9 @@ toolbar: {
 
 ---
 
-## 6. `buttonSlot: 'custom'` — non-standard `#btn`
+## 6. `buttonSlot: 'custom'` — `#btn` tùy biến riêng
 
-Only when auto chrome is not enough (thumbnail card, custom Draw toolbar, …). You still pass `host.button` / `toolbar` if the strip or strategy state is needed; for a fully custom corner with no strip chrome, `host: { buttonSlot: 'custom' }` alone is enough.
+Chỉ dùng khi giao diện tự động không đáp ứng được (thẻ ảnh thu nhỏ, thanh công cụ Draw tùy chỉnh, …). Bạn vẫn truyền `host.button` / `toolbar` nếu cần trạng thái trên dải toolbar hoặc strategy; nếu chỉ dùng góc tùy chỉnh hoàn toàn mà không có giao diện trên dải toolbar, chỉ cần `host: { buttonSlot: 'custom' }` là đủ.
 
 ### Vue
 
@@ -403,7 +403,7 @@ function onClick() {
 
 ---
 
-## App-side registry
+## Đăng ký phía ứng dụng
 
 ```ts
 import { UniversalRegistry } from '@hungpvq/map-core';
@@ -417,9 +417,9 @@ UniversalRegistry.runControlAction(mapId, 'myPingControl');
 UniversalRegistry.runControlAction(mapId, 'myThemeLiteControl', 'dark');
 ```
 
-## Tips
+## Mẹo
 
-- After local UI state changes that affect the button, call `control.sync()`.
-- Prefer `mdiButtonState` / `textButtonState` from `@hungpvq/map-core/toolbar`.
-- Do not set both `:width` on the popup and `defaultPanelSize` — use `defaultPanelSize` (or `panelBind`) only.
-- Dual popups: put an explicit `id` **after** `{...panelBind}`.
+- Sau khi trạng thái UI cục bộ ảnh hưởng tới nút thay đổi, hãy gọi `control.sync()`.
+- Ưu tiên dùng `mdiButtonState` / `textButtonState` từ `@hungpvq/map-core/toolbar`.
+- Không đặt đồng thời `:width` trên popup và `defaultPanelSize` — chỉ dùng `defaultPanelSize` (hoặc `panelBind`).
+- Với popup song song: đặt thuộc tính `id` tường minh **sau** `{...panelBind}`.

@@ -16,7 +16,7 @@ Ví dụ này hướng dẫn cách tải một file GeoJSON từ server hoặc A
 ```vue
 <template>
   <div class="map-view">
-    <Map :map-id="mapId" :options="mapOptions" @load="loadCustomData">
+    <Map :map-id="mapId" :init-options="mapOptions" @mapLoaded="loadCustomData">
       <ZoomControl position="top-right" />
       <BaseMapControl position="top-right" />
       
@@ -71,10 +71,9 @@ const loadCustomData = async (map: MapSimple) => {
   };
 
   // 1. Tạo Dataset
-  const dataset = await createGeoJsonDataset({
-    id: 'regions-layer',
+  const dataset = createGeoJsonDataset({
     name: 'Phân vùng quản lý',
-    data: geojson as any,
+    geojson: geojson as any,
     color: '#0ea5e9',
     opacity: 0.7,
   });

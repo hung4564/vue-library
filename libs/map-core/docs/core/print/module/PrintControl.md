@@ -1,32 +1,32 @@
 # PrintControl
 
-## Usecase
+## Trường hợp sử dụng
 
-- Export current map view for reporting or sharing.
-- Provide one-click print/export in admin dashboards.
+- Xuất khung nhìn bản đồ hiện tại để lập báo cáo hoặc chia sẻ.
+- Cung cấp chức năng in/xuất chỉ với một lần nhấp trong các trang quản trị (dashboard).
 
 ## Props
 
 <!--@include: ../../module/props.md-->
 
-and
+và
 
-| Prop       | Description                   | Type     | Required | Default Value |
-| ---------- | ----------------------------- | -------- | -------- | ------------- |
-| `fileName` | The name of the exported file | `string` | false    | `map`         |
+| Prop       | Mô tả                    | Kiểu dữ liệu | Bắt buộc | Giá trị mặc định |
+| ---------- | ------------------------ | ------------ | -------- | ---------------- |
+| `fileName` | Tên của tệp được xuất    | `string`     | Không    | `map`            |
 
-## Runtime behavior
+## Hành vi khi chạy (Runtime behavior)
 
-- Export waits for map loaded + tiles ready (`waitMapIdleAndTiles`) before snapshot.
-- `exportMapbox` supports optional watermark text (`{ watermark: '...' }`).
+- Quá trình xuất chờ bản đồ tải xong + các tile sẵn sàng (`waitMapIdleAndTiles`) trước khi chụp.
+- `exportMapbox` hỗ trợ văn bản watermark tùy chọn (`{ watermark: '...' }`).
 
 ## Slots
 
-| Name      | Description             |
-| --------- | ----------------------- |
-| `default` | Slot for custom content |
+| Tên       | Mô tả                     |
+| --------- | ------------------------- |
+| `default` | Slot cho nội dung tùy chỉnh |
 
-## Usage
+## Cách sử dụng
 
 ### Vue
 

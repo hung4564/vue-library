@@ -15,7 +15,7 @@ Ví dụ này minh họa cách kết hợp tính năng tra cứu thuộc tính (
 ```vue
 <template>
   <div class="map-view">
-    <Map :map-id="mapId" :options="mapOptions" @load="onMapReady">
+    <Map :map-id="mapId" :init-options="mapOptions" @mapLoaded="onMapReady">
       <ZoomControl position="top-right" />
       
       <!-- Công cụ đo khoảng cách & diện tích -->
@@ -74,10 +74,9 @@ const onMapReady = async (map: MapSimple) => {
     ]
   };
 
-  const dataset = await createGeoJsonDataset({
-    id: 'parcels-layer',
+  const dataset = createGeoJsonDataset({
     name: 'Thửa đất quy hoạch',
-    data: parcels as any,
+    geojson: parcels as any,
     color: '#8b5cf6',
   });
 

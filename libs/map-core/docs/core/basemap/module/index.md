@@ -1,4 +1,4 @@
-# 📚 Components
+# 📚 Các Component
 
 - [BaseMapControl](./BaseMapControl.md)
 - [BaseMapCard](./BaseMapCard.md)

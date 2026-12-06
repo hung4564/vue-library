@@ -1,39 +1,39 @@
 # Identify
 
-Click / box-select features. Attach menus with `createMenuBuilder` (see [Menus](./with-helper-menu.md)).
+Click / khoanh vùng (box-select) để truy vấn feature trên bản đồ. Gắn menu cho kết quả bằng `createMenuBuilder` (xem [Menus](./with-helper-menu.md)).
 
-Mount [`IdentifyControl`](../module/IdentifyControl.md) (or [`IdentifyShowFirstControl`](../module/IdentifyShowFirstControl.md)) on the map. Dialogs from identify menus need [`ComponentManagementControl`](../module/ComponentManagementControl.md).
+Gắn [`IdentifyControl`](../module/IdentifyControl.md) (hoặc [`IdentifyShowFirstControl`](../module/IdentifyShowFirstControl.md)) lên bản đồ. Các hộp thoại từ menu identify cần có [`ComponentManagementControl`](../module/ComponentManagementControl.md).
 
-**IdentifyControl** paints highlight after each query via `getHighlightResolver(mapId).execute` with `hitAction` from UI resolve — defaults use the [highlight session API](./highlight.md#highlight-session-api-ux-intents) (`paintHighlight` / `clearHighlight`; cascade `durationMs`). Close emits mitt `IDENTIFY_CLOSE` via `emitHighlightIdentifyClose` (payload `{ mapId, dataset? }` when scoped to one identify node) — hosts do not call `onIdentifyClose` directly. **ShowFirst** and the Identify session abort superseded clicks the same way (`AbortController` + `requestId`).
+**IdentifyControl** tô highlight sau mỗi truy vấn thông qua `getHighlightResolver(mapId).execute` với `hitAction` được xác định từ UI — mặc định dùng [API highlight theo session](./highlight.md#highlight-session-api-ux-intents) (`paintHighlight` / `clearHighlight`; tự tắt theo `durationMs`). Khi đóng sẽ phát sự kiện mitt `IDENTIFY_CLOSE` qua `emitHighlightIdentifyClose` (payload `{ mapId, dataset? }` khi giới hạn theo một node identify) — host không tự gọi `onIdentifyClose` trực tiếp. **ShowFirst** và phiên Identify hủy các lần click bị ghi đè theo cùng cơ chế (`AbortController` + `requestId`).
 
-When `hitAction` is `table`, Identify opens AttributeTable and selects rows by stable `_id` / business id — see [Attribute table](./attribute-table.md#identify--row-select-keys).
+Khi `hitAction` là `table`, Identify mở AttributeTable và chọn các dòng theo `_id` ổn định / business id — xem [Attribute table](./attribute-table.md#identify--row-select-keys).
 
-**Geometry resolve order** (fit-bounds / Detail / highlight):
+**Thứ tự phân giải geometry** (fit-bounds / Detail / highlight):
 
-Shared `FallbackResolver` pipeline for **single** and **merge** (`resolveIdentifyFeatures` → `Feature[]`):
+Pipeline `FallbackResolver` dùng chung cho cả **single** và **merge** (`resolveIdentifyFeatures` → `Feature[]`):
 
-0. Dedupe MapLibre hits by primary id: `field_id` → `_id` → `feature.id` → `id`
-1. Identify `getFeature?` → always return `Feature[]` (or `null` to fall through)
+0. Loại trùng kết quả hit từ MapLibre theo primary id: `field_id` → `_id` → `feature.id` → `id`
+1. `getFeature?` của Identify → luôn trả về `Feature[]` (hoặc `null` để fallback xuống bước sau)
    - 1 hit: `{ feature, source, id }`
    - ≥2 hits / merge: `{ features, source, ids }`
-2. Else match **GeoJSON source** Feature by `field_id` / `_id`
-3. Else MapLibre `queryRenderedFeatures` geometry (may drift with zoom)
+2. Nếu không, tìm Feature trong **GeoJSON source** theo `field_id` / `_id`
+3. Cuối cùng mới dùng geometry từ `queryRenderedFeatures` của MapLibre (có thể bị lệch theo mức zoom)
 
-Row `id` uses the same primary-id order so Identify ↔ AttributeTable stay aligned when sources use `promoteId: '_id'`.
+`id` của dòng dùng cùng thứ tự primary-id để Identify ↔ AttributeTable luôn khớp nhau khi source dùng `promoteId: '_id'`.
 
-**Events:** none on the identify node. Menu `setClick` receives `{ layer, mapId, value, event, meta, context }` (`value` is the feature).
+**Sự kiện:** không có trên node identify. Hàm `setClick` của menu nhận `{ layer, mapId, value, event, meta, context }` (`value` là feature).
 
-Each hit is a flat `{ id, name, data }` feature under an identify node (`IdentifyMultiResult`).
+Mỗi kết quả hit là một đối tượng phẳng `{ id, name, data }` thuộc node identify (`IdentifyMultiResult`).
 
-## Config
+## Cấu hình
 
 ```ts
 {
-  field_id?: string;   // default 'id'
-  field_name?: string; // default 'name'
+  field_id?: string;   // mặc định 'id'
+  field_name?: string; // mặc định 'name'
   fields?: { text: string; value: string }[];
-  onSingle?: 'detail' | 'table' | 'result' | 'auto';  // one feature hit
-  onMultiple?: 'detail' | 'table' | 'result' | 'auto'; // many hits (`detail` = first)
+  onSingle?: 'detail' | 'table' | 'result' | 'auto';  // khi trúng 1 feature
+  onMultiple?: 'detail' | 'table' | 'result' | 'auto'; // khi trúng nhiều feature (`detail` = feature đầu tiên)
 }
 ```
 
@@ -56,7 +56,7 @@ identify.addMenus([
   ]),
 ]);
 
-// Several identify nodes share one query
+// Nhiều node identify dùng chung một lần truy vấn
 const identifyMerged = createIdentifyMapboxMergedComponent('merge identify', { field_id: 'id', field_name: 'name' }, 'name-group-merge');
 ```
 
@@ -77,16 +77,16 @@ const identify = createDatasetPartIdentifyComponentBuilder('My identify')
 createDatasetPartIdentifyComponentBuilder('merged').isUseMerge('mapbox-group').build();
 ```
 
-| Method                              | Role                                                                           |
+| Phương thức                         | Vai trò                                                                        |
 | ----------------------------------- | ------------------------------------------------------------------------------ |
-| `configFieldId` / `configFieldName` | Property names on the feature                                                  |
-| `setConfigFields`                   | Columns for show-detail                                                        |
-| `setGroup`                          | Group in the identify panel                                                    |
-| `isUseMerge(id?)`                   | Merged query (`id` default `'mapbox-group'`)                                   |
-| `onSingle(action)`                  | UI when exactly one feature is hit (`detail` \| `table` \| `result` \| `auto`) |
-| `onMultiple(action)`                | UI when multiple features are hit (`detail` = first/top feature)               |
-| `setGetFeature(fn)`                 | Geometry enrichment (`Feature[]`); see below                                   |
-| `addMenu` / `addMenus`              | Actions on each result                                                         |
+| `configFieldId` / `configFieldName` | Tên thuộc tính id / tên trên feature                                           |
+| `setConfigFields`                   | Các cột hiển thị khi xem chi tiết (show-detail)                                |
+| `setGroup`                          | Nhóm hiển thị trong panel identify                                             |
+| `isUseMerge(id?)`                   | Gộp truy vấn (`id` mặc định `'mapbox-group'`)                                  |
+| `onSingle(action)`                  | Giao diện khi trúng đúng 1 feature (`detail` \| `table` \| `result` \| `auto`) |
+| `onMultiple(action)`                | Giao diện khi trúng nhiều feature (`detail` = feature đầu/trên cùng)           |
+| `setGetFeature(fn)`                 | Bổ sung geometry chi tiết (`Feature[]`); xem bên dưới                         |
+| `addMenu` / `addMenus`              | Thêm hành động cho từng kết quả                                                |
 
 ```ts
 createDatasetPartIdentifyComponentBuilder('API identify')
@@ -104,25 +104,25 @@ createDatasetPartIdentifyComponentBuilder('API identify')
   .build();
 ```
 
-## Presentation (`onSingle` / `onMultiple`)
+## Cách hiển thị kết quả (`onSingle` / `onMultiple`)
 
-IdentifyControl passes `singleLayer: true` when the layer filter (InputSelect / layer-item) scopes to one identify node. Hit UI uses `resolveIdentifyHitAction`:
+`IdentifyControl` truyền `singleLayer: true` khi bộ lọc layer (InputSelect / layer-item) chỉ chọn một node identify. Giao diện hiển thị dùng `resolveIdentifyHitAction`:
 
-| Mode                                         | Typical UI                                                                          |
+| Chế độ                                       | Giao diện hiển thị                                                                  |
 | -------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `onSingle` / `onMultiple` = `auto` (default) | Legacy: show-detail (1 feature, single layer) or attribute table; else result panel |
-| Explicit `detail` / `table` / `result`       | Force that UI when menus exist (`detail` on multi opens first feature)              |
-| All layers (no single-layer scope)           | Usually result panel unless node policy forces detail/table                         |
+| `onSingle` / `onMultiple` = `auto` (mặc định) | Mặc định cũ: show-detail (1 feature, 1 layer) hoặc attribute table; còn lại mở panel kết quả |
+| Chỉ định rõ `detail` / `table` / `result`    | Ép mở đúng giao diện đó khi có menu (`detail` với nhiều kết quả sẽ mở feature đầu) |
+| Tất cả layer (không lọc 1 layer)             | Thường mở panel kết quả trừ khi chính sách của node ép mở detail/table              |
 
-Policy when several identify nodes hit: use the **first** non-empty record’s config.
+Khi có nhiều node identify cùng trúng kết quả: dùng cấu hình của bản ghi **đầu tiên** không rỗng.
 
-Per identify (builder):
+Cấu hình theo từng identify (qua builder):
 
 ```ts
 createDatasetPartIdentifyComponentBuilder('My layer').onSingle('table').onMultiple('result').build();
 ```
 
-### Resolver override (UI)
+### Ghi đè Resolver (UI)
 
 ```ts
 import { createDefaultIdentifyResolver, setGlobalIdentifyResolver, setIdentifyResolver } from '@hungpvq/map-dataset/identify';
@@ -131,40 +131,40 @@ setGlobalIdentifyResolver(createDefaultIdentifyResolver());
 setIdentifyResolver(mapId, createDefaultIdentifyResolver());
 ```
 
-### HighlightResolver (map FX)
+### HighlightResolver (hiệu ứng trên bản đồ)
 
-After UI resolve, Identify runs:
+Sau khi phân giải UI, Identify chạy:
 
 ```ts
 await getHighlightResolver(mapId).execute({ mapId, records, signal });
 ```
 
-Default: one feature → paint (`source: 'identify'`); multi / empty → clear. AttributeTable uses `getHighlightResolver(mapId).execute` with `source: 'attribute-table'`.
+Mặc định: 1 feature → tô highlight (`source: 'identify'`); nhiều hoặc rỗng → xóa highlight. `AttributeTable` cũng dùng `getHighlightResolver(mapId).execute` với `source: 'attribute-table'`.
 
 ```ts
 import { createDefaultHighlightResolver, setGlobalHighlightResolver, setHighlightResolver, getHighlightResolver, highlightResolver } from '@hungpvq/map-dataset/identify';
 
 setGlobalHighlightResolver(createDefaultHighlightResolver());
-setHighlightResolver(mapId, createDefaultHighlightResolver()); // null clears
-// restore: setGlobalHighlightResolver(highlightResolver);
+setHighlightResolver(mapId, createDefaultHighlightResolver()); // truyền null để xóa
+// khôi phục: setGlobalHighlightResolver(highlightResolver);
 ```
 
-Registry keys: global `map:core:meta.registries['highlight-resolver']`; per-map `map:core[mapId].resolver['highlight-resolver']`. See [Highlight](./highlight.md#highlightresolver-identify--attributetable-map-fx).
+Khóa registry: toàn cục `map:core:meta.registries['highlight-resolver']`; theo map `map:core[mapId].resolver['highlight-resolver']`. Xem [Highlight](./highlight.md#highlightresolver-identify--attributetable-map-fx).
 
-## `getFeature` (geometry enrichment)
+## `getFeature` (bổ sung geometry)
 
-After MapLibre hit-test (and id dedupe), Identify resolves each hit to a GeoJSON `Feature` via `FallbackResolver`:
+Sau bước hit-test của MapLibre (và loại trùng id), Identify phân giải mỗi kết quả thành GeoJSON `Feature` qua `FallbackResolver`:
 
-1. Optional `getFeature` on the Identify node
-2. Sibling GeoJSON **source** (match by `field_id` / `_id`)
-3. MapLibre rendered geometry
+1. Hàm `getFeature` tùy chọn trên node Identify
+2. **GeoJSON source** anh em (khớp theo `field_id` / `_id`)
+3. Geometry đang render từ MapLibre
 
-**Always return `Feature[]`** (or `null` / `undefined` to skip to source). Query shape:
+**Luôn trả về `Feature[]`** (hoặc `null` / `undefined` để bỏ qua xuống bước source). Dạng tham số `query`:
 
-| Hits             | Query                       | Return                                     |
-| ---------------- | --------------------------- | ------------------------------------------ |
-| 1                | `{ feature, source, id }`   | `Feature[]` (usually length 1)             |
-| ≥2 / merge group | `{ features, source, ids }` | `Feature[]` parallel to `features` / `ids` |
+| Số lượng hit      | Dạng `query`                | Giá trị trả về                                |
+| ----------------- | --------------------------- | --------------------------------------------- |
+| 1                 | `{ feature, source, id }`   | `Feature[]` (thường có độ dài 1)              |
+| ≥2 / nhóm merge   | `{ features, source, ids }` | `Feature[]` tương ứng theo thứ tự `features` / `ids` |
 
 ```ts
 import { createIdentifyMapboxComponent, createDatasetPartIdentifyComponentBuilder } from '@hungpvq/map-dataset/identify';
@@ -188,7 +188,7 @@ createIdentifyMapboxComponent(
   },
 );
 
-// Builder
+// Dùng Builder
 createDatasetPartIdentifyComponentBuilder('API identify')
   .configFieldId('_id')
   .setGetFeature(async (query) => {
@@ -200,18 +200,18 @@ createDatasetPartIdentifyComponentBuilder('API identify')
         geometry: (f as { geometry: GeoJSON.Geometry }).geometry,
       }));
     }
-    return null; // fall through to source / rendered
+    return null; // fallback xuống source / rendered
   })
   .build();
 ```
 
-While resolve runs, [`IdentifyControl`](../module/IdentifyControl.md) shows **loading on the Identify toolbar button**.
+Trong khi quá trình phân giải đang chạy, [`IdentifyControl`](../module/IdentifyControl.md) hiển thị **trạng thái loading trên nút Identify**.
 
-Single and merge Identify share the same pipeline (`buildIdentifyFeatureRows` / `resolveIdentifyFeatures`); merge only differs by one MapLibre query across layers, then per-Identify `getFeature({ features, source, ids })`.
+Identify đơn và gộp dùng chung một pipeline (`buildIdentifyFeatureRows` / `resolveIdentifyFeatures`); chế độ gộp chỉ khác ở chỗ thực hiện 1 lần truy vấn MapLibre qua nhiều layer, sau đó gọi `getFeature({ features, source, ids })` cho từng node Identify.
 
-## Merged query API (`getMergedFeatures`)
+## API truy vấn gộp (`getMergedFeatures`)
 
-With `.isUseMerge(groupId)`, several identify nodes share one query. Override `getMergedFeatures` on those nodes for a single batched API:
+Với `.isUseMerge(groupId)`, nhiều node identify dùng chung một lần truy vấn. Có thể ghi đè `getMergedFeatures` trên các node đó để gom thành một lần gọi API duy nhất:
 
 ```ts
 const groupId = 'my-api-merge';
@@ -234,7 +234,7 @@ a.getMergedFeatures = withApi;
 b.getMergedFeatures = withApi;
 ```
 
-## Tree example
+## Ví dụ cây Dataset
 
 ```ts
 const dataset = createRootDataset('Cities');

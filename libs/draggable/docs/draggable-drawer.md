@@ -4,9 +4,9 @@ category: Component
 
 # DraggableItemDrawer
 
-## Overview
+## Tổng quan
 
-`DraggableItemDrawer` is a **layout layer** docked to an edge (`left`, `right`, `top`, `bottom`). Unlike sidebar/popup overlays, it occupies grid space around the center container and shrinks the center area instead of stacking on top of it.
+`DraggableItemDrawer` là một **layout layer** neo vào một cạnh (`left`, `right`, `top`, `bottom`). Khác với lớp phủ sidebar/popup, nó chiếm không gian lưới xung quanh container trung tâm và thu hẹp vùng trung tâm thay vì xếp chồng lên trên.
 
 ```
 ┌────────── top ──────────┐
@@ -14,49 +14,49 @@ category: Component
 └───────── bottom ────────┘
 ```
 
-Its length (width for left/right, height for top/bottom) can be resized by dragging the free edge.
+Độ dài của nó (chiều rộng với left/right, chiều cao với top/bottom) có thể thay đổi bằng cách kéo cạnh tự do.
 
-Only one drawer is visible per edge. If several drawers share the same `location`, the active drawer shows a **menu button** (like sidebar) to switch between them — there is no z-order bring-forward/send-back control.
+Chỉ có một drawer hiển thị trên mỗi cạnh. Nếu nhiều drawer dùng chung `location`, drawer đang hoạt động sẽ hiển thị một **nút menu** (giống sidebar) để chuyển đổi qua lại — không có nút điều khiển thứ tự z-index đưa lên trước/ra sau.
 
 ## Props
 
-| Prop             | Description                                         | Type      | Required | Default Value |
-| ---------------- | --------------------------------------------------- | --------- | -------- | ------------- |
-| `id`             | Stable item id for store commands / remount.        | `string`  | false    | auto UUID     |
-| `show`           | Controls the visibility of the drawer layer.        | `boolean` | false    | false         |
-| `location`       | Drawer edge: `left`, `right`, `top`, `bottom`.      | `string`  | false    | `'right'`     |
-| `size`           | Drawer length in pixels.                            | `number`  | false    | 360           |
-| `minSize`        | Minimum resizable length.                           | `number`  | false    | 200           |
-| `maxSize`        | Maximum resizable length.                           | `number`  | false    | -             |
-| `resizable`      | Enables resizing along the free edge.               | `boolean` | false    | true          |
-| `title`          | Title displayed in the drawer header / switch menu. | `string`  | false    | -             |
-| `disabledHeader` | Hides the header section.                           | `boolean` | false    | false         |
-| `disabledClose`  | Hides the close button.                             | `boolean` | false    | false         |
-| `containerId`    | ID of the parent container (for teleporting).       | `string`  | false    | -             |
+| Prop             | Mô tả                                                    | Kiểu      | Bắt buộc | Giá trị mặc định |
+| ---------------- | -------------------------------------------------------- | --------- | -------- | ---------------- |
+| `id`             | `id` ổn định của item cho store commands / remount.      | `string`  | false    | UUID tự động     |
+| `show`           | Điều khiển trạng thái hiển thị của drawer layer.         | `boolean` | false    | false            |
+| `location`       | Cạnh của drawer: `left`, `right`, `top`, `bottom`.       | `string`  | false    | `'right'`        |
+| `size`           | Độ dài của drawer tính bằng pixel.                       | `number`  | false    | 360              |
+| `minSize`        | Độ dài tối thiểu khi thay đổi kích thước.                | `number`  | false    | 200              |
+| `maxSize`        | Độ dài tối đa khi thay đổi kích thước.                   | `number`  | false    | -                |
+| `resizable`      | Cho phép thay đổi kích thước dọc theo cạnh tự do.        | `boolean` | false    | true             |
+| `title`          | Tiêu đề hiển thị trên header drawer / menu chuyển đổi.   | `string`  | false    | -                |
+| `disabledHeader` | Ẩn phần header.                                          | `boolean` | false    | false            |
+| `disabledClose`  | Ẩn nút đóng.                                             | `boolean` | false    | false            |
+| `containerId`    | ID của container cha (dùng khi teleport).                | `string`  | false    | -                |
 
-## Events
+## Sự kiện (Events)
 
-| Name          | Description                                                     |
-| ------------- | --------------------------------------------------------------- |
-| `update:size` | Emitted when the drawer size changes. Payload: `(value:number)` |
-| `resize`      | Emitted while resizing. Payload: `(value:number)`               |
-| `close`       | Emitted when the drawer is closed. Payload: `()`                |
-| `update:show` | Emitted when the visibility changes. Payload: `(value:boolean)` |
+| Tên           | Mô tả                                                                   |
+| ------------- | ----------------------------------------------------------------------- |
+| `update:size` | Phát ra khi kích thước drawer thay đổi. Payload: `(value:number)`       |
+| `resize`      | Phát ra trong khi đang thay đổi kích thước. Payload: `(value:number)`   |
+| `close`       | Phát ra khi drawer bị đóng. Payload: `()`                               |
+| `update:show` | Phát ra khi trạng thái hiển thị thay đổi. Payload: `(value:boolean)`    |
 
-React: use `onUpdateSize` / `onUpdateShow` / `onClose` instead of Vue `update:*` / `close` events.
+React: sử dụng `onUpdateSize` / `onUpdateShow` / `onClose` thay cho các sự kiện `update:*` / `close` của Vue.
 
 ## Slots
 
-Header layout: `[ pre-title ] [ title | after-title ] …… spacer …… [ extra-btn ]`. Full contract: [header-slots.md](./header-slots.md).
+Bố cục header: `[ pre-title ] [ title | after-title ] …… spacer …… [ extra-btn ]`. Đặc tả đầy đủ: [header-slots.md](./header-slots.md).
 
-| Vue           | React        | Description                                                |
-| ------------- | ------------ | ---------------------------------------------------------- |
-| `default`     | `children`   | Content of the drawer.                                     |
-| `title`       | `title`      | Title text or custom title node (`ReactNode` \| `string`). |
-| `after-title` | `afterTitle` | Immediately after title (before spacer).                   |
-| `extra-btn`   | `extraBtn`   | Trailing header actions after the spacer.                  |
+| Vue           | React        | Mô tả                                                        |
+| ------------- | ------------ | ------------------------------------------------------------ |
+| `default`     | `children`   | Nội dung của drawer.                                         |
+| `title`       | `title`      | Văn bản tiêu đề hoặc node tiêu đề tùy chỉnh (`ReactNode` \| `string`). |
+| `after-title` | `afterTitle` | Ngay sau tiêu đề (trước spacer).                             |
+| `extra-btn`   | `extraBtn`   | Các nút thao tác cuối header sau spacer.                     |
 
-## Usage
+## Cách sử dụng
 
 ### Vue
 
@@ -123,6 +123,6 @@ export function Example() {
 }
 ```
 
-## Accessibility
+## Khả năng truy cập (Accessibility)
 
-Non-modal `role="dialog"` + `aria-labelledby`; Escape closes when focus is inside (skipped while switcher menu open); focus restore on close. Switcher: `aria-haspopup` / `aria-expanded`. See [a11y.md](./a11y.md).
+Non-modal `role="dialog"` + `aria-labelledby`; Escape đóng khi focus nằm bên trong (bỏ qua khi switcher menu đang mở); khôi phục focus khi đóng. Bộ chuyển đổi: `aria-haspopup` / `aria-expanded`. Xem [a11y.md](./a11y.md).

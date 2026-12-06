@@ -1,3 +1,3 @@
-# Components
+# Các Component
 
-- [DrawControl](./DrawControl.md) (includes Inspect notes — no separate Inspect page)
+- [DrawControl](./DrawControl.md) (bao gồm ghi chú về Inspect — không có trang Inspect riêng)

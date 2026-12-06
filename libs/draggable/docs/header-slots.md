@@ -1,44 +1,44 @@
 # Header slots
 
-Stable header chrome layout for draggable item shells (popup, modal, drawer, float, sidebar, bottom). Documented slot / prop names are **Stable** — renaming them is a **major**.
+Bố cục header chrome ổn định cho các draggable item shell (popup, modal, drawer, float, sidebar, bottom). Tên các slot / prop đã tài liệu hóa là **Stable** — việc đổi tên chúng là một thay đổi **major**.
 
-Related: [Stable API](./stable-api.md) · [Docs hub](./index.md)
+Liên quan: [Stable API](./stable-api.md) · [Trung tâm tài liệu](./index.md)
 
-## Layout
+## Bố cục
 
 ```
 [ pre-title ] [ title | after-title ] …… spacer …… [ extra-btn ]
 ```
 
-- **pre-title** — left of the title group (e.g. back / drag handle host).
-- **title** — plain string for switcher/store (`title` prop) and/or custom node (`#title` / `titleNode` on sidebar).
-- **after-title** — immediately to the **right** of the title (same title group), before the spacer.
-- **extra-btn** — trailing actions after the spacer (close / expand / custom buttons).
+- **pre-title** — bên trái nhóm tiêu đề (ví dụ nút quay lại / phần tử kéo).
+- **title** — chuỗi thuần cho bộ chuyển đổi/store (prop `title`) và/hoặc node tùy chỉnh (`#title` / `titleNode` trên sidebar).
+- **after-title** — ngay bên **phải** của tiêu đề (cùng nhóm tiêu đề), trước spacer.
+- **extra-btn** — các nút thao tác ở cuối sau spacer (đóng / mở rộng / nút tùy chỉnh).
 
-`DragHeader` (internal) implements this layout; public item components forward the same names.
+`DragHeader` (nội bộ) triển khai bố cục này; các item component công khai chuyển tiếp cùng các tên này.
 
-## Vue ↔ React names
+## Tên gọi Vue ↔ React
 
-| Vue slot       | React prop / node | Role                                                      |
-| -------------- | ----------------- | --------------------------------------------------------- |
-| `pre-title`    | `preTitle`        | Before the title group                                    |
-| `title` (prop) | `title`           | Plain string (switcher menu + default header)             |
-| `title` (slot) | `titleNode`       | Custom header title node (sidebar); falls back to `title` |
-| `after-title`  | `afterTitle`      | Immediately after title, before spacer                    |
-| `extra-btn`    | `extraBtn`        | Trailing header actions after the spacer                  |
-| `default`      | `children`        | Panel body (not part of the header row)                   |
+| Vue slot       | React prop / node | Vai trò                                                            |
+| -------------- | ----------------- | ------------------------------------------------------------------ |
+| `pre-title`    | `preTitle`        | Phía trước nhóm tiêu đề                                            |
+| `title` (prop) | `title`           | Chuỗi thuần (menu chuyển đổi + header mặc định)                    |
+| `title` (slot) | `titleNode`       | Node tiêu đề header tùy chỉnh (sidebar); dự phòng bằng `title`     |
+| `after-title`  | `afterTitle`      | Ngay sau tiêu đề, trước spacer                                     |
+| `extra-btn`    | `extraBtn`        | Các nút thao tác cuối header sau spacer                            |
+| `default`      | `children`        | Phần thân panel (không thuộc hàng header)                          |
 
-## Rules
+## Quy tắc
 
-1. Hosts that place actions “in the title” (e.g. menu `location: 'title'`) must map those into the **`after-title` / `afterTitle`** slot — **not** `extra-btn`.
-2. React sidebar: use **`title`** (string) for the switcher store label; use **`titleNode`** for a custom header node (Vue `#title` slot). Other shells may still pass a display `title` node where noted.
-3. When the visible header differs from the switcher label, set both a plain `title` string and a styled `#title` / `titleNode`.
-4. Do not place trailing chrome (close, expand, switcher) in `after-title`; those belong in `extra-btn` / built-in header actions.
-5. Not every shell exposes every slot (e.g. some omit `pre-title`). Names that _are_ documented on a component remain Stable for that surface.
+1. Các host đặt thao tác “trong tiêu đề” (ví dụ menu `location: 'title'`) phải ánh xạ chúng vào slot **`after-title` / `afterTitle`** — **không** đặt vào `extra-btn`.
+2. React sidebar: dùng **`title`** (string) cho nhãn của switcher store; dùng **`titleNode`** cho node header tùy chỉnh (slot `#title` của Vue). Các shell khác vẫn có thể truyền node hiển thị `title` ở những nơi được ghi chú.
+3. Khi header hiển thị khác với nhãn của bộ chuyển đổi, hãy đặt cả chuỗi `title` thuần và `#title` / `titleNode` có định dạng riêng.
+4. Không đặt các nút điều khiển cuối hàng (đóng, mở rộng, chuyển đổi) vào `after-title`; chúng thuộc về `extra-btn` / các nút thao tác tích hợp sẵn của header.
+5. Không phải shell nào cũng mở tất cả slot (ví dụ một số bỏ qua `pre-title`). Những tên _đã_ được tài liệu hóa trên một component vẫn là Stable cho bề mặt đó.
 
-## Component docs
+## Tài liệu các component
 
-| Component | Doc                                                      |
+| Component | Tài liệu                                                 |
 | --------- | -------------------------------------------------------- |
 | Popup     | [draggable-item-popup.md](./draggable-item-popup.md)     |
 | Modal     | [draggable-modal.md](./draggable-modal.md)               |

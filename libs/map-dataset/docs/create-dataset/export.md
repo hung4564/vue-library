@@ -1,59 +1,59 @@
-# Export (geo-export)
+# Xuất dữ liệu (geo-export)
 
-Download layer features as **GeoJSON**, **KML**, **CSV**, or **Shapefile (zip)**. Optionally reproject to a target **CRS** (EPSG) before download.
+Tải xuống các feature của layer dưới dạng **GeoJSON**, **KML**, **CSV**, hoặc **Shapefile (zip)**. Hỗ trợ tùy chọn chuyển đổi hệ tọa độ sang **CRS** (EPSG) đích trước khi tải xuống.
 
-Import from `@hungpvq/map-dataset/geo-export`.
+Import từ `@hungpvq/map-dataset/geo-export`.
 
-The **Export** item is **not** auto-added by the list UI builder. Attach it with `list.addMenu(createMenuItemExportGeo())`, or use [`createGeoJsonDataset`](../helper/QuickDatasetCreation.md) which adds Export + Attribute table for you. The item hides when the layer has no GeoJSON source / data-management sibling (raster / vector-tile).
+Mục **Export** **không** được tự động thêm bởi trình tạo list UI. Hãy gắn nó bằng `list.addMenu(createMenuItemExportGeo())`, hoặc sử dụng [`createGeoJsonDataset`](../helper/QuickDatasetCreation.md) vốn tự động thêm Export + Attribute table cho bạn. Mục này sẽ tự ẩn khi layer không có GeoJSON source / data-management sibling (raster / vector-tile).
 
-Needs `installMapApp` (or `createDatasetRegistryPlugin`) plus `ComponentManagementControl` so the Export shell can mount — same pattern as Attribute table.
+Cần `installMapApp` (hoặc `createDatasetRegistryPlugin`) cộng với `ComponentManagementControl` để shell Export có thể mount — tương tự mô hình của Attribute table.
 
-**Naming — `onExport` vs `exportHandler`**
+**Đặt tên — `onExport` so với `exportHandler`**
 
-| Where                                                             | Prop                |
-| ----------------------------------------------------------------- | ------------------- |
-| Menu / dataset-part / `GeoExportOptions` / controller             | **`onExport`**      |
-| ExportGeo shell attr (`addComponent` / `ExportGeoComponentAttrs`) | **`exportHandler`** |
+| Ở đâu                                                                   | Prop                |
+| ----------------------------------------------------------------------- | ------------------- |
+| Menu / dataset-part / `GeoExportOptions` / controller                   | **`onExport`**      |
+| Thuộc tính shell ExportGeo (`addComponent` / `ExportGeoComponentAttrs`) | **`exportHandler`** |
 
-Same function. The shell uses `exportHandler` so Vue `$attrs` does not treat `onExport` as a fallthrough `export` event listener. The controller maps `exportHandler` → `onExport` when building the run context.
+Cùng một hàm. Shell sử dụng `exportHandler` để `$attrs` của Vue không coi `onExport` là một event listener `export` truyền xuống (fallthrough). Controller ánh xạ `exportHandler` → `onExport` khi xây dựng ngữ cảnh chạy.
 
-## Formats
+## Định dạng
 
-| Format    | File       | Notes                                   |
-| --------- | ---------- | --------------------------------------- |
-| GeoJSON   | `.geojson` | Always available                        |
-| CSV       | `.csv`     | Properties + `geometry` JSON column     |
-| KML       | `.kml`     | Needs optional peer `tokml`             |
-| Shapefile | `.zip`     | Needs optional peer `@mapbox/shp-write` |
+| Định dạng | Tệp        | Ghi chú                                   |
+| --------- | ---------- | ----------------------------------------- |
+| GeoJSON   | `.geojson` | Luôn khả dụng                             |
+| CSV       | `.csv`     | Các thuộc tính + cột JSON `geometry`      |
+| KML       | `.kml`     | Cần peer tùy chọn `tokml`                 |
+| Shapefile | `.zip`     | Cần peer tùy chọn `@mapbox/shp-write`     |
 
-## Data source (same precedence as Attribute Table)
+## Nguồn dữ liệu (cùng thứ tự ưu tiên với Attribute Table)
 
-1. **`getCollection`** inject (wins)
-2. **Active Attribute Table** bridge (when AT is open for this map + layer) — `filtered` / `selected` use AT search/sort/selection
-3. **data-management** sibling — `part.list` with `pageSize: 'all'` (+ `search` / `filter.ids` for filtered/selected)
+1. **`getCollection`** được truyền vào (thắng)
+2. Cầu nối **Active Attribute Table** (khi AT đang mở cho bản đồ + layer này) — `filtered` / `selected` sử dụng tìm kiếm/sắp xếp/vùng chọn của AT
+3. **data-management** sibling — `part.list` với `pageSize: 'all'` (+ `search` / `filter.ids` cho filtered/selected)
 4. **GeoJSON** source (`getDatasetFeatureCollection`)
 
-## `onExport` (local + server)
+## `onExport` (cục bộ + máy chủ)
 
-One runner for everything. Omit `onExport` → built-in **local** pipeline (resolve → reproject worker → convert → `downloadBlob`).
+Một trình chạy duy nhất cho mọi thứ. Bỏ qua `onExport` → dùng pipeline **cục bộ** tích hợp sẵn (resolve → worker chuyển hệ tọa độ → chuyển đổi định dạng → `downloadBlob`).
 
-Custom handler receives `GeoExportContext`:
+Hàm xử lý tùy chỉnh nhận `GeoExportContext`:
 
-| Field                                                             | Role                                   |
-| ----------------------------------------------------------------- | -------------------------------------- |
-| `resolveCollection()`                                             | FeatureCollection for the chosen scope |
-| `downloadLocal(format?)`                                          | Built-in local convert + download      |
-| `format` / `filename` / `scope` / `ids` / `search` / `sort` / CRS | Current run                            |
+| Trường                                                            | Vai trò                                       |
+| ----------------------------------------------------------------- | --------------------------------------------- |
+| `resolveCollection()`                                             | FeatureCollection cho phạm vi (scope) đã chọn |
+| `downloadLocal(format?)`                                          | Chuyển đổi cục bộ + tải xuống tích hợp sẵn    |
+| `format` / `filename` / `scope` / `ids` / `search` / `sort` / CRS | Lần chạy hiện tại                             |
 
-Return a **`Blob`** → lib downloads it. Return **`void`** → you handle download / upload yourself.
+Trả về một **`Blob`** → thư viện tự tải xuống. Trả về **`void`** → bạn tự xử lý việc tải xuống / tải lên.
 
 ```ts
 import { createMenuItemExportGeo } from '@hungpvq/map-dataset/geo-export';
 
-// Local (default) — omit onExport
+// Cục bộ (mặc định) — bỏ qua onExport
 list.addMenu(createMenuItemExportGeo());
 
-// Custom / “server”: call API, return Blob
+// Tùy chỉnh / “máy chủ”: gọi API, trả về Blob
 list.addMenu(
   createMenuItemExportGeo({
     onExport: async (ctx) => {
@@ -62,87 +62,87 @@ list.addMenu(
         method: 'POST',
         body: JSON.stringify({ format: ctx.format, features: fc }),
       });
-      return res.blob(); // lib downloads
+      return res.blob(); // thư viện tự tải xuống
     },
   }),
 );
 
-// Mix: local download + side effect
+// Kết hợp: tải xuống cục bộ + tác vụ phụ
 list.addMenu(
   createMenuItemExportGeo({
     onExport: async (ctx) => {
       await ctx.downloadLocal(ctx.format);
-      // analytics / toast…
+      // phân tích / toast thông báo…
     },
   }),
 );
 ```
 
-Use `createGeoExportController(layer, options).run({ format, scope, … })` for programmatic runs (busy/error state).
+Dùng `createGeoExportController(layer, options).run({ format, scope, … })` để chạy qua code (quản lý trạng thái busy/error).
 
-Pass `signal: AbortSignal` to `controller.run({ signal })` to cancel between pipeline steps (`AbortError`). Custom handlers should check `ctx.signal` as well.
+Truyền `signal: AbortSignal` vào `controller.run({ signal })` để hủy giữa các bước của pipeline (`AbortError`). Các hàm xử lý tùy chỉnh cũng nên kiểm tra `ctx.signal`.
 
-## UI modes
+## Chế độ UI
 
-| `uiMode`            | Behavior                                                                    |
-| ------------------- | --------------------------------------------------------------------------- |
-| `'modal'` (default) | Opens ExportGeo shell: **filename**, **scope**, format, CRS, busy           |
-| `'menu'`            | Context-menu format list (`GEO_EXPORT_COMPONENT_KEY.formatMenu`)            |
-| `'click'`           | One menu row; runs export immediately with `formats[0]` (default `geojson`) |
+| `uiMode`            | Hành vi                                                                        |
+| ------------------- | ------------------------------------------------------------------------------ |
+| `'modal'` (mặc định)| Mở shell ExportGeo: **filename**, **scope**, format, CRS, busy                 |
+| `'menu'`            | Danh sách định dạng ở context-menu (`GEO_EXPORT_COMPONENT_KEY.formatMenu`)     |
+| `'click'`           | Một dòng menu; chạy xuất ngay lập tức với `formats[0]` (mặc định `geojson`)    |
 
 ```ts
 list.addMenu(createMenuItemExportGeo({ uiMode: 'menu', formats: ['geojson', 'csv'] }));
 list.addMenu(createMenuItemExportGeo({ uiMode: 'click', formats: ['geojson'] }));
 ```
 
-Pass `uiMode` on the **menu item**. Dataset-part options still merge (part wins) for formats / `onExport` / etc.
+Truyền `uiMode` trên **menu item**. Các tùy chọn của dataset-part vẫn được gộp (part thắng) cho formats / `onExport` / v.v.
 
-### Scope
+### Phạm vi (Scope)
 
-`'all' | 'filtered' | 'selected'`. Modal shows a scope picker when `scopes` has more than one value (default `['all']`). From Attribute Table, scopes default to all three; default selection prefers **selected** if any rows are selected, else **filtered**.
+`'all' | 'filtered' | 'selected'`. Modal hiển thị bộ chọn phạm vi khi `scopes` có nhiều hơn một giá trị (mặc định `['all']`). Từ Attribute Table, các phạm vi mặc định gồm cả ba; lựa chọn mặc định ưu tiên **selected** nếu có dòng nào đang chọn, ngược lại chọn **filtered**.
 
-## Attribute Table Export
+## Xuất từ Attribute Table
 
-Toolbar **Export** (`ui.export`, default `true`) uses the same geo-export options / `onExport`. While AT is open, export reads the active AT bridge for filtered/selected.
+Nút **Export** trên thanh công cụ (`ui.export`, mặc định `true`) dùng cùng các tùy chọn geo-export / `onExport`. Khi AT đang mở, thao tác xuất đọc từ cầu nối AT đang hoạt động cho filtered/selected.
 
 ```ts
 createDatasetPartAttributeTable('attribute-table', {
-  ui: { export: true }, // default
+  ui: { export: true }, // mặc định
 });
 ```
 
-## Registry overrides
+## Ghi đè qua Registry
 
-**SoT keys:** `GEO_EXPORT_COMPONENT_KEY` (plugins + `createExportGeoAddComponent` use these).  
-`LIST_VIEW_MENU_COMPONENT_KEY.exportGeo` / `.exportGeoMenu` are **aliases** of `.root` / `.formatMenu`.
+**Khóa nguồn chân lý (SoT keys):** `GEO_EXPORT_COMPONENT_KEY` (các plugin + `createExportGeoAddComponent` dùng các khóa này).  
+`LIST_VIEW_MENU_COMPONENT_KEY.exportGeo` / `.exportGeoMenu` là các **bí danh (aliases)** của `.root` / `.formatMenu`.
 
-Two levels (same idea as Attribute Table `cellComponent`):
+Hai cấp độ (tương tự ý tưởng `cellComponent` của Attribute Table):
 
-| Level               | How                                                                                                                       |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| **Global** (map)    | `UniversalRegistry.registerComponent` / `registerComponentForMap` with `GEO_EXPORT_COMPONENT_KEY.form` / `.loading` / …   |
-| **Local** (dataset) | `formComponent` / `loadingComponent` on the dataset part or menu — Registry **`string` key** or a Vue/React **component** |
+| Cấp độ              | Cách thức                                                                                                               |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| **Global** (bản đồ) | `UniversalRegistry.registerComponent` / `registerComponentForMap` với `GEO_EXPORT_COMPONENT_KEY.form` / `.loading` / …  |
+| **Local** (dataset) | `formComponent` / `loadingComponent` trên dataset part hoặc menu — khóa **`string`** của Registry hoặc **component** Vue/React |
 
-Precedence for form / loading: **local** → global key → built-in default. A local **component** skips the global key so a map-level registration cannot override it.
+Thứ tự ưu tiên cho form / loading: **local** → global key → mặc định tích hợp sẵn. Một **component** cục bộ sẽ bỏ qua global key để việc đăng ký ở cấp bản đồ không thể ghi đè nó.
 
-| Key                                   | Role                              |
+| Khóa                                  | Vai trò                           |
 | ------------------------------------- | --------------------------------- |
-| `GEO_EXPORT_COMPONENT_KEY.root`       | Full modal shell                  |
-| `GEO_EXPORT_COMPONENT_KEY.form`       | Form body                         |
-| `GEO_EXPORT_COMPONENT_KEY.loading`    | Busy indicator                    |
-| `GEO_EXPORT_COMPONENT_KEY.formatMenu` | Format submenu (`uiMode: 'menu'`) |
+| `GEO_EXPORT_COMPONENT_KEY.root`       | Toàn bộ khung modal               |
+| `GEO_EXPORT_COMPONENT_KEY.form`       | Thân biểu mẫu                     |
+| `GEO_EXPORT_COMPONENT_KEY.loading`    | Chỉ báo đang bận                  |
+| `GEO_EXPORT_COMPONENT_KEY.formatMenu` | Menu con định dạng (`uiMode: 'menu'`) |
 
 ```ts
-// Global (all layers on this map)
+// Global (tất cả layer trên bản đồ này)
 UniversalRegistry.registerComponentForMap(mapId, GEO_EXPORT_COMPONENT_KEY.loading, MyLoading);
 
-// Local — string key (register that key yourself)
+// Local — khóa chuỗi (tự đăng ký khóa đó)
 createDatasetPartGeoExport('export', {
   formComponent: 'my-export-form',
   loadingComponent: 'my-export-loading',
 });
 
-// Local — pass a Vue/React component directly (like AT cellComponent)
+// Local — truyền trực tiếp component Vue/React (giống cellComponent của AT)
 createDatasetPartGeoExport('export', {
   formComponent: MyExportForm,
   loadingComponent: MyExportLoading,
@@ -153,7 +153,7 @@ Helpers: `resolveGeoExportUiSlot`.
 
 ## Dataset part (`createDatasetPartGeoExport`)
 
-Part options win over menu args (`resolveGeoExportOption`):
+Các tùy chọn của part thắng các tham số của menu (`resolveGeoExportOption`):
 
 ```ts
 dataset.add(
@@ -169,9 +169,9 @@ dataset.add(
 list.addMenu(createMenuItemExportGeo());
 ```
 
-Hide at render time: `menuContext: { disabledExport: true }`. With `createGeoJsonDataset`, skip via `export: false`.
+Ẩn tại thời điểm render: `menuContext: { disabledExport: true }`. Với `createGeoJsonDataset`, bỏ qua bằng `export: false`.
 
-## Call without a menu
+## Gọi không cần menu
 
 ```ts
 import { createGeoExportController } from '@hungpvq/map-dataset/geo-export';
@@ -188,22 +188,22 @@ Helpers: `resolveGeoExportCrs`, `resolveExportCollection`, `getDatasetFeatureCol
 
 ## Demo
 
-Vue/React demo map: `/#/dataset-geo-export` — modal, menu formats, **click**, custom `onExport`, AT scopes (every layer has Attribute table), and a layer that passes Vue/React `formComponent`.
+Bản đồ demo Vue/React: `/#/dataset-geo-export` — modal, định dạng menu, **click**, `onExport` tùy chỉnh, các phạm vi AT (mọi layer đều có Attribute table), và một layer truyền `formComponent` của Vue/React.
 
 ## Vue / React
 
-Mount `LayerControl` + `ComponentManagementControl` with `installMapApp`. KML / Shapefile need:
+Mount `LayerControl` + `ComponentManagementControl` cùng `installMapApp`. KML / Shapefile cần:
 
 ```bash
 npm install tokml @mapbox/shp-write
 ```
 
-## Troubleshooting
+## Khắc phục sự cố
 
-| Symptom                                         | Cause / fix                                                                                                                                          |
-| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Modal shows **No features to export**           | Scope resolved to an empty FeatureCollection (e.g. selected with no rows). Change scope or select rows in the Attribute table.                       |
-| **Install optional peer "tokml"**               | KML needs `npm i tokml`.                                                                                                                             |
-| **Install optional peer "@mapbox/shp-write"**   | Shapefile needs `npm i @mapbox/shp-write`.                                                                                                           |
-| Download closes with no file (React StrictMode) | Use current `@hungpvq/react-map-dataset` — ExportGeo creates the controller inside `useEffect` so StrictMode dispose does not leave a dead instance. |
-| Custom handler not called from modal            | Pass it as dataset-part / menu `onExport`; the shell attr is `exportHandler` (see tip above).                                                        |
+| Triệu chứng                                         | Nguyên nhân / cách khắc phục                                                                                                                          |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Modal báo **No features to export**                 | Phạm vi phân giải ra FeatureCollection rỗng (vd: selected nhưng chưa chọn dòng). Đổi phạm vi hoặc chọn dòng trong Attribute table.                    |
+| **Install optional peer "tokml"**                   | KML cần `npm i tokml`.                                                                                                                                |
+| **Install optional peer "@mapbox/shp-write"**       | Shapefile cần `npm i @mapbox/shp-write`.                                                                                                              |
+| Tải xuống đóng lại không có tệp (React StrictMode)  | Sử dụng `@hungpvq/react-map-dataset` bản mới nhất — ExportGeo tạo controller bên trong `useEffect` để StrictMode dispose không để lại instance chết.  |
+| Handler tùy chỉnh không được gọi từ modal           | Truyền nó qua `onExport` của dataset-part / menu; thuộc tính của shell là `exportHandler` (xem mẹo ở trên).                                          |

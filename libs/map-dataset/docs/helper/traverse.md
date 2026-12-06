@@ -1,6 +1,6 @@
-# Tree helpers
+# Các helper duyệt cây (Tree helpers)
 
-Import from `@hungpvq/map-dataset` or `@hungpvq/vue-map-dataset`.
+Import từ `@hungpvq/map-dataset` hoặc `@hungpvq/vue-map-dataset`.
 
 ```typescript
 import { traverseTree, findAllComponentsByType, findPartByType, findRoot } from '@hungpvq/map-dataset';
@@ -16,4 +16,4 @@ const source = findPartByType(listNode, 'source');
 const root = findRoot(listNode);
 ```
 
-`traverseTree` options: `strategy: 'dfs' | 'bfs'`, `direction: 'ltr' | 'rtl'`, `check(node, level)` to stop early.
+Các tùy chọn của `traverseTree`: `strategy: 'dfs' | 'bfs'`, `direction: 'ltr' | 'rtl'`, `check(node, level)` để dừng sớm.

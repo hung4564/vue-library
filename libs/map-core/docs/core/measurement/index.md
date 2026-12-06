@@ -1,12 +1,12 @@
-# Map Measurement docs
+# Tài liệu Map Measurement
 
-> Distance, area, radius, and angle tools for Vue and React map apps
+> Công cụ đo khoảng cách, diện tích, bán kính và góc cho ứng dụng bản đồ Vue và React
 
-## Introduction
+## Giới thiệu
 
-Measurement lives in `@hungpvq/map-core/measurement` (`createMeasurementSession`, MapView layers, GeoJSON download helpers, units) with thin hosts `MeasurementControl` on `@hungpvq/vue-map-core` and `@hungpvq/react-map-core`. Use it for high-precision distance / area / angle / radius on MapLibre maps, custom actions, unit preferences, and GeoJSON export.
+Measurement nằm trong `@hungpvq/map-core/measurement` (`createMeasurementSession`, các layer MapView, hàm hỗ trợ tải xuống GeoJSON, đơn vị đo) cùng với các host mỏng `MeasurementControl` trên `@hungpvq/vue-map-core` và `@hungpvq/react-map-core`. Sử dụng nó để đo khoảng cách / diện tích / góc / bán kính có độ chính xác cao trên bản đồ MapLibre, thêm hành động tùy chỉnh, tùy chọn đơn vị đo và xuất GeoJSON.
 
-## 📦 Installation
+## 📦 Cài đặt
 
 ### Vue
 
@@ -20,22 +20,22 @@ npm install @hungpvq/vue-map-core
 npm install @hungpvq/react-map-core
 ```
 
-## 🎯 Features
+## 🎯 Tính năng
 
-- ✅ **Distance measurement** – Measure distances between points
-- ✅ **Area measurement** – Calculate areas of polygons
-- ✅ **Radius measurement** – Center + edge point (radius + circumference)
-- ✅ **Angle and bearing** – Measure azimuth and the angle formed by three points
-- ✅ **Unit preference** – Distance (auto/m/km/ft/mi) and area (auto/m²/km²/ha/acre) in the setting popup
-- ✅ **Custom actions** – Extend measurement tools with your own actions
-- ✅ **High precision** – Accurate calculations using Turf.js
-- ✅ **Export support** – Download measurement geometry as GeoJSON (`buildMeasurementGeojsonDownload`)
-- ✅ **TypeScript support** – Full TypeScript typings
-- ✅ **Vue + React** – Same control id; orchestration via Stable `createMeasurementSession`
+- ✅ **Đo khoảng cách** – Đo khoảng cách giữa các điểm
+- ✅ **Đo diện tích** – Tính diện tích của đa giác (polygon)
+- ✅ **Đo bán kính** – Tâm + điểm biên (bán kính + chu vi)
+- ✅ **Đo góc và góc phương vị (bearing)** – Đo góc phương vị và góc tạo bởi ba điểm
+- ✅ **Tùy chọn đơn vị** – Khoảng cách (auto/m/km/ft/mi) và diện tích (auto/m²/km²/ha/acre) trong popup cài đặt
+- ✅ **Hành động tùy chỉnh (Custom actions)** – Mở rộng công cụ đo lường với các hành động của riêng bạn
+- ✅ **Độ chính xác cao** – Tính toán chính xác bằng Turf.js
+- ✅ **Hỗ trợ xuất dữ liệu** – Tải xuống hình học đo đạc dưới dạng GeoJSON (`buildMeasurementGeojsonDownload`)
+- ✅ **Hỗ trợ TypeScript** – Đầy đủ kiểu dữ liệu TypeScript
+- ✅ **Vue + React** – Cùng control id; điều phối qua `createMeasurementSession` ổn định
 
-## Usage
+## Cách sử dụng
 
-### With Map Core
+### Kết hợp với Map Core
 
 #### Vue
 
@@ -45,7 +45,7 @@ npm install @hungpvq/react-map-core
     :mapId="mapId"
     @mapLoaded="onMapLoaded"
   >
-    <!-- Core controls -->
+    <!-- Các control lõi -->
     <ZoomControl position="top-right" />
     <HomeControl position="top-right" />
 
@@ -76,7 +76,7 @@ import '@hungpvq/react-map-core/style.css';
 </Map>;
 ```
 
-### With Dataset Management
+### Kết hợp với quản lý Dataset
 
 #### Vue
 
@@ -126,15 +126,15 @@ import '@hungpvq/react-map-dataset/style.css';
 </Map>;
 ```
 
-### Usage Notes
+### Ghi chú sử dụng
 
-- Modes: point, distance, area, azimuth, **angle** (3 points), and **radius** (toolbar action `radius` / `angle`).
-- Open the measurement setting popup to pick preferred distance/area units (`setMeasurementDistanceUnit` / `setMeasurementAreaUnit` on `@hungpvq/map-core/measurement`). `auto` keeps the previous m/km and m²/km² thresholds.
-- You can provide custom actions via the `actions` prop to extend the measurement workflow (e.g., export, add to layer).
-- Orchestration is Stable **`createMeasurementSession`**; overlay source/layer bootstrap is **`createMeasurementMapView`**. Adapters register measure images, wire EventClick + toolbar/registry, and host the setting popup. See [MeasurementControl](./module/MeasurementControl.md).
+- Các chế độ: điểm (point), khoảng cách (distance), diện tích (area), góc phương vị (azimuth), **góc (angle)** (3 điểm) và **bán kính (radius)** (hành động thanh công cụ `radius` / `angle`).
+- Mở popup cài đặt đo lường để chọn đơn vị khoảng cách/diện tích ưu tiên (`setMeasurementDistanceUnit` / `setMeasurementAreaUnit` trên `@hungpvq/map-core/measurement`). Giá trị `auto` giữ nguyên ngưỡng m/km và m²/km² trước đây.
+- Bạn có thể truyền các hành động tùy chỉnh qua prop `actions` để mở rộng quy trình đo lường (ví dụ: xuất dữ liệu, thêm vào layer).
+- Phần điều phối nằm ở **`createMeasurementSession`** ổn định; việc khởi tạo source/layer lớp phủ sử dụng **`createMeasurementMapView`**. Các adapter đăng ký hình ảnh đo lường, kết nối EventClick + thanh công cụ/registry và host popup cài đặt. Xem [MeasurementControl](./module/MeasurementControl.md).
 
-## Links
+## Liên kết
 
-- **[GitHub Repository](https://github.com/hung4564/vue-library)**
-- **[Documentation](/)**
-- **[Issues](https://github.com/hung4564/vue-library/issues)**
+- **[Kho lưu trữ GitHub](https://github.com/hung4564/vue-library)**
+- **[Tài liệu](/)**
+- **[Báo lỗi / Issues](https://github.com/hung4564/vue-library/issues)**

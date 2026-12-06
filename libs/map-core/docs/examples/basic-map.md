@@ -18,8 +18,8 @@ Ví dụ này trình bày một ứng dụng Vue 3 / React hoàn chỉnh hiển 
   <div class="map-page">
     <Map
       :map-id="mapId"
-      :options="mapOptions"
-      @load="handleMapLoaded"
+      :init-options="mapOptions"
+      @mapLoaded="handleMapLoaded"
     >
       <!-- Nhóm công cụ góc trên phải -->
       <ZoomControl position="top-right" />
