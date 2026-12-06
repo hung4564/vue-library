@@ -22,10 +22,10 @@ import {
   BaseMapControl,
   EventManagementControl,
   Map,
-  MapControlButton,
   UniversalRegistry,
   WorkerControl,
 } from '@hungpvq/vue-map-core';
+import { BaseButton } from '@hungpvq/vue-ui-core';
 import {
   AttributeTableGrid,
   AttributeTablePager,
@@ -322,41 +322,41 @@ watch(overrideKey, (mode) => registerOverrides(mapId.value, mode));
 
         <div class="at-card__section">addComponent ({{ KEY.root }})</div>
         <div class="at-card__actions">
-          <MapControlButton
+          <BaseButton
             variant="outlined"
             size="small"
             @click="openAttributeTable()"
           >
             Open
-          </MapControlButton>
-          <MapControlButton
+          </BaseButton>
+          <BaseButton
             variant="outlined"
             size="small"
             @click="openAttributeTable(true)"
           >
             Open + columns
-          </MapControlButton>
-          <MapControlButton
+          </BaseButton>
+          <BaseButton
             variant="outlined"
             size="small"
             @click="openAttributeTable(false, true)"
           >
             Open + ui (sort off)
-          </MapControlButton>
-          <MapControlButton
+          </BaseButton>
+          <BaseButton
             variant="outlined"
             size="small"
             @click="openAttributeTableWithCells"
           >
             Open + cell/header
-          </MapControlButton>
-          <MapControlButton
+          </BaseButton>
+          <BaseButton
             variant="outlined"
             size="small"
             @click="loadPage"
           >
             store.list (page)
-          </MapControlButton>
+          </BaseButton>
         </div>
         <div class="at-card__meta">
           Open + cell/header: Name header calls <code>onSort</code> (Shift =
@@ -375,27 +375,27 @@ watch(overrideKey, (mode) => registerOverrides(mapId.value, mode));
           {{ ATTRIBUTE_TABLE_CONTROL.id }}
         </div>
         <div class="at-card__actions">
-          <MapControlButton
+          <BaseButton
             variant="outlined"
             size="small"
             @click="queueSelectRows"
           >
             queueAttributeTableSelectRows
-          </MapControlButton>
-          <MapControlButton
+          </BaseButton>
+          <BaseButton
             variant="outlined"
             size="small"
             @click="selectRowsAction"
           >
             {{ ATTRIBUTE_TABLE_CONTROL.actionSelectRows }}
-          </MapControlButton>
-          <MapControlButton
+          </BaseButton>
+          <BaseButton
             variant="outlined"
             size="small"
             @click="toggleShow"
           >
             toggle show
-          </MapControlButton>
+          </BaseButton>
         </div>
       </section>
     </div>

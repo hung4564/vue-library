@@ -1,24 +1,92 @@
 import {
-  createDataManagement,
-  type DataManagementPart,
+  createDatasetPartHttpStorageAdapter,
+  createDatasetPartLocalStorageAdapter,
+  createDatasetPartStorageAdapter,
   type DataRecord,
-  type DataStore,
   type PageQuery,
   type PageResult,
+  type StorageAdapter,
+  type StorageAdapterPart,
+} from '@hungpvq/map-dataset/adapters';
+import {
+  createDatasetPartDataManagement,
+  type DataManagementPart,
 } from '@hungpvq/map-dataset/data-management';
 import { createDatasetPartGeojsonSourceComponent } from '@hungpvq/map-dataset/geojson';
 import {
   createDatasetPartListViewUiComponentBuilder,
   createMultiMapboxLayerComponent,
   createRootDataset,
-  findPartByType,
+  findSiblingOrNearestLeaf,
   type IDataset,
 } from '@hungpvq/map-dataset';
 import { createDatasetPartAttributeTable } from '@hungpvq/map-dataset/attribute-table';
 import { createDatasetPartIdentifyComponentBuilder } from '@hungpvq/map-dataset/identify';
 import { LayerSimpleMapboxBuild } from '@hungpvq/map-dataset/style';
 
+import {
+  createMenuBuilder,
+  createMenuClickAddComponentBuilder,
+  createMenuClickBuilder,
+  LIST_VIEW_MENU_ID,
+} from '@hungpvq/map-dataset/menu';
+import { mdiDatabaseCogOutline } from '@mdi/js';
+
+export const DEMO_DATASET_DATA_MANAGEMENT_KEY = 'demo-dataset-data-management';
+
+/** List ⋮ menu: open Data Management (CRUD & History) control */
+export function createMenuItemDataManagement(options?: {
+  title?: string;
+  check?: string;
+  targetDataset?: IDataset;
+  location?: 'menu' | 'extra';
+}) {
+  const loc = options?.location ?? 'menu';
+  return createMenuBuilder()
+    .item()
+    .setId(loc === 'extra' ? 'demo-manage-data-btn' : 'demo-manage-data')
+    .setLocation(loc)
+    .setName('Data Management')
+    .setIcon(mdiDatabaseCogOutline)
+    .setClick(
+      createMenuClickBuilder()
+        .addTupleDynamic(LIST_VIEW_MENU_ID.addComponent, ({ layer, mapId }) => {
+          const target = options?.targetDataset || layer;
+          const name = target?.getName?.() || layer?.getName?.() || 'Data Management';
+          return {
+            value: createMenuClickAddComponentBuilder()
+              .setComponentKey(DEMO_DATASET_DATA_MANAGEMENT_KEY)
+              .setAttr({
+                dataset: target,
+                mapId,
+                title: options?.title || `Data Management: ${name}`,
+              })
+              .setCheck(options?.check || `demo-dm:${target?.id || layer?.id || 'default'}`)
+              .build(),
+          };
+        })
+        .build(),
+    )
+    .build();
+}
+
 export type { DataManagementPart } from '@hungpvq/map-dataset/data-management';
+export {
+  attachDataManagementMenuToLists,
+  createMenuItemDrawForDataset,
+} from './attach-data-management';
+export { startMapDrawForDataset } from './draw-session';
+export {
+  CANTHO_SEED,
+  DANANG_SEED,
+  createAllDataManagementDemoDatasets,
+  createDemoDirectDataset,
+  createDemoWorkflowDataset,
+  loadAllDataManagementDemoDatasets,
+  type DemoDatasetsBundle,
+  type DemoPlaceRecord,
+  type WorkflowPromptRequest,
+} from './demo-datasets';
 export { attributeTableDemoLogger } from './attribute-table-logger';
 export { attachViewSourceMenuToLists } from './attach-view-source';
 export {
@@ -105,13 +173,15 @@ function attachIdentifyAndLayers(datasetName: string, listName: string) {
 
 function assemble(
   parts: ReturnType<typeof attachIdentifyAndLayers>,
-  dataManagement: DataManagementPart,
+  adapter: StorageAdapterPart,
+  dataManagement: DataManagementPart = createDatasetPartDataManagement('records'),
 ) {
   const { dataset, list, source, layer, identify } = parts;
   dataset.add(identify);
   dataset.add(list);
   dataset.add(source);
   dataset.add(layer);
+  dataset.add(adapter);
   dataset.add(dataManagement);
   return dataset;
 }
@@ -119,7 +189,10 @@ function assemble(
 export function findDataManagementPart(
   root: IDataset,
 ): DataManagementPart | undefined {
-  return findPartByType<DataManagementPart>(root, 'data-management');
+  return findSiblingOrNearestLeaf<DataManagementPart>(
+    root,
+    (d) => d.type === 'data-management',
+  );
 }
 
 export function findListViewByName(
@@ -127,8 +200,11 @@ export function findListViewByName(
   listName: string,
 ): IDataset | undefined {
   for (const root of roots) {
-    const list = findPartByType(root, 'list');
-    if (list?.getName?.() === listName) return list;
+    const list = findSiblingOrNearestLeaf(
+      root,
+      (d) => d.type === 'list' && d.getName?.() === listName,
+    );
+    if (list) return list;
   }
   return undefined;
 }
@@ -146,36 +222,30 @@ export function createDataManagementGeojsonListDataset() {
       ui: { sort: true },
     }),
   );
-  return assemble(
-    parts,
-    createDataManagement('records', {
-      store: 'local',
-      format: 'feature-collection',
-      persistKey: 'demo-dm-geojson',
-      initData: {
-        type: 'FeatureCollection',
-        features: SAMPLE_POLYGONS.map((row) => ({
-          type: 'Feature' as const,
-          id: row.id,
-          properties: { id: row.id, name: row.name },
-          geometry: row.geometry,
-        })),
-      },
-    }),
-  );
+  const adapter = createDatasetPartLocalStorageAdapter('records-adapter', {
+    format: 'feature-collection',
+    persistKey: 'demo-dm-geojson',
+    initData: {
+      type: 'FeatureCollection',
+      features: SAMPLE_POLYGONS.map((row) => ({
+        type: 'Feature' as const,
+        id: row.id,
+        properties: { id: row.id, name: row.name },
+        geometry: row.geometry,
+      })),
+    },
+  });
+  return assemble(parts, adapter);
 }
 
 /** Local list rows with `geom` field (normalized to geometry). */
 export function createDataManagementListItemDataset() {
   const parts = attachIdentifyAndLayers('Local list', 'List with geom');
-  return assemble(
-    parts,
-    createDataManagement('records', {
-      store: 'local',
-      format: 'list',
-      persistKey: 'demo-dm-list-geom',
-      geometryFields: ['geometry', 'geom', 'geo'],
-      initData: [
+  const adapter = createDatasetPartLocalStorageAdapter('records-adapter', {
+    format: 'list',
+    persistKey: 'demo-dm-list-geom',
+    geometryFields: ['geometry', 'geom', 'geo'],
+    initData: [
         {
           id: 1,
           name: 'name 1',
@@ -193,8 +263,8 @@ export function createDataManagementListItemDataset() {
           },
         },
       ],
-    }),
-  );
+  });
+  return assemble(parts, adapter);
 }
 
 function createMockHttpFetch(seed: DataRecord[]) {
@@ -286,18 +356,12 @@ export function createDataManagementHttpDataset() {
       coordinates: [105.8 + (i % 10) * 0.02, 21.0 + Math.floor(i / 10) * 0.02],
     },
   }));
-  return assemble(
-    parts,
-    createDataManagement('records', {
-      store: 'http',
-      http: {
-        baseUrl: '/api/demo-parcels',
-        geometryField: 'geom',
-        fetch: createMockHttpFetch(seed) as unknown as typeof fetch,
-      },
-      syncMap: true,
-    }),
-  );
+  const adapter = createDatasetPartHttpStorageAdapter('records-adapter', {
+    baseUrl: '/api/demo-parcels',
+    geometryField: 'geom',
+    fetch: createMockHttpFetch(seed) as unknown as typeof fetch,
+  });
+  return assemble(parts, adapter);
 }
 
 /**
@@ -450,59 +514,54 @@ export function createDataManagementHttpCustomFormatDataset() {
     },
   }));
 
-  return assemble(
-    parts,
-    createDataManagement('records', {
-      store: 'http',
-      http: {
-        baseUrl: '/api/legacy/parcels',
-        query: { page: 'page', pageSize: 'size' },
-        fetch: createMockLegacyHttpFetch(
-          seed,
-          '/api/legacy/parcels',
-        ) as unknown as typeof fetch,
-        parseList(json) {
-          const body = json as {
-            success?: boolean;
-            result?: {
-              rows?: LegacyApiRow[];
-              pagination?: {
-                current?: number;
-                perPage?: number;
-                count?: number;
-              };
-            };
+  const adapter = createDatasetPartHttpStorageAdapter('records-adapter', {
+    baseUrl: '/api/legacy/parcels',
+    query: { page: 'page', pageSize: 'size' },
+    fetch: createMockLegacyHttpFetch(
+      seed,
+      '/api/legacy/parcels',
+    ) as unknown as typeof fetch,
+    parseList(json) {
+      const body = json as {
+        success?: boolean;
+        result?: {
+          rows?: LegacyApiRow[];
+          pagination?: {
+            current?: number;
+            perPage?: number;
+            count?: number;
           };
-          const rows = body.result?.rows ?? [];
-          const pagination = body.result?.pagination ?? {};
-          return {
-            // Already canonical records — store will run toRecord again (idempotent).
-            data: rows.map(legacyRowToRecord),
-            meta: {
-              total: Number(pagination.count ?? rows.length),
-              page: Number(pagination.current ?? 1),
-              pageSize: Number(pagination.perPage ?? (rows.length || 1)),
-            },
-          };
+        };
+      };
+      const rows = body.result?.rows ?? [];
+      const pagination = body.result?.pagination ?? {};
+      return {
+        // Already canonical records — store will run toRecord again (idempotent).
+        data: rows.map(legacyRowToRecord),
+        meta: {
+          total: Number(pagination.count ?? rows.length),
+          page: Number(pagination.current ?? 1),
+          pageSize: Number(pagination.perPage ?? (rows.length || 1)),
         },
-        parseItem(json) {
-          const row = unwrapLegacyItem(json) as LegacyApiRow | undefined;
-          if (!row || typeof row !== 'object') return undefined;
-          return legacyRowToRecord(row);
-        },
-        serializeBody(record) {
-          return recordToLegacyRow(record);
-        },
-      },
-      syncMap: true,
-    }),
-  );
+      };
+    },
+    parseItem(json) {
+      const row = unwrapLegacyItem(json) as LegacyApiRow | undefined;
+      if (!row || typeof row !== 'object') return undefined;
+      return legacyRowToRecord(row);
+    },
+    serializeBody(record) {
+      return recordToLegacyRow(record);
+    },
+  });
+
+  return assemble(parts, adapter);
 }
 
-/** Custom in-memory `DataStore` (not localStorage / HTTP). */
+/** Custom in-memory `StorageAdapter` (not localStorage / HTTP). */
 export function createMemoryDataStore(
   seed: DataRecord[] = [],
-): DataStore<DataRecord> {
+): StorageAdapter<DataRecord> {
   let rows = [...seed];
   return {
     async list(query?: PageQuery): Promise<PageResult<DataRecord>> {
@@ -544,21 +603,20 @@ export function createDataManagementMemoryStoreDataset() {
     'Memory store',
     DATA_MANAGEMENT_MEMORY_LIST_NAME,
   );
-  return assemble(
-    parts,
-    createDataManagement('records', {
-      store: createMemoryDataStore([
-        {
-          id: 'm1',
-          name: 'memory 1',
-          geometry: {
-            type: 'Point',
-            coordinates: [105.85, 21.05],
-          },
+  const adapter = createDatasetPartStorageAdapter(
+    'records-adapter',
+    createMemoryDataStore([
+      {
+        id: 'm1',
+        name: 'memory 1',
+        geometry: {
+          type: 'Point',
+          coordinates: [105.85, 21.05],
         },
-      ]),
-    }),
+      },
+    ]),
   );
+  return assemble(parts, adapter);
 }
 
 /** Shared demo set for Vue + React `/#/dataset-data-management` and `/#/dataset-attribute-table`. */
@@ -570,4 +628,15 @@ export const DATA_MANAGEMENT_DEMO_DATASET_FACTORIES = [
   createDataManagementMemoryStoreDataset,
 ] as const;
 
-export { DATA_MANAGEMENT_DEMO_HELP } from './help';
+export {
+  createDataManagementDrawBridge,
+} from './draw-bridge';
+export {
+  DATA_MANAGEMENT_DEMO_HELP,
+  INTERACTIVE_DATA_MANAGEMENT_DEMO_HELP,
+} from './help';
+export {
+  DEMO_DATA_MANAGEMENT_LOCALE_EN,
+  DEMO_DATA_MANAGEMENT_LOCALE_VI,
+  registerDemoDataManagementLocales,
+} from './locale';

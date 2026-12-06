@@ -1,6 +1,7 @@
 import type { FeatureCollection } from 'geojson';
 import { describe, expect, it } from 'vitest';
 
+import { createDatasetPartLocalStorageAdapter } from '../adapters';
 import { createDataManagement } from '../data-management';
 import type { IDataset } from '../interfaces/dataset.base';
 import { createRootDataset } from '../model/dataset.base';
@@ -98,8 +99,7 @@ describe('resolveExportCollection', () => {
   it('lists filtered/selected via data-management when no AT bridge', async () => {
     const root = createRootDataset('root');
     const list = createDatasetPartListViewUiComponent('Cities');
-    const management = createDataManagement('dm', {
-      store: 'local',
+    const adapter = createDatasetPartLocalStorageAdapter('local-store', {
       format: 'feature-collection',
       initData: {
         type: 'FeatureCollection',
@@ -119,7 +119,9 @@ describe('resolveExportCollection', () => {
         ],
       },
     });
+    const management = createDataManagement('dm');
     root.add(list);
+    root.add(adapter);
     root.add(management);
 
     const selected = await resolveExportCollection({

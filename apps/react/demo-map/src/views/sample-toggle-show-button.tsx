@@ -1,4 +1,4 @@
-import { MapControlButton } from '@hungpvq/react-map-core';
+import { BaseButton } from '@hungpvq/react-ui-core';
 
 export function SampleToggleShowButton({
   show,
@@ -12,7 +12,7 @@ export function SampleToggleShowButton({
   onToggle: () => void;
 }) {
   return (
-    <MapControlButton
+    <BaseButton
       variant="text"
       disabled={disabled}
       title={title}
@@ -32,6 +32,6 @@ export function SampleToggleShowButton({
       >
         {show ? 'ON' : 'OFF'}
       </span>
-    </MapControlButton>
+    </BaseButton>
   );
 }

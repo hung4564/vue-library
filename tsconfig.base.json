@@ -39,6 +39,9 @@
       ],
       "@hungpvq/map-core/worker": ["./libs/map-core/core/src/worker-entry.ts"],
       "@hungpvq/map-dataset": ["./libs/map-dataset/core/src/index.ts"],
+      "@hungpvq/map-dataset/adapters": [
+        "./libs/map-dataset/core/src/adapters/index.ts"
+      ],
       "@hungpvq/map-dataset/attribute-table": [
         "./libs/map-dataset/core/src/attribute-table/index.ts"
       ],
@@ -57,6 +60,9 @@
       "@hungpvq/map-dataset/highlight": [
         "./libs/map-dataset/core/src/highlight/index.ts"
       ],
+      "@hungpvq/map-dataset/history": [
+        "./libs/map-dataset/core/src/history/index.ts"
+      ],
       "@hungpvq/map-dataset/identify": [
         "./libs/map-dataset/core/src/identify/index.ts"
       ],
@@ -74,6 +80,9 @@
       ],
       "@hungpvq/map-dataset/vector-tile": [
         "./libs/map-dataset/core/src/vector-tile/index.ts"
+      ],
+      "@hungpvq/map-dataset/workflow": [
+        "./libs/map-dataset/core/src/workflow/index.ts"
       ],
       "@hungpvq/map-debug": ["./libs/map-devtools/core/src/index.ts"],
       "@hungpvq/map-debug/dataset": [

@@ -10,7 +10,14 @@ import {
   resolveEffectiveButtonInMobile,
   subscribeMapReady,
 } from '@hungpvq/map-core';
-import { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import { MapContext } from '../context/MapContext';
 import { getMap } from '../store/store';
@@ -96,10 +103,13 @@ export const useMap = (
     };
   }, [mapId]);
 
-  function callMap(cb: MapFCOnUseMap) {
-    if (!mapId) return undefined;
-    return getMap(mapId, cb);
-  }
+  const callMap = useCallback(
+    (cb: MapFCOnUseMap) => {
+      if (!mapId) return undefined;
+      return getMap(mapId, cb);
+    },
+    [mapId],
+  );
 
   const dragId = props.dragId || context?.dragId || '';
 

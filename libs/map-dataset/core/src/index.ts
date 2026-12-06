@@ -163,13 +163,15 @@ export { logger, loggerHighlight, loggerIdentify } from './logger';
 
 /** First-party types only — import geojson / maplibre types from their packages. */
 export type {
-  CreateDataManagementOptions,
+  DataManagementOptions,
   DataManagementPart,
+} from './data-management';
+export type {
   DataRecord,
-  DataStore,
+  StorageAdapter,
   PageQuery,
   PageResult,
-} from './data-management';
+} from './adapters';
 export type { FieldFeaturesDef } from './extra/field';
 export type { DeletePolicy, IDataset } from './interfaces/dataset.base';
 export type { WithSetOpacity } from './interfaces/dataset.extra';

@@ -99,6 +99,9 @@ function itemToFeature(
       properties && typeof properties === 'object' && !Array.isArray(properties)
         ? (properties as Record<string, unknown>)
         : rest;
+    if (id != null && props['id'] == null) {
+      props['id'] = id;
+    }
     return {
       type: 'Feature',
       id: id as string | number | undefined,

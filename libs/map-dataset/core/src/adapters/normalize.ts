@@ -120,14 +120,19 @@ export function toFeature(
   };
 }
 
-export function normalizeInitData(
+export function normalizeInitData<T extends DataRecord = DataRecord>(
   initData: unknown,
-  options: NormalizeOptions & {
-    format?: 'auto' | 'feature-collection' | 'list';
-  } = {},
-): DataRecord[] {
+  options: NormalizeOptions<T> = {},
+): T[] {
   if (initData == null) return [];
   const format = options.format ?? 'auto';
+
+  if (typeof format === 'function') {
+    const custom = format(initData);
+    if (!custom) return [];
+    if (Array.isArray(custom)) return custom as T[];
+    return [custom as T];
+  }
 
   if (
     format === 'feature-collection' ||
@@ -138,15 +143,15 @@ export function normalizeInitData(
     const fc = initData as FeatureCollection;
     return (fc.features ?? [])
       .map((f) => toRecord(f, options))
-      .filter((x): x is DataRecord => !!x);
+      .filter((x): x is T => !!x);
   }
 
   if (Array.isArray(initData)) {
     return initData
       .map((item) => toRecord(item, options))
-      .filter((x): x is DataRecord => !!x);
+      .filter((x): x is T => !!x);
   }
 
   const single = toRecord(initData, options);
-  return single ? [single] : [];
+  return single ? ([single] as T[]) : [];
 }

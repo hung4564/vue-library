@@ -72,7 +72,8 @@ export function createDatasetPartGeojsonSourceComponent(
         | GeoJSON.FeatureCollection<GeoJSON.Geometry>
         | string,
     ) {
-      const source = map.getSource(base.id) as GeoJSONSource;
+      const sourceId = this.getSourceId();
+      const source = map.getSource(sourceId) as GeoJSONSource | undefined;
       if (source) {
         source.setData(data);
       }

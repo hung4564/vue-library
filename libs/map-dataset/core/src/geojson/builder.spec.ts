@@ -294,4 +294,30 @@ describe('splitGeojsonByGdbLayer', () => {
     expect(parts.map((p) => p.name).sort()).toEqual(['a', 'b']);
     expect(parts.find((p) => p.name === 'a')?.geojson.features).toHaveLength(2);
   });
+
+  it('updateData updates map source and internal data without throwing', () => {
+    const dataset = createGeoJsonDataset({
+      name: 'UpdateTest',
+      geojson: pointCollection,
+      type: 'point',
+    });
+    const source = findAllComponentsByType(dataset, 'source')[0] as {
+      getSourceId?: () => string;
+      getData?: () => FeatureCollection;
+      updateData?: (map: unknown, data: FeatureCollection) => void;
+    };
+    const setDataCalls: FeatureCollection[] = [];
+    const mockMap = {
+      getSource: (id: string) =>
+        id === source.getSourceId?.()
+          ? { setData: (d: FeatureCollection) => setDataCalls.push(d) }
+          : undefined,
+    };
+
+    const nextFc: FeatureCollection = { type: 'FeatureCollection', features: [] };
+    source.updateData?.(mockMap, nextFc);
+
+    expect(setDataCalls).toEqual([nextFc]);
+    expect(source.getData?.()).toEqual(nextFc);
+  });
 });

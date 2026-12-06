@@ -1,5 +1,4 @@
 import type { DeletePolicy, IDataset } from '../../interfaces/dataset.base';
-import { isComposite } from '../../utils/check';
 import { traverseTree } from './traverse';
 
 export function findRoot(node: IDataset): IDataset {
@@ -27,9 +26,7 @@ function findLeafInSubtreeBFS(
     (current) => {
       if (current === excludeNode) return;
 
-      const children = isComposite(current) ? current.getChildren() : [];
-
-      if (children.length === 0 && check(current)) {
+      if (check(current)) {
         foundNode = current;
         return false;
       }

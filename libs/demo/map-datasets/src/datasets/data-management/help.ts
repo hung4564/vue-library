@@ -1,5 +1,32 @@
 import { helpI18n, type DemoHelpSection } from '../menu/help';
 
+export const INTERACTIVE_DATA_MANAGEMENT_DEMO_HELP = helpI18n(
+  [
+    {
+      id: 'direct-dm',
+      title: 'Direct Data Management (Đà Nẵng)',
+      body: 'Direct Save Mode (no draft buffer): CRUD operations instantly persist to LocalStore and synchronize to the map layer. Also supports Map-Draw editing and HistoryManager (Undo/Redo).',
+    },
+    {
+      id: 'workflow-dm',
+      title: 'Workflow & Draft (Cần Thơ)',
+      body: 'Comprehensive Data Management demo: integrated WorkflowChain pipeline with scenario routing (interactive prompt on map draw, validation, confirm modal on delete, auto-enrichment), Draft buffer staging, Map-Draw editing, persistent LocalStore, and HistoryManager (Undo/Redo/Checkpoints).',
+    },
+  ],
+  [
+    {
+      id: 'direct-dm',
+      title: 'Lưu trực tiếp (Đà Nẵng)',
+      body: 'Chế độ Lưu trực tiếp (không qua bộ đệm Draft): các thao tác Thêm/Sửa/Xóa lập tức ghi vào LocalStore và đồng bộ ngay lên lớp bản đồ. Hỗ trợ vẽ bản đồ qua Map-Draw và lịch sử hoàn tác (Undo/Redo).',
+    },
+    {
+      id: 'workflow-dm',
+      title: 'Workflow & Draft (Cần Thơ)',
+      body: 'Demo Quản lý dữ liệu tích hợp toàn diện: chuỗi WorkflowChain với định tuyến theo kịch bản (mở popup nhập thông tin khi vẽ trên bản đồ, validate dữ liệu, modal xác nhận khi xóa, tự động bổ sung mô tả), bộ đệm Draft staging, biên tập qua Map-Draw, lưu trữ LocalStore và lịch sử hoàn tác (Undo/Redo/Checkpoints).',
+    },
+  ],
+);
+
 /**
  * Order = LayerControl top→bottom (last loaded first).
  * Titles match list / root names where possible.

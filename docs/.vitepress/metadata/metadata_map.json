@@ -400,6 +400,30 @@
       "order": 5.436
     },
     {
+      "name": "Workflow",
+      "package": "Map - Dataset",
+      "docs": "/map/dataset/create-dataset/workflow",
+      "order": 5.437
+    },
+    {
+      "name": "History manager",
+      "package": "Map - Dataset",
+      "docs": "/map/dataset/create-dataset/history",
+      "order": 5.438
+    },
+    {
+      "name": "Data store",
+      "package": "Map - Dataset",
+      "docs": "/map/dataset/create-dataset/store",
+      "order": 5.439
+    },
+    {
+      "name": "Draw bridge",
+      "package": "Map - Dataset",
+      "docs": "/map/dataset/create-dataset/draw-bridge",
+      "order": 5.4395
+    },
+    {
       "name": "GeoJSON worker",
       "package": "Map - Dataset",
       "docs": "/map/dataset/worker",

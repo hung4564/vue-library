@@ -39,7 +39,9 @@
               "vitest",
               "pmtiles",
               "sql.js",
-              "gdal3.js"
+              "gdal3.js",
+              "@turf/boolean-intersects",
+              "@turf/helpers"
             ],
             "ignoredFiles": [
               "{projectRoot}/eslint.config.{js,cjs,mjs}",

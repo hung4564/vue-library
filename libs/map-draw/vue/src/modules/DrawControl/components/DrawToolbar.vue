@@ -165,6 +165,7 @@ function onToolbarKeydown(event: KeyboardEvent) {
         />
       </MapControlButton>
       <MapControlButton
+        class="draft-list-button"
         title="Draft list"
         @click="emit('show-list')"
         :disabled="draftCounts == 0"
@@ -190,19 +191,32 @@ function onToolbarKeydown(event: KeyboardEvent) {
   display: flex;
   gap: 4px;
 }
+.draft-list-button,
+.draft-list-button :deep(.ui-btn__content),
+.draft-list-button :deep(.map-control-button__content) {
+  overflow: visible;
+}
+.draft-list-button :deep(.ui-btn__content),
+.draft-list-button :deep(.map-control-button__content) {
+  position: static;
+}
 .map-control-badge {
   position: absolute;
-  top: -6px;
-  right: 2px;
-  padding: 2px 6px;
-  font-size: 0.5rem;
-  font-weight: bold;
+  top: -2px;
+  right: -2px;
+  padding: 0 4px;
+  font-size: 9px;
+  line-height: 1;
+  font-weight: 700;
+  text-indent: 0;
   border-radius: 999px;
-  min-width: 1rem;
-  height: 1rem;
-  display: flex;
+  min-width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  pointer-events: none;
 }
 .draft-item-count-badge {
   background: var(--map-draw-badge-bg, var(--map-primary-color, #004e98));

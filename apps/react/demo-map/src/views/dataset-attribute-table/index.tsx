@@ -20,10 +20,10 @@ import {
   BaseMapControl,
   EventManagementControl,
   Map,
-  MapControlButton,
   UniversalRegistry,
   WorkerControl,
 } from '@hungpvq/react-map-core';
+import { BaseButton } from '@hungpvq/react-ui-core';
 import {
   AttributeTableGrid,
   AttributeTablePager,
@@ -298,41 +298,41 @@ function AttributeTablePlayground({
 
       <div className="at-card__section">addComponent ({KEY.root})</div>
       <div className="at-card__actions">
-        <MapControlButton
+        <BaseButton
           variant="outlined"
           size="small"
           onClick={() => openAttributeTable()}
         >
           Open
-        </MapControlButton>
-        <MapControlButton
+        </BaseButton>
+        <BaseButton
           variant="outlined"
           size="small"
           onClick={() => openAttributeTable(true)}
         >
           Open + columns
-        </MapControlButton>
-        <MapControlButton
+        </BaseButton>
+        <BaseButton
           variant="outlined"
           size="small"
           onClick={() => openAttributeTable(false, true)}
         >
           Open + ui (sort off)
-        </MapControlButton>
-        <MapControlButton
+        </BaseButton>
+        <BaseButton
           variant="outlined"
           size="small"
           onClick={() => openAttributeTableWithCells()}
         >
           Open + cell/header
-        </MapControlButton>
-        <MapControlButton
+        </BaseButton>
+        <BaseButton
           variant="outlined"
           size="small"
           onClick={() => void loadPage()}
         >
           store.list (page)
-        </MapControlButton>
+        </BaseButton>
       </div>
       <div className="at-card__meta">
         Open + cell/header: Name header calls <code>onSort</code> (Shift =
@@ -346,27 +346,27 @@ function AttributeTablePlayground({
 
       <div className="at-card__section">{ATTRIBUTE_TABLE_CONTROL.id}</div>
       <div className="at-card__actions">
-        <MapControlButton
+        <BaseButton
           variant="outlined"
           size="small"
           onClick={queueSelectRows}
         >
           queueAttributeTableSelectRows
-        </MapControlButton>
-        <MapControlButton
+        </BaseButton>
+        <BaseButton
           variant="outlined"
           size="small"
           onClick={selectRowsAction}
         >
           {ATTRIBUTE_TABLE_CONTROL.actionSelectRows}
-        </MapControlButton>
-        <MapControlButton
+        </BaseButton>
+        <BaseButton
           variant="outlined"
           size="small"
           onClick={toggleShow}
         >
           toggle show
-        </MapControlButton>
+        </BaseButton>
       </div>
     </div>
   );

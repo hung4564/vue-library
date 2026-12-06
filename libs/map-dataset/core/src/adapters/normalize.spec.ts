@@ -83,4 +83,15 @@ describe('normalize', () => {
     expect(records[0].id).toBe('a');
     expect(records[0].title).toBe('A');
   });
+
+  it('supports custom convert function passed to format', () => {
+    const records = normalizeInitData('raw-csv-or-custom-payload', {
+      format: (raw) => [
+        { id: 'custom-1', name: `converted-${String(raw)}` },
+      ],
+    });
+    expect(records).toHaveLength(1);
+    expect(records[0].id).toBe('custom-1');
+    expect(records[0].name).toBe('converted-raw-csv-or-custom-payload');
+  });
 });

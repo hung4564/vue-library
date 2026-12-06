@@ -155,6 +155,7 @@ export function DrawToolbar({
             />
           </MapControlButton>
           <MapControlButton
+            className="draft-list-button"
             disabled={draftCounts === 0}
             title="Draft list"
             onClick={onShowList}

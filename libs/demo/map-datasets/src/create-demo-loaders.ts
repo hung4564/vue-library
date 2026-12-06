@@ -3,6 +3,7 @@ import type { MenuItemProps } from '@hungpvq/map-dataset/menu';
 import { loggerFactory } from '@hungpvq/shared-log';
 import { ALL_MAP_DATASET_FACTORIES } from './datasets/all-map';
 import {
+  attachDataManagementMenuToLists,
   DATA_MANAGEMENT_DEMO_DATASET_FACTORIES,
   DATA_MANAGEMENT_HTTP_CUSTOM_DATASET_NAME,
   DATA_MANAGEMENT_HTTP_CUSTOM_LIST_NAME,
@@ -115,6 +116,7 @@ export function createDemoLoaders(deps: DemoLoaderDeps) {
       const loaded: IDataset[] = [];
       await loadDemoDatasets(
         async (dataset) => {
+          attachDataManagementMenuToLists(dataset);
           loaded.push(dataset);
           await deps.addDatasetToMap(mapId, dataset);
         },

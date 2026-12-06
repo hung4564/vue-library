@@ -1,12 +1,12 @@
 import { DraggableItemPopup } from '@hungpvq/react-draggable';
 import {
   defaultMapProps,
-  MapControlButton,
   ModuleContainer,
   ModuleContainerProps,
   useMap,
   useShow,
 } from '@hungpvq/react-map-core';
+import { BaseButton } from '@hungpvq/react-ui-core';
 import { useCallback, useState } from 'react';
 
 type DatasetSourceViewerProps = {
@@ -96,12 +96,13 @@ export function DatasetSourceViewer(props: DatasetSourceViewerProps) {
             ) : (
               <span className="demo-source-viewer__label">Definition</span>
             )}
-            <MapControlButton
+            <BaseButton
               variant="outlined"
+              size="small"
               onClick={() => void copyCode()}
             >
               {copied ? 'Copied' : 'Copy'}
-            </MapControlButton>
+            </BaseButton>
           </div>
           <pre
             className="demo-source-viewer__code"

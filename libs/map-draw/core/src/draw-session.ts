@@ -89,6 +89,7 @@ export function createDrawSession(options: DrawSessionOptions): DrawSession {
     currentFeature: undefined,
   };
   let destroyed = false;
+  let clickGeneration = 0;
   const schedule = options.schedule ?? ((fn) => queueMicrotask(fn));
 
   function emit() {
@@ -138,6 +139,8 @@ export function createDrawSession(options: DrawSessionOptions): DrawSession {
 
     async handleMapClick(e) {
       if (destroyed) return { kind: 'none' };
+      const generation = ++clickGeneration;
+      const expectedMethod = state.method;
       const result = await handleDrawMapClick({
         method: state.method,
         drawOption: options.getDrawOption(),
@@ -147,7 +150,13 @@ export function createDrawSession(options: DrawSessionOptions): DrawSession {
         setFeature: options.setFeature,
         detachMapClick,
       });
-      if (destroyed) return result;
+      if (
+        destroyed ||
+        generation !== clickGeneration ||
+        state.method !== expectedMethod
+      ) {
+        return result;
+      }
       if (result.kind === 'none') {
         state.currentFeature = undefined;
         emit();
@@ -166,6 +175,7 @@ export function createDrawSession(options: DrawSessionOptions): DrawSession {
 
     selectMethod(value) {
       if (destroyed) return;
+      clickGeneration++;
       detachMapClick();
       state.method = value;
       emit();

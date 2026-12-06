@@ -1,10 +1,11 @@
 import { MapInitializer, UniversalRegistry } from '@hungpvq/map-core';
 import { Map } from '@hungpvq/react-map-core';
-import { cleanup, render, waitFor } from '@testing-library/react';
+import { act, cleanup, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DOM_PARITY } from './dom-parity.fixture';
 import { DrawControl } from './modules/DrawControl/DrawControl';
+import { useMapDraw } from './store';
 
 beforeEach(() => {
   Object.defineProperty(window, 'matchMedia', {
@@ -76,6 +77,7 @@ describe('DrawControl UI smoke', () => {
   it('removes MapboxDraw control on unmount when still attached', async () => {
     const removeControl = vi.fn();
     const hasControl = vi.fn(() => true);
+    let mapLoaded = false;
     vi.spyOn(MapInitializer, 'setupMapEvents').mockImplementation((map, cb) => {
       Object.assign(map, {
         getStyle: () => ({ layers: [], sources: {} }),
@@ -86,11 +88,53 @@ describe('DrawControl UI smoke', () => {
         on: vi.fn(),
         off: vi.fn(),
       });
+      queueMicrotask(() => {
+        mapLoaded = true;
+        cb.onLoad?.(map);
+      });
+      return () => undefined;
+    });
+
+    const { rerender } = render(
+      <Map mapId={MAP_ID}>
+        <DrawControl />
+      </Map>,
+    );
+
+    await waitFor(() => {
+      expect(mapLoaded).toBe(true);
+      expect(
+        UniversalRegistry.getControl('mapDrawDraftList', MAP_ID),
+      ).toBeTruthy();
+    });
+
+    rerender(<Map mapId={MAP_ID} />);
+    expect(removeControl).toHaveBeenCalled();
+  });
+
+  it('stays open after useMapDraw().start() instead of closing on re-render', async () => {
+    const addControl = vi.fn((ctrl: { changeMode?: () => void }) => {
+      ctrl.changeMode = vi.fn();
+    });
+    const removeControl = vi.fn();
+    const hasControl = vi.fn(() => addControl.mock.calls.length > 0);
+    vi.spyOn(MapInitializer, 'setupMapEvents').mockImplementation((map, cb) => {
+      const canvas = document.createElement('canvas');
+      Object.assign(map, {
+        getStyle: () => ({ layers: [], sources: {} }),
+        setStyle: () => undefined,
+        getCanvas: () => canvas,
+        hasControl,
+        addControl,
+        removeControl,
+        on: vi.fn(),
+        off: vi.fn(),
+      });
       queueMicrotask(() => cb.onLoad?.(map));
       return () => undefined;
     });
 
-    const { unmount } = render(
+    render(
       <Map mapId={MAP_ID}>
         <DrawControl />
       </Map>,
@@ -98,11 +142,25 @@ describe('DrawControl UI smoke', () => {
 
     await waitFor(() =>
       expect(
-        UniversalRegistry.getControl('mapDrawDraftList', MAP_ID),
+        UniversalRegistry.getControl('mapDrawControl', MAP_ID),
       ).toBeTruthy(),
     );
 
-    unmount();
-    expect(removeControl).toHaveBeenCalled();
+    act(() => {
+      useMapDraw(MAP_ID).start({
+        drawSupports: ['point'],
+        save: vi.fn(),
+      });
+    });
+
+    await waitFor(() => {
+      expect(addControl).toHaveBeenCalled();
+    });
+
+    expect(removeControl).not.toHaveBeenCalled();
+    expect(
+      document.querySelectorAll('.mapDrawControl-btn-module-container button')
+        .length,
+    ).toBeGreaterThan(0);
   });
 });

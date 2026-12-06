@@ -1,6 +1,7 @@
 import type { FeatureCollection } from 'geojson';
 import { describe, expect, it, vi } from 'vitest';
 
+import { createDatasetPartLocalStorageAdapter } from '../adapters';
 import { createDataManagement } from '../data-management';
 import { createDatasetPartGeojsonSourceComponent } from '../geojson/source';
 import { createRootDataset } from '../model/dataset.base';
@@ -80,8 +81,7 @@ describe('AttributeTableStore', () => {
       type: 'FeatureCollection',
       features: [],
     });
-    const management = createDataManagement('dm', {
-      store: 'local',
+    const adapter = createDatasetPartLocalStorageAdapter('local-store', {
       format: 'feature-collection',
       initData: {
         type: 'FeatureCollection',
@@ -93,8 +93,10 @@ describe('AttributeTableStore', () => {
         ],
       },
     });
+    const management = createDataManagement('dm');
     root.add(list);
     root.add(source);
+    root.add(adapter);
     root.add(management);
 
     const store = createAttributeTableStoreFromDataset(list);

@@ -5,6 +5,7 @@ import '@hungpvq/react-map-core/style.css';
 import '@hungpvq/react-map-dataset/style.css';
 import '@hungpvq/react-map-devtools/style.css';
 import '@hungpvq/react-map-draw/style.css';
+import '@hungpvq/react-ui-core/style.css';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 import { installMapApp } from '@hungpvq/react-map-dataset';

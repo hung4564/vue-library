@@ -5,6 +5,7 @@ import '@hungpvq/vue-map-core/style.css';
 import '@hungpvq/vue-map-dataset/style.css';
 import '@hungpvq/vue-map-devtools/style.css';
 import '@hungpvq/vue-map-draw/style.css';
+import '@hungpvq/vue-ui-core/style.css';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './styles.css';
 

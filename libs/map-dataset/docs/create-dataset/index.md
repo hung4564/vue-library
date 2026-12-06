@@ -92,7 +92,11 @@ Leaf datasets represent specific functionalities. The main types are:
 - **Layer**: Represents a map layer (point, line, fill, etc.).
 - **Source**: Represents a data source (GeoJSON, raster, vector, etc.).
 - **Identify**: Handles feature identification when clicking on the map.
-- **Data Management**: Handles data fetching, detail display, and CRUD operations.
+- **Data Management**: Handles data fetching, detail display, and CRUD operations (see [data-management](./data-management)).
+- **Workflow**: Composable pipeline chain execution and validation for CRUD actions (see [workflow](./workflow)).
+- **History Manager**: Operational undo/redo stack, dirty tracking, and transaction management (see [history](./history)).
+- **Data Store**: Local in-memory, REST API, optimistic, or remote-first persistence (see [store](./store)).
+- **Draw Bridge**: Spatial bridge connecting `@hungpvq/map-draw` with data management (see [draw-bridge](./draw-bridge)).
 - **Highlight**: `createHighlightPart` from `@hungpvq/map-dataset/highlight` — paint via controller / `useMapHighlight` (see [highlight](./highlight)).
 - **Menu**: Shared default menus (`for: 'layer' | 'item'`) consumed by list, identify, and attribute table.
 

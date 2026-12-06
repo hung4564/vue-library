@@ -168,10 +168,10 @@ export async function handleDrawMapClick(options: {
   }
 
   if (method === 'delete') {
+    await drawOption.deleteFeature?.(feature, { mapId });
     if (feature.id != null) {
       control.delete(String(feature.id));
     }
-    await drawOption.deleteFeature?.(feature, { mapId });
     return { kind: 'delete', feature };
   }
 

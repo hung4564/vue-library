@@ -2,7 +2,7 @@ import { FallbackResolver } from '@hungpvq/map-core';
 import type { Feature, FeatureCollection, Geometry } from 'geojson';
 import type { MapGeoJSONFeature } from 'maplibre-gl';
 
-import { type DataRecord, toFeature } from '../data-management';
+import { type DataRecord, toFeature } from '../adapters';
 import { getDatasetFeatureCollection } from '../geo-export/dataset';
 import { GEOJSON_FEATURE_ID_KEY } from '../geojson/feature-id';
 import { findGeojsonSource } from '../geojson/find-source';

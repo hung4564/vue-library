@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { AttributeTableViewProps } from '@hungpvq/map-dataset/attribute-table';
 import { ATTRIBUTE_TABLE_COMPONENT_KEY } from '@hungpvq/map-dataset/attribute-table';
-import { MapControlButton } from '@hungpvq/vue-map-core';
+import { BaseButton } from '@hungpvq/vue-ui-core';
 import { computed, ref, watch } from 'vue';
 
 defineOptions({ name: 'SampleAttributeTableView' });
@@ -52,21 +52,21 @@ function onRowClick(id: string) {
           props.controller.setSearch(($event.target as HTMLInputElement).value)
         "
       />
-      <MapControlButton
+      <BaseButton
         variant="outlined"
         size="small"
         @click="props.controller.clearSelection()"
       >
         {{ props.labels.clear }}
-      </MapControlButton>
-      <MapControlButton
+      </BaseButton>
+      <BaseButton
         v-if="props.onExport"
         variant="outlined"
         size="small"
         @click="props.onExport?.($event)"
       >
         {{ props.labels.export }}
-      </MapControlButton>
+      </BaseButton>
     </div>
     <div
       v-if="state.loading"
@@ -123,22 +123,22 @@ function onRowClick(id: string) {
         {{ props.labels.page }} {{ state.page }} {{ props.labels.of }}
         {{ props.controller.getTotalPages() }}
       </span>
-      <MapControlButton
+      <BaseButton
         variant="outlined"
         size="small"
         :disabled="!props.controller.canPrev()"
         @click="props.controller.goPrev()"
       >
         {{ props.labels.prev }}
-      </MapControlButton>
-      <MapControlButton
+      </BaseButton>
+      <BaseButton
         variant="outlined"
         size="small"
         :disabled="!props.controller.canNext()"
         @click="props.controller.goNext()"
       >
         {{ props.labels.next }}
-      </MapControlButton>
+      </BaseButton>
     </div>
   </div>
 </template>

@@ -1,5 +1,5 @@
 <template>
-  <MapControlButton
+  <BaseButton
     :disabled="disabled"
     :title="title"
     :active="show"
@@ -9,10 +9,10 @@
     <span class="sample-toggle-show-button__label">
       {{ show ? 'ON' : 'OFF' }}
     </span>
-  </MapControlButton>
+  </BaseButton>
 </template>
 <script setup lang="ts">
-import { MapControlButton } from '@hungpvq/vue-map-core';
+import { BaseButton } from '@hungpvq/vue-ui-core';
 
 defineOptions({ name: 'SampleToggleShowButton' });
 

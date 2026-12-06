@@ -5,14 +5,13 @@ import { point as pointTurf } from '@turf/helpers';
 import { toFeatureCollection } from '../utils/feature-collection';
 import { normalizeInitData, toRecord } from './normalize';
 import type {
-  DataFormat,
   DataRecord,
-  DataStore,
   ID,
   LocalStoreOptions,
   PageQuery,
   PageResult,
   RecordId,
+  StorageAdapter,
 } from './types';
 
 function bboxToPolygon(bbox: [number, number, number, number]) {
@@ -149,7 +148,7 @@ function paginate(
     return { items, total, page: 1, pageSize };
   }
   if (query?.pageSize === (-1 as unknown as number)) {
-    return { items, total, page: 1, pageSize: total || 1 };
+    return { items, total, page: total || 1, pageSize: total || 1 };
   }
   const pageSize =
     typeof query?.pageSize === 'number' && query.pageSize > 0
@@ -165,13 +164,13 @@ function paginate(
   };
 }
 
-export function createLocalStore(
-  options: LocalStoreOptions = {},
-): DataStore<DataRecord> {
+export function createLocalStorageAdapter<T extends DataRecord = DataRecord>(
+  options: LocalStoreOptions<T> = {},
+): StorageAdapter<T> {
   const {
     persistKey,
     initData,
-    format = 'auto' as DataFormat,
+    format = 'auto',
     idField = 'id',
     geometryFields,
   } = options;
@@ -203,6 +202,12 @@ export function createLocalStore(
     cache = data;
     const storage = getStorage();
     if (!persistKey || !storage) return;
+
+    if (typeof format === 'function') {
+      storage.setItem(persistKey, JSON.stringify(data));
+      return;
+    }
+
     if (format === 'feature-collection') {
       storage.setItem(persistKey, JSON.stringify(toFeatureCollection(data)));
     } else if (
@@ -217,8 +222,8 @@ export function createLocalStore(
     }
   }
 
-  return {
-    async list(query?: PageQuery): Promise<PageResult<DataRecord>> {
+  const adapter: StorageAdapter<T> = {
+    async list(query?: PageQuery): Promise<PageResult<T>> {
       let items = load();
       items = applySearch(items, query?.search);
       items = applyIdsFilter(items, query?.filter);
@@ -227,29 +232,31 @@ export function createLocalStore(
       items = applySort(items, query?.sort);
       if (query?.pageSize === 'all') {
         return {
-          items,
+          items: items as T[],
           total: items.length,
           page: 1,
           pageSize: items.length || 1,
         };
       }
-      return paginate(items, query);
+      return paginate(items, query) as PageResult<T>;
     },
 
-    async get(id: ID) {
-      return load().find((item) => item.id == id);
+    async get(id: ID): Promise<T | undefined> {
+      return (load().find((item) => item.id == id) as T) ?? undefined;
     },
 
-    async create(patch: Partial<DataRecord>) {
+    async create(patch: Partial<T>): Promise<T> {
       const data = load();
-      const record = toRecord(patch, normalizeOpts) ?? { ...patch };
+      const record = (toRecord(patch as Partial<DataRecord>, normalizeOpts) ?? {
+        ...patch,
+      }) as DataRecord;
       if (record.id == null) record.id = getUUIDv4();
       data.push(record);
       save(data);
-      return record;
+      return record as T;
     },
 
-    async update(patch: Partial<DataRecord> & RecordId) {
+    async update(patch: Partial<T> & RecordId): Promise<T> {
       const data = load();
       const idx = data.findIndex((item) => item.id == patch.id);
       if (idx === -1) {
@@ -257,17 +264,61 @@ export function createLocalStore(
       }
       const next = {
         ...data[idx],
-        ...(toRecord(patch, normalizeOpts) ?? patch),
+        ...(toRecord(patch as Partial<DataRecord>, normalizeOpts) ?? patch),
         id: patch.id,
       };
       data[idx] = next;
       save(data);
-      return next;
+      return next as T;
     },
 
-    async delete(id: ID) {
+    async delete(id: ID): Promise<void> {
       const data = load().filter((item) => item.id != id);
       save(data);
     },
+
+    async batchCreate(records: Partial<T>[]): Promise<T[]> {
+      const data = load();
+      const created: T[] = [];
+      for (const patch of records) {
+        const record = (toRecord(patch as Partial<DataRecord>, normalizeOpts) ?? {
+          ...patch,
+        }) as DataRecord;
+        if (record.id == null) record.id = getUUIDv4();
+        data.push(record);
+        created.push(record as T);
+      }
+      save(data);
+      return created;
+    },
+
+    async batchUpdate(records: (Partial<T> & RecordId)[]): Promise<T[]> {
+      const data = load();
+      const updated: T[] = [];
+      for (const patch of records) {
+        const idx = data.findIndex((item) => item.id == patch.id);
+        if (idx !== -1) {
+          const next = {
+            ...data[idx],
+            ...(toRecord(patch as Partial<DataRecord>, normalizeOpts) ?? patch),
+            id: patch.id,
+          };
+          data[idx] = next;
+          updated.push(next as T);
+        }
+      }
+      save(data);
+      return updated;
+    },
+
+    async batchDelete(ids: ID[]): Promise<void> {
+      const idSet = new Set(ids.map(String));
+      const data = load().filter(
+        (item) => item.id == null || !idSet.has(String(item.id)),
+      );
+      save(data);
+    },
   };
+
+  return adapter;
 }

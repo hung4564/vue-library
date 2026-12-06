@@ -4,10 +4,10 @@ export default { name: 'demo-dataset-source-viewer' };
 <script setup lang="ts">
 import { DraggableItemPopup } from '@hungpvq/vue-draggable';
 import {
-  MapControlButton,
   ModuleContainer,
   useMap,
 } from '@hungpvq/vue-map-core';
+import { BaseButton } from '@hungpvq/vue-ui-core';
 import { computed, ref, watch } from 'vue';
 
 const props = defineProps<{
@@ -105,12 +105,13 @@ async function copyCode() {
               class="demo-source-viewer__label"
               >Definition</span
             >
-            <MapControlButton
+            <BaseButton
               variant="outlined"
+              size="small"
               @click="copyCode"
             >
               {{ copied ? 'Copied' : 'Copy' }}
-            </MapControlButton>
+            </BaseButton>
           </div>
           <pre
             class="demo-source-viewer__code"

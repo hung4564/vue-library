@@ -160,8 +160,14 @@ const path = {
 .draft-items-table thead th {
   font-weight: bold;
 }
-.table-col-action {
-  width: 64px;
+.draft-items-table .table-col-action {
+  width: 80px;
+  text-align: right;
+  overflow: visible;
+  text-overflow: clip;
+}
+.draft-items-table .table-col-action .menu-item + .menu-item {
+  margin-left: 6px;
 }
 .table-col-empty {
   text-align: center;

@@ -50,15 +50,16 @@ const SNIPPETS: Record<string, DatasetSourceSnippet> = {
     listName: 'GeoJSON features',
     title: 'Local GeoJSON + data-management',
     exampleDataUsage: `Used as argument \`initData\` of createLocalGeojsonDataset(initData).
-Wired into: createDataManagement('records', { store: 'local', ..., initData }).
+Wired into: createDatasetPartLocalStorageAdapter + createDatasetPartDataManagement.
 Call: createLocalGeojsonDataset(/* ← Example data tab */);`,
     definition: `import {
   createRootDataset,
   createDatasetPartListViewUiComponentBuilder,
   createMultiMapboxLayerComponent,
 } from '@hungpvq/map-dataset';
+import { createDatasetPartLocalStorageAdapter } from '@hungpvq/map-dataset/adapters';
 import { createDatasetPartAttributeTable } from '@hungpvq/map-dataset/attribute-table';
-import { createDataManagement } from '@hungpvq/map-dataset/data-management';
+import { createDatasetPartDataManagement } from '@hungpvq/map-dataset/data-management';
 import { createDatasetPartGeojsonSourceComponent } from '@hungpvq/map-dataset/geojson';
 import { createDatasetPartIdentifyComponentBuilder } from '@hungpvq/map-dataset/identify';
 import { LayerSimpleMapboxBuild } from '@hungpvq/map-dataset/style';
@@ -89,12 +90,12 @@ export function createLocalGeojsonDataset(
     ])
     .configFieldName('id')
     .build();
-  const dataManagement = createDataManagement('records', {
-    store: 'local',
+  const adapter = createDatasetPartLocalStorageAdapter('records-adapter', {
     format: 'feature-collection',
     persistKey: 'demo-dm-geojson',
     initData, // ← Example data tab
   });
+  const dataManagement = createDatasetPartDataManagement('records');
   const attributeTable = createDatasetPartAttributeTable('table', {
     columns: [
       { key: 'name', label: 'Name (dataset part)' },
@@ -109,6 +110,7 @@ export function createLocalGeojsonDataset(
   dataset.add(list);
   dataset.add(source);
   dataset.add(layer);
+  dataset.add(adapter);
   dataset.add(dataManagement);
   return dataset;
 }
@@ -144,14 +146,15 @@ export function createLocalGeojsonDataset(
     listName: 'List with geom',
     title: 'Local list + geom field',
     exampleDataUsage: `Used as argument \`initData\` of createLocalListGeomDataset(initData).
-Wired into: createDataManagement('records', { store: 'local', format: 'list', ..., initData }).
+Wired into: createDatasetPartLocalStorageAdapter + createDatasetPartDataManagement.
 Call: createLocalListGeomDataset(/* ← Example data tab */);`,
     definition: `import {
   createRootDataset,
   createDatasetPartListViewUiComponentBuilder,
   createMultiMapboxLayerComponent,
 } from '@hungpvq/map-dataset';
-import { createDataManagement } from '@hungpvq/map-dataset/data-management';
+import { createDatasetPartLocalStorageAdapter } from '@hungpvq/map-dataset/adapters';
+import { createDatasetPartDataManagement } from '@hungpvq/map-dataset/data-management';
 import { createDatasetPartGeojsonSourceComponent } from '@hungpvq/map-dataset/geojson';
 import { createDatasetPartIdentifyComponentBuilder } from '@hungpvq/map-dataset/identify';
 import { LayerSimpleMapboxBuild } from '@hungpvq/map-dataset/style';
@@ -185,18 +188,19 @@ export function createLocalListGeomDataset(
     ])
     .configFieldName('id')
     .build();
-  const dataManagement = createDataManagement('records', {
-    store: 'local',
+  const adapter = createDatasetPartLocalStorageAdapter('records-adapter', {
     format: 'list',
     persistKey: 'demo-dm-list-geom',
     geometryFields: ['geometry', 'geom', 'geo'],
     initData, // ← Example data tab
   });
+  const dataManagement = createDatasetPartDataManagement('records');
 
   dataset.add(identify);
   dataset.add(list);
   dataset.add(source);
   dataset.add(layer);
+  dataset.add(adapter);
   dataset.add(dataManagement);
   return dataset;
 }
@@ -235,7 +239,8 @@ Call: createHttpPagedDataset({ baseUrl: '/api/demo-parcels' });`,
   createDatasetPartListViewUiComponentBuilder,
   createMultiMapboxLayerComponent,
 } from '@hungpvq/map-dataset';
-import { createDataManagement } from '@hungpvq/map-dataset/data-management';
+import { createDatasetPartHttpStorageAdapter } from '@hungpvq/map-dataset/adapters';
+import { createDatasetPartDataManagement } from '@hungpvq/map-dataset/data-management';
 import { createDatasetPartGeojsonSourceComponent } from '@hungpvq/map-dataset/geojson';
 import { createDatasetPartIdentifyComponentBuilder } from '@hungpvq/map-dataset/identify';
 import { LayerSimpleMapboxBuild } from '@hungpvq/map-dataset/style';
@@ -271,21 +276,19 @@ export function createHttpPagedDataset(options: {
     ])
     .configFieldName('id')
     .build();
-  const dataManagement = createDataManagement('records', {
-    store: 'http',
-    http: {
-      baseUrl: options.baseUrl,
-      geometryField: 'geom',
-      // list() response body ← Example data tab ({ data, meta })
-      ...(options.fetch ? { fetch: options.fetch } : {}),
-    },
-    syncMap: true,
+  const adapter = createDatasetPartHttpStorageAdapter('records-adapter', {
+    baseUrl: options.baseUrl,
+    geometryField: 'geom',
+    // list() response body ← Example data tab ({ data, meta })
+    ...(options.fetch ? { fetch: options.fetch } : {}),
   });
+  const dataManagement = createDatasetPartDataManagement('records');
 
   dataset.add(identify);
   dataset.add(list);
   dataset.add(source);
   dataset.add(layer);
+  dataset.add(adapter);
   dataset.add(dataManagement);
   return dataset;
 }
@@ -321,10 +324,11 @@ Call: createHttpCustomFormatDataset({ baseUrl: '/api/legacy/parcels' });`,
   createMultiMapboxLayerComponent,
 } from '@hungpvq/map-dataset';
 import {
-  createDataManagement,
+  createDatasetPartHttpStorageAdapter,
   type DataRecord,
   type PageResult,
-} from '@hungpvq/map-dataset/data-management';
+} from '@hungpvq/map-dataset/adapters';
+import { createDatasetPartDataManagement } from '@hungpvq/map-dataset/data-management';
 import { createDatasetPartGeojsonSourceComponent } from '@hungpvq/map-dataset/geojson';
 import { createDatasetPartIdentifyComponentBuilder } from '@hungpvq/map-dataset/identify';
 import { LayerSimpleMapboxBuild } from '@hungpvq/map-dataset/style';
@@ -387,45 +391,43 @@ export function createHttpCustomFormatDataset(options: {
     ])
     .configFieldName('id')
     .build();
-  const dataManagement = createDataManagement('records', {
-    store: 'http',
-    http: {
-      baseUrl: options.baseUrl,
-      idField: 'parcel_id',
-      query: { page: 'page', pageSize: 'size' },
-      ...(options.fetch ? { fetch: options.fetch } : {}),
-      parseList(raw): PageResult<DataRecord> {
-        // \`raw\` ← Example data tab (legacy { success, result: { rows, pagination } })
-        const body = raw as {
-          result?: {
-            rows?: LegacyApiRow[];
-            pagination?: { current?: number; perPage?: number; count?: number };
-          };
+  const adapter = createDatasetPartHttpStorageAdapter('records-adapter', {
+    baseUrl: options.baseUrl,
+    idField: 'parcel_id',
+    query: { page: 'page', pageSize: 'size' },
+    ...(options.fetch ? { fetch: options.fetch } : {}),
+    parseList(raw): PageResult<DataRecord> {
+      // \`raw\` ← Example data tab (legacy { success, result: { rows, pagination } })
+      const body = raw as {
+        result?: {
+          rows?: LegacyApiRow[];
+          pagination?: { current?: number; perPage?: number; count?: number };
         };
-        const rows = body.result?.rows ?? [];
-        const pagination = body.result?.pagination;
-        return {
-          items: rows.map(legacyRowToRecord),
-          total: pagination?.count ?? rows.length,
-          page: pagination?.current ?? 1,
-          pageSize: pagination?.perPage ?? rows.length,
-        };
-      },
-      parseItem(raw): DataRecord {
-        const body = raw as { result?: LegacyApiRow };
-        return legacyRowToRecord(body.result ?? (raw as LegacyApiRow));
-      },
-      serializeBody(record) {
-        return recordToLegacyRow(record);
-      },
+      };
+      const rows = body.result?.rows ?? [];
+      const pagination = body.result?.pagination;
+      return {
+        items: rows.map(legacyRowToRecord),
+        total: pagination?.count ?? rows.length,
+        page: pagination?.current ?? 1,
+        pageSize: pagination?.perPage ?? rows.length,
+      };
     },
-    syncMap: true,
+    parseItem(raw): DataRecord {
+      const body = raw as { result?: LegacyApiRow };
+      return legacyRowToRecord(body.result ?? (raw as LegacyApiRow));
+    },
+    serializeBody(record) {
+      return recordToLegacyRow(record);
+    },
   });
+  const dataManagement = createDatasetPartDataManagement('records');
 
   dataset.add(identify);
   dataset.add(list);
   dataset.add(source);
   dataset.add(layer);
+  dataset.add(adapter);
   dataset.add(dataManagement);
   return dataset;
 }
@@ -464,19 +466,20 @@ Call: createMemoryStoreDataset(/* ← Example data tab */);`,
   createMultiMapboxLayerComponent,
 } from '@hungpvq/map-dataset';
 import {
-  createDataManagement,
+  createDatasetPartStorageAdapter,
   type DataRecord,
-  type DataStore,
   type PageQuery,
   type PageResult,
-} from '@hungpvq/map-dataset/data-management';
+  type StorageAdapter,
+} from '@hungpvq/map-dataset/adapters';
+import { createDatasetPartDataManagement } from '@hungpvq/map-dataset/data-management';
 import { createDatasetPartGeojsonSourceComponent } from '@hungpvq/map-dataset/geojson';
 import { createDatasetPartIdentifyComponentBuilder } from '@hungpvq/map-dataset/identify';
 import { LayerSimpleMapboxBuild } from '@hungpvq/map-dataset/style';
 
 function createMemoryDataStore(
   seed: DataRecord[], // ← Example data tab
-): DataStore {
+): StorageAdapter {
   let rows = seed.map((r) => ({ ...r }));
   return {
     async list(query: PageQuery = {}): Promise<PageResult<DataRecord>> {
@@ -502,8 +505,8 @@ function createMemoryDataStore(
       rows.push(record);
       return record;
     },
-    async update(id, patch) {
-      const idx = rows.findIndex((r) => String(r.id) === String(id));
+    async update(patch) {
+      const idx = rows.findIndex((r) => String(r.id) === String(patch.id));
       if (idx < 0) throw new Error('not found');
       rows[idx] = { ...rows[idx], ...patch, id: rows[idx].id };
       return rows[idx];
@@ -539,14 +542,17 @@ export function createMemoryStoreDataset(
     ])
     .configFieldName('id')
     .build();
-  const dataManagement = createDataManagement('records', {
-    store: createMemoryDataStore(seed), // ← Example data tab → seed rows
-  });
+  const adapter = createDatasetPartStorageAdapter(
+    'records-adapter',
+    createMemoryDataStore(seed), // ← Example data tab → seed rows
+  );
+  const dataManagement = createDatasetPartDataManagement('records');
 
   dataset.add(identify);
   dataset.add(list);
   dataset.add(source);
   dataset.add(layer);
+  dataset.add(adapter);
   dataset.add(dataManagement);
   return dataset;
 }

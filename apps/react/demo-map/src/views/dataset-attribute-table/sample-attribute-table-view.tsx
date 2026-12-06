@@ -2,7 +2,7 @@ import {
   ATTRIBUTE_TABLE_COMPONENT_KEY,
   type AttributeTableViewProps,
 } from '@hungpvq/map-dataset/attribute-table';
-import { MapControlButton } from '@hungpvq/react-map-core';
+import { BaseButton } from '@hungpvq/react-ui-core';
 import { useEffect, useState } from 'react';
 
 export function SampleAttributeTableView(props: AttributeTableViewProps) {
@@ -35,21 +35,21 @@ export function SampleAttributeTableView(props: AttributeTableViewProps) {
           placeholder={props.labels.search}
           onChange={(e) => props.controller.setSearch(e.target.value)}
         />
-        <MapControlButton
+        <BaseButton
           variant="outlined"
           size="small"
           onClick={() => props.controller.clearSelection()}
         >
           {props.labels.clear}
-        </MapControlButton>
+        </BaseButton>
         {props.onExport ? (
-          <MapControlButton
+          <BaseButton
             variant="outlined"
             size="small"
             onClick={(e) => props.onExport?.(e.nativeEvent)}
           >
             {props.labels.export}
-          </MapControlButton>
+          </BaseButton>
         ) : null}
       </div>
       {state.loading ? (
@@ -97,7 +97,7 @@ export function SampleAttributeTableView(props: AttributeTableViewProps) {
           {props.labels.page} {state.page} {props.labels.of}{' '}
           {props.controller.getTotalPages()}
         </span>
-        <MapControlButton
+        <BaseButton
           variant="outlined"
           size="small"
           disabled={!props.controller.canPrev()}
@@ -106,8 +106,8 @@ export function SampleAttributeTableView(props: AttributeTableViewProps) {
           }}
         >
           {props.labels.prev}
-        </MapControlButton>
-        <MapControlButton
+        </BaseButton>
+        <BaseButton
           variant="outlined"
           size="small"
           disabled={!props.controller.canNext()}
@@ -116,7 +116,7 @@ export function SampleAttributeTableView(props: AttributeTableViewProps) {
           }}
         >
           {props.labels.next}
-        </MapControlButton>
+        </BaseButton>
       </div>
       <style>{`
         .sample-at-view {

@@ -1,5 +1,5 @@
 import { runMapControlAction } from '@hungpvq/map-core';
-import { findPartByType, type IDataset } from '@hungpvq/map-dataset';
+import { findSiblingOrNearestLeaf, type IDataset } from '@hungpvq/map-dataset';
 import { createGeoJsonDataset } from '@hungpvq/map-dataset/geojson';
 import {
   closeIdentifyExclusiveUi,
@@ -128,10 +128,14 @@ function configurePresentMenus(
   dataset: IDataset,
   options: PresentOptions,
 ): IDataset {
-  const list = findPartByType(dataset, 'list') as
-    (IDataset & WithMenuHelper) | undefined;
-  const identify = findPartByType(dataset, 'identify') as
-    IIdentifyView | undefined;
+  const list = findSiblingOrNearestLeaf(
+    dataset,
+    (d) => d.type === 'list',
+  ) as (IDataset & WithMenuHelper) | undefined;
+  const identify = findSiblingOrNearestLeaf<IIdentifyView>(
+    dataset,
+    (d) => d.type === 'identify',
+  );
 
   list?.addMenus([createMenuItemIdentifyForList({ location: 'menu' })]);
 
@@ -451,8 +455,10 @@ export function createIdentifyPresentResolverToggleDataset() {
     onMultiple: 'auto',
   });
 
-  const list = findPartByType(dataset, 'list') as
-    (IDataset & WithMenuHelper) | undefined;
+  const list = findSiblingOrNearestLeaf(
+    dataset,
+    (d) => d.type === 'list',
+  ) as (IDataset & WithMenuHelper) | undefined;
 
   const LABEL_CUSTOM = 'Use custom global resolver';
   const LABEL_DEFAULT = 'Restore default global resolver';

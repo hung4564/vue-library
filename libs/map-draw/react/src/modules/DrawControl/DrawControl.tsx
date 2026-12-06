@@ -126,11 +126,14 @@ export function DrawControl(props: DrawControlProps) {
     });
   }, [callMap, handlersRef, removeEventClick, setIsDraw]);
 
+  const closeRef = useRef(close);
+  closeRef.current = close;
+
   useEffect(() => {
     return () => {
-      close();
+      closeRef.current();
     };
-  }, [close]);
+  }, []);
 
   const onStart = useCallback(
     (config: MapDrawOption) => {

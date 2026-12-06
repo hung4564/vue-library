@@ -3,36 +3,27 @@
  * Named exports only — see libs/map-core/docs/core/stable-api.md.
  */
 export { toFeatureCollection } from '../utils/feature-collection';
-export { createDataManagement, isDataManagementView } from './dataset-part';
-export { createHttpStore } from './http-store';
-export { createLocalStore } from './local-store';
-export { createDataManager } from './manager';
+
 export {
-  normalizeInitData,
-  pickGeometry,
-  resolveRecordId,
-  toFeature,
-  toRecord,
-} from './normalize';
+  createDataManagement,
+  createDataManagementBuilder,
+  createDatasetPartDataManagement,
+  DataManagementBuilder,
+  isDataManagementView,
+} from './dataset-part';
+
 export type {
-  CreateDataManagementOptions,
-  DataFormat,
-  DataHook,
-  DataHookAction,
-  DataHookContext,
+  DataManagementDrawBridge,
+  DataManagementDrawBridgeOptions,
+} from './draw-bridge';
+
+export type {
+  DataManagementComponent,
+  DataManagementEvents,
+  DataManagementOptions,
   DataManagementPart,
   DataManager,
-  DataRecord,
-  DataStore,
+  DataOperationOptions,
   DraftRecord,
   DraftStatus,
-  HttpListResponse,
-  HttpStoreOptions,
-  HttpStoreQueryKeys,
-  ID,
-  LocalStoreOptions,
-  NormalizeOptions,
-  PageQuery,
-  PageResult,
-  RecordId,
 } from './types';

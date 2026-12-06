@@ -63,6 +63,10 @@
       "types": "./geo-export/index.d.ts",
       "import": "./geo-export.js"
     },
+    "./adapters": {
+      "types": "./adapters/index.d.ts",
+      "import": "./adapters.js"
+    },
     "./data-management": {
       "types": "./data-management/index.d.ts",
       "import": "./data-management.js"
@@ -74,6 +78,14 @@
     "./highlight": {
       "types": "./highlight/index.d.ts",
       "import": "./highlight.js"
+    },
+    "./history": {
+      "types": "./history/index.d.ts",
+      "import": "./history.js"
+    },
+    "./workflow": {
+      "types": "./workflow/index.d.ts",
+      "import": "./workflow.js"
     },
     "./geojson-worker": {
       "default": "./assets/geojson.worker.js"

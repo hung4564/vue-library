@@ -1,0 +1,74 @@
+.workflow-prompt-body {
+  padding: 14px;
+}
+
+.workflow-prompt-field {
+  margin-bottom: 10px;
+}
+
+.workflow-prompt-delete-message {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.workflow-prompt-alert-text {
+  margin: 0;
+  font-size: 14px;
+  color: var(--map-text-color, #1e293b);
+  font-weight: 500;
+}
+
+.workflow-prompt-details-box {
+  background: var(--map-bg-hover, #f8fafc);
+  border: 1px solid var(--map-border-color, #e2e8f0);
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.workflow-prompt-detail-item {
+  color: var(--map-text-secondary, #475569);
+}
+
+.workflow-prompt-detail-item strong {
+  color: var(--map-text-color, #0f172a);
+}
+
+.workflow-prompt-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+
+.workflow-prompt-coords {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--map-text-secondary, #64748b);
+  margin-bottom: 10px;
+}
+
+.workflow-prompt-coords code {
+  background: var(--map-bg-hover, #f1f5f9);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: monospace;
+  font-size: 12px;
+}
+
+.workflow-prompt-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}

@@ -7,7 +7,7 @@
     :location="location"
   >
     <template #button="{ show, disabled: isDisabled, title, toggle }">
-      <MapControlButton
+      <BaseButton
         :disabled="isDisabled"
         :title="title"
         :active="show"
@@ -22,14 +22,14 @@
           tabindex="-1"
           @click.prevent
         />
-      </MapControlButton>
+      </BaseButton>
     </template>
   </ToggleShow>
 </template>
 <script setup lang="ts">
 import type { IListViewUI } from '@hungpvq/map-dataset';
 import type { MenuAction, MenuActionLocation } from '@hungpvq/map-dataset/menu';
-import { MapControlButton } from '@hungpvq/vue-map-core';
+import { BaseButton } from '@hungpvq/vue-ui-core';
 import { ToggleShow } from '@hungpvq/vue-map-dataset';
 
 defineOptions({ name: 'SampleLayerToggleShow', inheritAttrs: false });

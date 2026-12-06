@@ -9,3 +9,7 @@ export const loggerIdentify = loggerFactory
 export const loggerHighlight = loggerFactory
   .createLogger()
   .setNamespace('map:highlight');
+
+export const loggerWorkflow = loggerFactory
+  .createLogger()
+  .setNamespace('map:workflow');

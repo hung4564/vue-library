@@ -240,4 +240,57 @@ describe('dual behavioral parity — draw save/cancel', () => {
     expect(redraw).toHaveBeenCalledOnce();
     session.destroy();
   });
+
+  it('handles slow async selectFeature without overwriting newer clicks', async () => {
+    const feat1: Feature = {
+      type: 'Feature',
+      id: 'f1',
+      geometry: { type: 'Point', coordinates: [1, 1] },
+      properties: {},
+    };
+    const feat2: Feature = {
+      type: 'Feature',
+      id: 'f2',
+      geometry: { type: 'Point', coordinates: [2, 2] },
+      properties: {},
+    };
+
+    let resolve1!: (f: Feature) => void;
+    const p1 = new Promise<Feature>((r) => {
+      resolve1 = r;
+    });
+
+    const session = makeSession({
+      getDrawOption: () =>
+        ({
+          selectFeature: async ({ point }: { point: [number, number] }) => {
+            if (point[0] === 1) return await p1;
+            return feat2;
+          },
+        }) as never,
+    });
+
+    session.selectMethod('select');
+
+    // First click: slow (waiting on p1)
+    const click1Promise = session.handleMapClick({
+      lngLat: { lng: 1, lat: 1 },
+    } as never);
+
+    // Second click: fast
+    const click2Promise = session.handleMapClick({
+      lngLat: { lng: 2, lat: 2 },
+    } as never);
+
+    await click2Promise;
+    expect(session.getState().currentFeature).toEqual(feat2);
+
+    // Now resolve first click late
+    resolve1(feat1);
+    await click1Promise;
+
+    // Feature should still be feat2, not reverted to feat1
+    expect(session.getState().currentFeature).toEqual(feat2);
+    session.destroy();
+  });
 });

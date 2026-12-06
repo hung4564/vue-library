@@ -99,22 +99,46 @@ export function useDrawEvents(
     };
   }, []);
 
-  return {
-    isDraw,
-    setIsDraw: (value: boolean) => {
+  const setIsDraw = useCallback(
+    (value: boolean) => {
       session.setIsDraw(value);
     },
-    method,
-    setCurrentFeature: (feature: Feature | undefined) => {
+    [session],
+  );
+
+  const setCurrentFeature = useCallback(
+    (feature: Feature | undefined) => {
       session.setCurrentFeature(feature);
     },
+    [session],
+  );
+
+  const startCreate = useCallback(
+    (drawMode: string) => session.startCreate(drawMode),
+    [session],
+  );
+
+  const prepareSave = useCallback(() => session.prepareSave(), [session]);
+
+  const finishCancel = useCallback(
+    (onCancel?: (feature: Feature | undefined) => void) =>
+      session.finishCancel(onCancel),
+    [session],
+  );
+
+  const redrawNonDraft = useCallback(() => session.redrawNonDraft(), [session]);
+
+  return {
+    isDraw,
+    setIsDraw,
+    method,
+    setCurrentFeature,
     removeEventClick,
     handlersRef,
     onSelectMethod,
-    startCreate: (drawMode: string) => session.startCreate(drawMode),
-    prepareSave: () => session.prepareSave(),
-    finishCancel: (onCancel?: (feature: Feature | undefined) => void) =>
-      session.finishCancel(onCancel),
-    redrawNonDraft: () => session.redrawNonDraft(),
+    startCreate,
+    prepareSave,
+    finishCancel,
+    redrawNonDraft,
   };
 }

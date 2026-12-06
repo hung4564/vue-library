@@ -12,18 +12,21 @@
  */
 import { describe, expect, it } from 'vitest';
 
+import * as adaptersApi from './adapters';
 import * as attributeTableApi from './attribute-table';
 import * as createControlApi from './create-control';
 import * as dataManagementApi from './data-management';
 import * as geoExportApi from './geo-export';
 import * as geojsonApi from './geojson';
 import * as highlightApi from './highlight';
+import * as historyApi from './history';
 import * as identifyApi from './identify';
 import * as api from './index';
 import * as menuApi from './menu';
 import * as rasterApi from './raster';
 import * as styleApi from './style/index';
 import * as vectorTileApi from './vector-tile';
+import * as workflowApi from './workflow';
 
 /** Stable root runtime exports (SemVer contract). */
 export const MAP_DATASET_STABLE_RUNTIME_EXPORTS = [
@@ -177,18 +180,29 @@ export const MAP_DATASET_SUBPATH_RUNTIME_EXPORTS = {
     'styleTypeToMapboxGeometryType',
     'terminateGeojsonWorker',
   ],
-  'data-management': [
-    'createDataManagement',
-    'createDataManager',
-    'createHttpStore',
-    'createLocalStore',
-    'isDataManagementView',
+  adapters: [
+    'StagingStorageAdapter',
+    'createDatasetPartHttpStorageAdapter',
+    'createDatasetPartLocalStorageAdapter',
+    'createDatasetPartStagingAdapter',
+    'createDatasetPartStorageAdapter',
+    'createHttpStorageAdapter',
+    'createLocalStorageAdapter',
+    'createStagingStorageAdapter',
+    'isStorageAdapterPart',
     'normalizeInitData',
     'pickGeometry',
     'resolveRecordId',
     'toFeature',
-    'toFeatureCollection',
     'toRecord',
+  ],
+  'data-management': [
+    'createDataManagement',
+    'createDataManagementBuilder',
+    'createDatasetPartDataManagement',
+    'DataManagementBuilder',
+    'isDataManagementView',
+    'toFeatureCollection',
   ],
   'attribute-table': [
     'ATTRIBUTE_TABLE_COLUMN_FILTER_MODES',
@@ -560,23 +574,43 @@ export const MAP_DATASET_SUBPATH_RUNTIME_EXPORTS = {
     'getHighlightController',
     'releaseHighlightMittBridge',
   ],
+  history: [
+    'createDatasetPartHistoryManager',
+    'HistoryManager',
+    'isHistoryManagerPart',
+  ],
+  workflow: [
+    'createDatasetPartWorkflow',
+    'createPassThroughWorkflowPart',
+    'createPromptModalWorkflowPart',
+    'createSimpleWorkflowPart',
+    'createWorkflowChain',
+    'DataWorkflow',
+    'defaultWorkflow',
+    'isWorkflowPart',
+    'matchesScenario',
+    'WorkflowChain',
+  ],
 } as const;
 
 const SUBPATH_MODULES: Record<
   keyof typeof MAP_DATASET_SUBPATH_RUNTIME_EXPORTS,
   Record<string, unknown>
 > = {
+  adapters: adaptersApi,
   geojson: geojsonApi,
   'data-management': dataManagementApi,
   'attribute-table': attributeTableApi,
   raster: rasterApi,
   'vector-tile': vectorTileApi,
+  history: historyApi,
   identify: identifyApi,
   menu: menuApi,
   style: styleApi,
   'create-control': createControlApi,
   'geo-export': geoExportApi,
   highlight: highlightApi,
+  workflow: workflowApi,
 };
 
 describe('public API surface', () => {

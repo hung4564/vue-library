@@ -1,4 +1,7 @@
-import { DATA_MANAGEMENT_DEMO_HELP } from './datasets/data-management/help';
+import {
+  DATA_MANAGEMENT_DEMO_HELP,
+  INTERACTIVE_DATA_MANAGEMENT_DEMO_HELP,
+} from './datasets/data-management/help';
 import { GEO_EXPORT_DEMO_HELP } from './datasets/geo-export/help';
 import { HIGHLIGHT_DEMO_HELP } from './datasets/highlight/help';
 import { IDENTIFY_PRESENT_DEMO_HELP } from './datasets/identify-present/help';
@@ -689,9 +692,9 @@ const DATASET_GUIDES: Record<string, BilingualDemoPageGuide> = {
     LIST_DEMO_HELP,
   ),
   '/dataset-data-management': datasetGuide(
-    'Bottom pagers drive HTTP lists; LayerControl lists the loaded data-management demos.',
-    'Pager dưới cùng điều khiển danh sách HTTP; LayerControl liệt kê các demo data-management đã tải.',
-    DATA_MANAGEMENT_DEMO_HELP,
+    'Interactive Data Management demo: Workflow validation, interactive prompt modal, map-draw editing, persistent store, and undo/redo history in Can Tho.',
+    'Demo Quản lý dữ liệu tích hợp toàn diện: Workflow validation, popup nhập thông tin khi vẽ, biên tập qua map-draw, lưu trữ persistent store và lịch sử hoàn tác (Undo/Redo) tại Cần Thơ.',
+    INTERACTIVE_DATA_MANAGEMENT_DEMO_HELP,
   ),
   '/dataset-attribute-table': datasetGuide(
     'Same data-management layers as the DM demo. Bottom panel opens AttributeTable with UI / column overrides; use LayerControl to pick a layer first.',
