@@ -1,3 +1,13 @@
+## 1.4.0 (2026-12-06)
+
+### 🚀 Features
+
+- **docs:** enhance dataset documentation with new components ([8b2ab7a5](https://github.com/hung4564/vue-library/commit/8b2ab7a5))
+
+### ❤️ Thank You
+
+- hung.pv
+
 ## 1.3.0 (2026-11-22)
 
 This was a version bump only for @hungpvq/map-dataset to align it with other projects, there were no code changes.
