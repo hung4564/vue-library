@@ -5,7 +5,7 @@
   "main": "./src/index.js",
   "types": "./src/index.d.ts",
   "dependencies": {
-    "@hungpvq/shared-store": "^0.3.1",
+    "@hungpvq/shared-store": "^0.3.0",
     "tslib": "^2.3.0"
   },
   "author": {
